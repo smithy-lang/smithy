@@ -1,4 +1,7 @@
 {
   "type": "feature",
-  "description": "Allow multi-select hash expressions in resource lifecycle JMESPath bindings, enabling property-to-API mappings where the shapes diverge structurally (e.g. `sseRegions[].{RegionName: @}` to map `List<String>` to `List<{RegionName: String}>`)."
+  "description": "Allow multi-select hash expressions in resource lifecycle JMESPath bindings, enabling property-to-API mappings where the shapes diverge structurally (e.g. `sseRegions[].{RegionName: @}` to map `List<String>` to `List<{RegionName: String}>`).",
+  "pull_requests": [
+    "[#3394](https://github.com/smithy-lang/smithy/pull/3394)"
+  ]
 }
