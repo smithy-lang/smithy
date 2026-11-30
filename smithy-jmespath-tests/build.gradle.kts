@@ -21,3 +21,13 @@ dependencies {
     api(project(":smithy-jmespath"))
     implementation(project(":smithy-utils"))
 }
+
+// Packages the shared conformance files at their classpath paths.
+val conformanceResources by tasks.registering(Sync::class) {
+    from(rootProject.file("conformance/jmespath")) { into("software/amazon/smithy/jmespath/tests/compliance") }
+    into(layout.buildDirectory.dir("conformance"))
+}
+
+sourceSets.main {
+    resources.srcDir(conformanceResources)
+}

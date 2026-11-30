@@ -16,3 +16,13 @@ dependencies {
     api(project(":smithy-utils"))
     api(project(":smithy-model"))
 }
+
+// Packages the shared conformance files at their classpath paths.
+val conformanceTestResources by tasks.registering(Sync::class) {
+    from(rootProject.file("conformance/diff")) { into("software/amazon/smithy/diff/diffs") }
+    into(layout.buildDirectory.dir("conformance"))
+}
+
+sourceSets.test {
+    resources.srcDir(conformanceTestResources)
+}

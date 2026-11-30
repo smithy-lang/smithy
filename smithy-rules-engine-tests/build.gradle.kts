@@ -26,3 +26,14 @@ tasks.sourcesJar {
 smithy {
     sourceProjection.set("bddSource")
 }
+
+// Packages the shared conformance files at their classpath paths.
+val conformanceResources by tasks.registering(Sync::class) {
+    from(rootProject.file("conformance/rules-engine")) { into("META-INF/smithy") }
+    into(layout.buildDirectory.dir("conformance"))
+}
+
+sourceSets.main {
+    resources.srcDir(conformanceResources)
+    extensions.getByName<SourceDirectorySet>("smithy").srcDir(rootProject.file("conformance/rules-engine"))
+}
