@@ -27,13 +27,34 @@ smithy {
     sourceProjection.set("bddSource")
 }
 
+// Shared conformance files, keyed by their directory in conformance/, and the classpath paths
+// they are packaged at.
+val conformanceDirs = mapOf(
+    "rules-engine" to "META-INF/smithy",
+)
+
 // Packages the shared conformance files at their classpath paths.
 val conformanceResources by tasks.registering(Sync::class) {
-    from(rootProject.file("conformance/rules-engine")) { into("META-INF/smithy") }
+    conformanceDirs.forEach { (dir, path) -> from(rootProject.file("conformance/$dir")) { into(path) } }
     into(layout.buildDirectory.dir("conformance"))
 }
 
 sourceSets.main {
     resources.srcDir(conformanceResources)
-    extensions.getByName<SourceDirectorySet>("smithy").srcDir(rootProject.file("conformance/rules-engine"))
+    extensions.getByName<SourceDirectorySet>("smithy").srcDir(conformanceDirs.keys.map { rootProject.file("conformance/$it") })
+}
+
+// Fails the build if conformance files are added at their old locations instead of conformance/.
+val checkConformanceLocation by tasks.registering {
+    val oldDirs = conformanceDirs.values.map { fileTree("src/main/resources/$it") }
+    doLast {
+        val found = oldDirs.flatMap { it.files }
+        if (found.isNotEmpty()) {
+            throw GradleException("Move these files to conformance/:\n" + found.joinToString("\n"))
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkConformanceLocation)
 }

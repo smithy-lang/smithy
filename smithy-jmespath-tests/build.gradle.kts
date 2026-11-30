@@ -22,12 +22,33 @@ dependencies {
     implementation(project(":smithy-utils"))
 }
 
+// Shared conformance files, keyed by their directory in conformance/, and the classpath paths
+// they are packaged at.
+val conformanceDirs = mapOf(
+    "jmespath" to "software/amazon/smithy/jmespath/tests/compliance",
+)
+
 // Packages the shared conformance files at their classpath paths.
 val conformanceResources by tasks.registering(Sync::class) {
-    from(rootProject.file("conformance/jmespath")) { into("software/amazon/smithy/jmespath/tests/compliance") }
+    conformanceDirs.forEach { (dir, path) -> from(rootProject.file("conformance/$dir")) { into(path) } }
     into(layout.buildDirectory.dir("conformance"))
 }
 
 sourceSets.main {
     resources.srcDir(conformanceResources)
+}
+
+// Fails the build if conformance files are added at their old locations instead of conformance/.
+val checkConformanceLocation by tasks.registering {
+    val oldDirs = conformanceDirs.values.map { fileTree("src/main/resources/$it") }
+    doLast {
+        val found = oldDirs.flatMap { it.files }
+        if (found.isNotEmpty()) {
+            throw GradleException("Move these files to conformance/:\n" + found.joinToString("\n"))
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkConformanceLocation)
 }

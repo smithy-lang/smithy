@@ -21,16 +21,38 @@ dependencies {
     jmh(project(":smithy-utils"))
 }
 
+// Shared conformance files, keyed by their directory in conformance/, and the classpath paths
+// they are packaged at.
+val conformanceDirs = mapOf(
+    "loader/valid" to "software/amazon/smithy/model/loader/valid",
+    "loader/errors" to "software/amazon/smithy/model/errorfiles/loader",
+    "validators" to "software/amazon/smithy/model/errorfiles/validators",
+    "selectors" to "software/amazon/smithy/model/selector/cases",
+)
+
 // Packages the shared conformance files at their classpath paths.
 val conformanceTestResources by tasks.registering(Sync::class) {
-    val root = "software/amazon/smithy/model"
-    from(rootProject.file("conformance/loader/valid")) { into("$root/loader/valid") }
-    from(rootProject.file("conformance/loader/errors")) { into("$root/errorfiles/loader") }
-    from(rootProject.file("conformance/validators")) { into("$root/errorfiles/validators") }
-    from(rootProject.file("conformance/selectors")) { into("$root/selector/cases") }
+    conformanceDirs.forEach { (dir, path) -> from(rootProject.file("conformance/$dir")) { into(path) } }
     into(layout.buildDirectory.dir("conformance"))
 }
 
 sourceSets.test {
     resources.srcDir(conformanceTestResources)
+}
+
+// Fails the build if conformance files are added at their old locations instead of conformance/.
+// .errors cases are checked in CI by .github/scripts/CheckConformanceLocation.java.
+val checkConformanceLocation by tasks.registering {
+    val oldDirs = conformanceDirs.filterKeys { it == "loader/valid" || it == "selectors" }
+        .values.map { fileTree("src/test/resources/$it") }
+    doLast {
+        val found = oldDirs.flatMap { it.files }
+        if (found.isNotEmpty()) {
+            throw GradleException("Move these files to conformance/:\n" + found.joinToString("\n"))
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(checkConformanceLocation)
 }
