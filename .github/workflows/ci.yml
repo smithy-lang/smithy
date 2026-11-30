@@ -32,6 +32,14 @@ jobs:
       - name: Clean, build, test, and javadoc
         run: ./gradlew clean build javadoc -PnoFormat -Plog-tests --stacktrace
 
+      - name: Check conformance cases are in conformance/
+        if: matrix.java == 17 && matrix.os == 'ubuntu-latest'
+        run: |
+          v=$(cat VERSION)
+          cp="smithy-model/build/libs/smithy-model-$v.jar:smithy-utils/build/libs/smithy-utils-$v.jar:smithy-jmespath/build/libs/smithy-jmespath-$v.jar"
+          java -cp "$cp" .github/scripts/CheckConformanceLocation.java \
+            $(git ls-files '*.errors' ':!conformance/**' ':!**/testrunner/**')
+
       - name: Allow long file names in git for windows
         if: matrix.os == 'windows-latest'
         run: git config --system core.longpaths true
