@@ -19,6 +19,10 @@ dependencies {
     api(project(":smithy-utils"))
 }
 
+sourceSets.main {
+    resources.exclude("**/CONFORMANCE.md")
+}
+
 tasks.sourcesJar {
     dependsOn("smithyJarStaging")
 }

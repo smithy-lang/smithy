@@ -11,6 +11,10 @@ description = "Compliance tests for JMESPath"
 extra["displayName"] = "Smithy :: JMESPath Tests"
 extra["moduleName"] = "software.amazon.smithy.jmespathtests"
 
+sourceSets.main {
+    resources.exclude("**/CONFORMANCE.md")
+}
+
 tasks.compileJava {
     options.release.set(17)
 }
