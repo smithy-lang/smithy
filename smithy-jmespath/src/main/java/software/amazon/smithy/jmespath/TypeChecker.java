@@ -92,7 +92,8 @@ final class TypeChecker implements ExpressionVisitor<LiteralExpression> {
         FUNCTIONS.put("min_by", new FunctionDefinition(NUMBER, isArray, isType(RuntimeType.EXPRESSION)));
         FUNCTIONS.put("not_null", new FunctionDefinition(ANY, Collections.singletonList(isAny), isAny));
         FUNCTIONS.put("reverse", new FunctionDefinition(ARRAY, oneOf(RuntimeType.ARRAY, RuntimeType.STRING)));
-        MODEL_ONLY_FUNCTIONS.put("requires", new FunctionDefinition(BOOLEAN, isObject, isAny));
+        MODEL_ONLY_FUNCTIONS.put("requires",
+                new FunctionDefinition(BOOLEAN, isObject, isType(RuntimeType.EXPRESSION)));
         MODEL_ONLY_FUNCTIONS.put("resource", new FunctionDefinition(ANY, isObject, isObject));
         FUNCTIONS.put("sort", new FunctionDefinition(ARRAY, isArray));
         FUNCTIONS.put("sort_by", new FunctionDefinition(ARRAY, isArray, isType(RuntimeType.EXPRESSION)));

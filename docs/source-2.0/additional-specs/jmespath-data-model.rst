@@ -130,7 +130,7 @@ snapshots are *model-only*: they exist in the model to describe resource state
 for reasoning, and are never present on the wire. Features that are evaluated
 at runtime, such as waiters, may reference only the observable members.
 Model-only members are available only to build-time analysis such as the
-:ref:`conditions trait <conditions-trait>`.
+:ref:`contracts trait <contracts-trait>`.
 
 Reference handles
 ~~~~~~~~~~~~~~~~~
@@ -150,8 +150,9 @@ value. The handle mirrors the coordinates that locate the resource in a
 :ref:`world snapshot <world-snapshot>`: the service shape, then the resource
 shape, then the identifiers.
 
-``service`` is present only when the reference declares one. When a handle has a ``service``, ``resource`` resolves against that service. When
-it has none, ``resource`` requires the world snapshot to hold exactly one service
+``service`` is present only when the reference declares one. When a handle has
+a ``service``, ``resource`` resolves against that service. When it has none,
+``resource`` requires the world snapshot to hold exactly one service
 and resolves against it (see `Functions`_ below), so nothing has to guess a
 "current service". In either case the chosen service holds at most one instance,
 and resolving against one that holds more is an error. Addressing a specific
@@ -203,13 +204,14 @@ or ``null`` when none matches. The returned resource instance is an object with
 
 ::
 
-    requires(call, predicate) -> boolean
+    requires(call, &predicate) -> boolean
 
-Declares a necessary precondition on an operation ``call``. When the call
-succeeds (its ``error`` is absent), ``predicate`` MUST be truthy; when the call
-fails the requirement is vacuously satisfied. ``predicate`` is evaluated
-eagerly, because a necessary precondition reads only pre-call state (``input``
-and ``before``) that is present on both the success and failure paths.
+Declares a necessary condition for success on an operation ``call``. When the
+call succeeds (its ``error`` is absent), ``predicate`` MUST be truthy; when the
+call fails the requirement is vacuously satisfied. ``predicate`` is an expression
+reference, evaluated against the ``call`` and only when it succeeded, so a
+predicate over success-only state (such as ``output`` or an ``after`` snapshot)
+is never evaluated on a failed call.
 
 
 .. _JMESPath: https://jmespath.org/

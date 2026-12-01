@@ -28,7 +28,7 @@ Smithy treats a `@conditions` entry as a predicate over a *value* of the shape i
 
 Because an operation call exposes `error`, preconditions and postconditions are ordinary `@contracts` entries, gated on the outcome with the `requires` helper. There is no separate `precondition` or `postcondition` field on the trait.
 
-`requires(@, P)` reads as a necessary condition for success: on any successful call (`error` is null), `P` must hold; on a failing call the requirement is vacuously satisfied. A precondition (`P` over `input` and `before`) and a success postcondition (`P` over `output` and `after`) are both written this way. Passing `@` (the whole call) is what lets `requires` read `error`. See New functions below. An implication that is *not* gated on success is a possible later addition (see the `implies` bullet under Future Work).
+`requires(@, &P)` reads as a necessary condition for success: on any successful call (`error` is null), `P` must hold; on a failing call the requirement is vacuously satisfied and `P` is not evaluated. A precondition (`P` over `input` and `before`) and a success postcondition (`P` over `output` and `after`) are both written this way. Passing `@` (the whole call) is what lets `requires` read `error`. See New functions below. An implication that is *not* gated on success is a possible later addition (see the `implies` bullet under Future Work).
 
 ### Service state in the JMESPath data model
 
@@ -145,9 +145,9 @@ The world snapshot argument is explicit and required, so `before` and `after` ar
 
 A bare string is not a handle. `resource(before, input.queueUrl)` does not type-check, because a string carries neither the resource type (which the result type depends on) nor the full identifier map (identifiers may be compound). The handle is reached through a named reference, `resource(before, input.queue)`.
 
-### `requires(@, P)`
+### `requires(@, &P)`
 
-A necessary condition for success. `requires(call, P)` is true when the call failed (`error` is non-null), or when `P` is truthy. It reads as: on any successful call, `P` held. `P` is evaluated eagerly, because a necessary precondition reads only pre-call state (`input` and `before`), which is present on both the success and failure paths. Passing `@` (the whole call) is what lets it read `error`.
+A necessary condition for success. `requires(call, &P)` is true when the call failed (`error` is non-null), or when `P` is truthy. It reads as: on any successful call, `P` held. `P` is an expression reference evaluated lazily against the call and only when it succeeded, so a postcondition over `output` or `after` is never evaluated on a failed call, and a `P` that would otherwise throw does not break the vacuous case. Passing `@` (the whole call) is what lets it read `error`.
 
 ### Examples
 
@@ -156,12 +156,12 @@ An operation precondition and a success postcondition for KMS' `Encrypt`. `input
 ```smithy
 @readonly
 @contracts({
-    keyEnabled: {
-        expression: "requires(@, resource(before, input.key).properties.keyState == 'ENABLED')"
+    KeyEnabled: {
+        expression: "requires(@, &(resource(before, input.key).properties.keyState == 'ENABLED'))"
         documentation: "The key must exist and be ENABLED."
     }
-    echoesKeyId: {
-        expression: "requires(@, output.keyId == input.keyId)"
+    EchoesKeyId: {
+        expression: "requires(@, &(output.keyId == input.keyId))"
         documentation: "On success the response echoes the request's key id."
     }
 })
@@ -176,12 +176,12 @@ A state-changing postcondition (KMS `ScheduleKeyDeletion` drives the key into `P
 
 ```smithy
 @contracts({
-    keyExists: {
-        expression: "requires(@, resource(before, input.key) != `null`)"
+    KeyExists: {
+        expression: "requires(@, &(resource(before, input.key) != `null`))"
         documentation: "The referenced key must exist."
     }
-    nowPendingDeletion: {
-        expression: "requires(@, resource(after, input.key).properties.keyState == 'PENDING_DELETION')"
+    NowPendingDeletion: {
+        expression: "requires(@, &(resource(after, input.key).properties.keyState == 'PENDING_DELETION'))"
         documentation: "On success the key is in PENDING_DELETION."
     }
 })

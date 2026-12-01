@@ -138,7 +138,9 @@ public final class ExamplesTraitValidator extends AbstractValidator {
      */
     public static ObjectNode buildOperationCall(Model model, OperationShape shape, ExamplesTrait.Example example) {
         ObjectNode input = withReferenceHandles(model, shape.getInputShape(), example.getInput());
-        ObjectNode.Builder builder = Node.objectNodeBuilder().withMember("input", input);
+        ObjectNode.Builder builder = Node.objectNodeBuilder()
+                .sourceLocation(example.getInput().getSourceLocation())
+                .withMember("input", input);
         example.getOutput()
                 .ifPresent(output -> builder.withMember("output",
                         withReferenceHandles(model, shape.getOutputShape(), output)));

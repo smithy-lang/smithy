@@ -116,17 +116,17 @@
     },
     {
       "comment": "requires is satisfied when a successful call meets the predicate",
-      "expression": "requires(successCall, successCall.input.count == `1`)",
+      "expression": "requires(successCall, &(input.count == `1`))",
       "result": true
     },
     {
       "comment": "requires fails when a successful call violates the predicate",
-      "expression": "requires(successCall, successCall.input.count == `2`)",
+      "expression": "requires(successCall, &(input.count == `2`))",
       "result": false
     },
     {
       "comment": "requires is vacuously satisfied on a failed call, whatever the predicate",
-      "expression": "requires(failCall, failCall.input.count == `2`)",
+      "expression": "requires(failCall, &(input.count == `2`))",
       "result": true
     },
     {
@@ -146,7 +146,7 @@
   "cases": [
     {
       "comment": "map evaluates the model-only requires function inside an expression reference",
-      "expression": "map(&requires(@, @.n == `1`), calls)",
+      "expression": "map(&requires(@, &(@.n == `1`)), calls)",
       "result": [true, false]
     }
   ]

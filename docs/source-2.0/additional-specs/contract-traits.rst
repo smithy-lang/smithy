@@ -111,7 +111,7 @@ the result must be an ``error``.
 
 The following operation requires the document it publishes to be approved before
 the call. The precondition reads the referenced document's state from the
-``before`` snapshot using the ``resource`` functions defined in
+``before`` snapshot using the ``resource`` function defined in
 :ref:`jmespath-functions`.
 
 .. code-block:: smithy
@@ -124,7 +124,7 @@ the call. The precondition reads the referenced document's state from the
     @contracts({
         DocumentApprovedOnSuccess: {
             documentation: "A successful publish requires the referenced document to be approved beforehand"
-            expression: "requires(@, resource(before, input.document).properties.status == 'APPROVED')"
+            expression: "requires(@, &(resource(before, input.document).properties.status == 'APPROVED'))"
         }
     })
     operation PublishDocument {

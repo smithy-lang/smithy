@@ -466,7 +466,7 @@ public class TypeCheckerTest {
     public void contractFunctionsResolveWhenModelOnlyEnabled() {
         // With the opt-in the same expressions resolve, so no unknown-function problem.
         assertThat(checkModelOnly("resource(@, @)"), empty());
-        assertThat(checkModelOnly("requires(@, @)"), empty());
+        assertThat(checkModelOnly("requires(@, &@)"), empty());
     }
 
     @Test

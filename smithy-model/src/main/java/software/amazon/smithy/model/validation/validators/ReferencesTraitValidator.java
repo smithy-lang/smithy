@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import software.amazon.smithy.model.Model;
 import software.amazon.smithy.model.shapes.MemberShape;
@@ -42,6 +43,34 @@ public final class ReferencesTraitValidator extends AbstractValidator {
 
         for (Shape shape : model.getShapesWithTrait(ReferencesTrait.class)) {
             events.addAll(validateShape(model, shape, shape.expectTrait(ReferencesTrait.class)));
+        }
+
+        // Named references project into a structure from its own references trait and from
+        // the string shapes its members target. A name projected from more than one of
+        // these shapes would overwrite another handle.
+        for (StructureShape structure : model.getStructureShapes()) {
+            List<Shape> sources = new ArrayList<>();
+            sources.add(structure);
+            for (MemberShape member : structure.members()) {
+                model.getShape(member.getTarget()).filter(Shape::isStringShape).ifPresent(sources::add);
+            }
+            Map<String, Set<ShapeId>> origins = new HashMap<>();
+            for (Shape source : sources) {
+                source.getTrait(ReferencesTrait.class).ifPresent(trait -> {
+                    for (ReferencesTrait.Reference reference : trait.getReferences()) {
+                        reference.getName()
+                                .ifPresent(name -> origins.computeIfAbsent(name, k -> new TreeSet<>())
+                                        .add(source.getId()));
+                    }
+                });
+            }
+            origins.forEach((name, from) -> {
+                if (from.size() > 1) {
+                    events.add(error(structure,
+                            format("`references` trait reference name `%s` is projected into structure `%s` "
+                                    + "by more than one shape: %s.", name, structure.getId(), from)));
+                }
+            });
         }
 
         return events;

@@ -7,7 +7,7 @@ use smithy.contracts#contracts
 @contracts({
     StartBeforeEndOnSuccess: {
         documentation: "On a successful call, the start time must be strictly less than the end time"
-        expression: "requires(@, input.start < input.end)"
+        expression: "requires(@, &(input.start < input.end))"
     }
 })
 @examples([

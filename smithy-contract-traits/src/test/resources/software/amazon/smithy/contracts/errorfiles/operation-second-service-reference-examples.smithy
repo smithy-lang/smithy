@@ -23,7 +23,7 @@ resource Key {
 @contracts({
     KeyEnabledOnSuccess: {
         documentation: "A successful Encrypt requires the referenced key to have been ENABLED beforehand"
-        expression: "requires(@, resource(before, input.key).properties.keyState == 'ENABLED')"
+        expression: "requires(@, &(resource(before, input.key).properties.keyState == 'ENABLED'))"
     }
 })
 @examples([

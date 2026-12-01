@@ -16,7 +16,7 @@ resource Key {
 @contracts({
     ResultKeyEnabled: {
         documentation: "On a successful GenerateKey the returned key is ENABLED in the resulting world"
-        expression: "requires(@, resource(after, output.key).properties.keyState == 'ENABLED')"
+        expression: "requires(@, &(resource(after, output.key).properties.keyState == 'ENABLED'))"
     }
 })
 @examples([

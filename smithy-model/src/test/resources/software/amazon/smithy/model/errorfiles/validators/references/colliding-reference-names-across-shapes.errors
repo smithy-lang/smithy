@@ -1,0 +1,1 @@
+[ERROR] smithy.example#GetThingInput: `references` trait reference name `key` is projected into structure `smithy.example#GetThingInput` by more than one shape: [smithy.example#AliasId, smithy.example#KeyId]. | ReferencesTrait

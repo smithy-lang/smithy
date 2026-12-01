@@ -75,7 +75,7 @@ structure GetDocumentOutput {
 @contracts({
     DocumentApprovedOnSuccess: {
         documentation: "A successful publish requires the referenced document to be approved beforehand"
-        expression: "requires(@, resource(before, input.document).properties.status == 'APPROVED')"
+        expression: "requires(@, &(resource(before, input.document).properties.status == 'APPROVED'))"
     }
 })
 operation PublishDocument {
