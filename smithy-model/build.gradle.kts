@@ -41,10 +41,8 @@ sourceSets.test {
 }
 
 // Fails the build if conformance files are added at their old locations instead of conformance/.
-// .errors cases are checked in CI by .github/scripts/CheckConformanceLocation.java.
 val checkConformanceLocation by tasks.registering {
-    val oldDirs = conformanceDirs.filterKeys { it == "loader/valid" || it == "selectors" }
-        .values.map { fileTree("src/test/resources/$it") }
+    val oldDirs = conformanceDirs.values.map { fileTree("src/test/resources/$it") }
     doLast {
         val found = oldDirs.flatMap { it.files }
         if (found.isNotEmpty()) {
