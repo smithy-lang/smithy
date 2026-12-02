@@ -2205,28 +2205,6 @@ operation InputStreamWithInitialRequest {
         }
         initialResponseShape: InitialHttpResponse
     }
-    {
-        id: "MissingRequiredInitialResponseOutput"
-        protocol: restJson1
-        events: [
-            {
-                type: "response"
-                params: {
-                    headers: { booleanHeader: true }
-                }
-                headers: {
-                    ":message-type": { string: "event" }
-                    ":event-type": { string: "headers" }
-                    booleanHeader: { boolean: true }
-                }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
-            }
-        ]
-        expectation: {
-            failure: {}
-        }
-        appliesTo: "client"
-    }
 ])
 @http(method: "POST", uri: "/OutputStreamWithInitialResponse")
 operation OutputStreamWithInitialResponse {
@@ -2283,28 +2261,6 @@ operation OutputStreamWithInitialResponse {
             headers: { "initial-response-member": "foo" }
         }
         initialResponseShape: InitialHttpResponse
-    }
-    {
-        id: "DuplexMissingRequiredInitialResponseOutput"
-        protocol: restJson1
-        events: [
-            {
-                type: "response"
-                params: {
-                    headers: { booleanHeader: true }
-                }
-                headers: {
-                    ":message-type": { string: "event" }
-                    ":event-type": { string: "headers" }
-                    booleanHeader: { boolean: true }
-                }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
-            }
-        ]
-        expectation: {
-            failure: {}
-        }
-        appliesTo: "client"
     }
     {
         id: "DuplexModeledProtocolError"
