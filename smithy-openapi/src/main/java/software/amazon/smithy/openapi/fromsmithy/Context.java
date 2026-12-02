@@ -260,6 +260,12 @@ public final class Context<T extends Trait> {
      * platforms (for example, API Gateway will generate a random name for
      * an object if one is not given).
      *
+     * <p>If the name is already used by the schema of a shape, or by a
+     * different synthesized schema, a number is appended to it to make it
+     * unique, so the returned pointer must be used to refer to the schema.
+     * Putting a schema that is equal to the synthesized schema that already
+     * has the name returns the pointer to that schema.
+     *
      * <p>This method is thread-safe.
      *
      * @param name Name of the schema to put into components/schemas. Nested
@@ -268,7 +274,21 @@ public final class Context<T extends Trait> {
      * @return Returns a JSON pointer to the created schema.
      */
     public String putSynthesizedSchema(String name, Schema schema) {
-        synthesizedSchemas.put(Objects.requireNonNull(name), Objects.requireNonNull(schema));
-        return config.getDefinitionPointer() + "/" + name;
+        Objects.requireNonNull(name);
+        Objects.requireNonNull(schema);
+        String prefix = config.getDefinitionPointer() + "/";
+        synchronized (synthesizedSchemas) {
+            String candidate = name;
+            for (int i = 2;; i++) {
+                Schema existing = synthesizedSchemas.get(candidate);
+                if (existing != null && existing.equals(schema)) {
+                    return prefix + candidate;
+                } else if (existing == null && !schemas.getDefinitions().containsKey(prefix + candidate)) {
+                    synthesizedSchemas.put(candidate, schema);
+                    return prefix + candidate;
+                }
+                candidate = name + i;
+            }
+        }
     }
 }
