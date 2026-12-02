@@ -831,6 +831,15 @@ This property must be a string set to one of the following values:
 * ``structure``: Converts to an object with properties just like a
   structure.
 
+This setting does not apply to unions marked with the
+:ref:`discriminated-trait`. These unions are always converted to a schema
+that uses "oneOf" with an OpenAPI ``discriminator``. Each member of the union
+is converted to a schema component named after the union and the member (for
+example, ``ShapeCircle`` for the ``circle`` member of ``Shape``). That
+component combines the structure targeted by the member with the
+discriminator property using "allOf". If the name is already used, a number
+is appended to it.
+
 .. code-block:: json
     :caption: smithy-build.json
 

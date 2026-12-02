@@ -21,6 +21,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import software.amazon.smithy.jsonschema.Schema;
 import software.amazon.smithy.model.Model;
 import software.amazon.smithy.model.node.Node;
@@ -523,6 +525,24 @@ public class OpenApiConverterTest {
         Node result = OpenApiConverter.create().config(config).convertToNode(model);
         Node expectedNode = Node.parse(IoUtils.toUtf8String(
                 getClass().getResourceAsStream("union-test.openapi.json")));
+
+        Node.assertEquals(result, expectedNode);
+    }
+
+    @ParameterizedTest
+    @EnumSource(OpenApiVersion.class)
+    public void convertsDiscriminatedUnions(OpenApiVersion version) {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setVersion(version);
+        Node result = OpenApiConverter.create().config(config).convertToNode(model);
+        String expected = "discriminated-union-test.openapi-" + version.toString().replace('.', '-') + ".json";
+        Node expectedNode = Node.parse(IoUtils.toUtf8String(getClass().getResourceAsStream(expected)));
 
         Node.assertEquals(result, expectedNode);
     }

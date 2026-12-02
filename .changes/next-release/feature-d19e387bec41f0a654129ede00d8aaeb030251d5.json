@@ -1,0 +1,7 @@
+{
+  "type": "feature",
+  "description": "Added support for the `@discriminated` trait to the JSON Schema and OpenAPI converters.",
+  "pull_requests": [
+    "[#3408](https://github.com/smithy-lang/smithy/pull/3408)"
+  ]
+}

@@ -10,6 +10,7 @@ import software.amazon.smithy.model.traits.Trait;
 import software.amazon.smithy.openapi.fromsmithy.mappers.CheckForGreedyLabels;
 import software.amazon.smithy.openapi.fromsmithy.mappers.CheckForPrefixHeaders;
 import software.amazon.smithy.openapi.fromsmithy.mappers.CheckForTrailers;
+import software.amazon.smithy.openapi.fromsmithy.mappers.DiscriminatedUnions;
 import software.amazon.smithy.openapi.fromsmithy.mappers.OpenApiJsonAdd;
 import software.amazon.smithy.openapi.fromsmithy.mappers.OpenApiJsonSubstitutions;
 import software.amazon.smithy.openapi.fromsmithy.mappers.RemoveEmptyComponents;
@@ -50,6 +51,7 @@ public final class CoreExtension implements Smithy2OpenApiExtension {
                 new CheckForGreedyLabels(),
                 new CheckForPrefixHeaders(),
                 new CheckForTrailers(),
+                new DiscriminatedUnions(),
                 new OpenApiJsonSubstitutions(),
                 new OpenApiJsonAdd(),
                 new RemoveUnusedComponents(),

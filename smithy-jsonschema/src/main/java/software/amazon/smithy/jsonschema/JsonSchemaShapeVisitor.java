@@ -37,6 +37,7 @@ import software.amazon.smithy.model.shapes.TimestampShape;
 import software.amazon.smithy.model.shapes.UnionShape;
 import software.amazon.smithy.model.traits.DefaultTrait;
 import software.amazon.smithy.model.traits.DeprecatedTrait;
+import software.amazon.smithy.model.traits.DiscriminatedTrait;
 import software.amazon.smithy.model.traits.DocumentationTrait;
 import software.amazon.smithy.model.traits.EnumTrait;
 import software.amazon.smithy.model.traits.LengthTrait;
@@ -227,6 +228,12 @@ final class JsonSchemaShapeVisitor extends ShapeVisitor.Default<Schema> {
 
     @Override
     public Schema unionShape(UnionShape shape) {
+        // A discriminated union has a different serialized form than other unions,
+        // so the configured union strategy doesn't apply to it.
+        if (shape.hasTrait(DiscriminatedTrait.ID)) {
+            return discriminatedUnionShape(shape);
+        }
+
         JsonSchemaConfig.UnionStrategy unionStrategy = converter.getConfig().getUnionStrategy();
 
         switch (unionStrategy) {
@@ -249,6 +256,40 @@ final class JsonSchemaShapeVisitor extends ShapeVisitor.Default<Schema> {
             default:
                 throw new SmithyJsonSchemaException(String.format("Unsupported union strategy: %s", unionStrategy));
         }
+    }
+
+    private Schema discriminatedUnionShape(UnionShape shape) {
+        String discriminator = shape.expectTrait(DiscriminatedTrait.class).getValue();
+        List<Schema> schemas = new ArrayList<>();
+        for (MemberShape member : shape.getAllMembers().values()) {
+            schemas.add(createDiscriminatedVariant(discriminator, member, createRef(member)));
+        }
+        return buildSchema(shape, createBuilder(shape, "object").type(null).oneOf(schemas));
+    }
+
+    /**
+     * Creates the schema of a single variant of a discriminated union.
+     *
+     * <p>A variant combines the schema of the structure targeted by the member
+     * with a schema that requires the discriminator field to be set to the
+     * name of the member.
+     *
+     * @param discriminator Name of the discriminator field.
+     * @param member Union member the variant represents.
+     * @param target Schema or reference of the structure targeted by the member.
+     * @return Returns the created variant schema.
+     */
+    private static Schema createDiscriminatedVariant(String discriminator, MemberShape member, Schema target) {
+        Schema discriminatorSchema = Schema.builder()
+                .type("object")
+                .putProperty(discriminator,
+                        Schema.builder()
+                                .type("string")
+                                .enumValues(ListUtils.of(member.getMemberName()))
+                                .build())
+                .required(ListUtils.of(discriminator))
+                .build();
+        return Schema.builder().allOf(ListUtils.of(target, discriminatorSchema)).build();
     }
 
     @Override
