@@ -554,6 +554,51 @@ apply EventStreamResponseHeaders @eventStreamTests([
     }
 ])
 
+apply EventStreamResponseImplicitPayload @eventStreamTests([
+    {
+        id: "RpcV2CborEventStreamResponseImplicitPayload"
+        documentation: """
+            EventStreamResponseImplicitPayloadOutput has no members besides the
+            event stream, so the initial-response event carries an empty CBOR
+            map; see the file header. With no @eventPayload member, the
+            remaining non-header members form an implicit CBOR payload. The
+            @eventHeader member is excluded from that payload and appears only
+            as a message header."""
+        protocol: rpcv2Cbor
+        events: [
+            {
+                type: "response"
+                headers: {
+                    ":message-type": { string: "event" }
+                    ":event-type": { string: "initial-response" }
+                    ":content-type": { string: "application/cbor" }
+                }
+                body: "oA=="
+                bodyMediaType: "application/cbor"
+            }
+            {
+                type: "response"
+                params: {
+                    dataEvent: {
+                        requestId: "request-91"
+                        content: "implicit payload content"
+                        count: 33
+                        nested: { stringMember: "nestedString", integerMember: 44, booleanMember: true }
+                    }
+                }
+                headers: {
+                    ":message-type": { string: "event" }
+                    ":event-type": { string: "dataEvent" }
+                    ":content-type": { string: "application/cbor" }
+                    requestId: { string: "request-91" }
+                }
+                body: "o2djb250ZW50eBhpbXBsaWNpdCBwYXlsb2FkIGNvbnRlbnRlY291bnQYIWZuZXN0ZWSjbHN0cmluZ01lbWJlcmxuZXN0ZWRTdHJpbmdtaW50ZWdlck1lbWJlchgsbWJvb2xlYW5NZW1iZXL1"
+                bodyMediaType: "application/cbor"
+            }
+        ]
+    }
+])
+
 apply EventStreamError @eventStreamTests([
     {
         id: "RpcV2CborEventStreamErrorModeled"
