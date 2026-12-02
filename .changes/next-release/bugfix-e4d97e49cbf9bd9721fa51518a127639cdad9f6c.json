@@ -1,5 +1,7 @@
 {
   "type": "bugfix",
   "description": "Fixed schemas synthesized during the OpenAPI conversion, such as `<Operation>RequestContent`, replacing the schema of a shape with the same name. A number is now appended to the name of the synthesized schema to make it unique.",
-  "pull_requests": []
+  "pull_requests": [
+    "[#3396](https://github.com/smithy-lang/smithy/pull/3396)"
+  ]
 }
