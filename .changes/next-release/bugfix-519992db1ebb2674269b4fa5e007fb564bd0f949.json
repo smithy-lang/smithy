@@ -1,0 +1,7 @@
+{
+  "type": "bugfix",
+  "description": "Remove MissingRequiredInitialResponseOutput and DuplexMissingRequiredInitialResponseOutput event stream protocol tests for restJson",
+  "pull_requests": [
+    "[#3400](https://github.com/smithy-lang/smithy/pull/3400)"
+  ]
+}
