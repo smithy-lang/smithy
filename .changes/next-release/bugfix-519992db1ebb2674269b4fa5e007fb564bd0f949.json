@@ -1,6 +1,6 @@
 {
   "type": "other",
-  "description": "Remove MissingRequiredInitialResponseOutput and DuplexMissingRequiredInitialResponseOutput event stream protocol tests for restJson",
+  "description": "Removed the `MissingRequiredInitialResponseOutput` and `DuplexMissingRequiredInitialResponseOutput` restJson1 event stream protocol tests. Clients should error correct a missing required member by filling in a default zero value, so these tests can't require a failure.",
   "pull_requests": [
     "[#3400](https://github.com/smithy-lang/smithy/pull/3400)"
   ]
