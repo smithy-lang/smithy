@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import software.amazon.smithy.build.FileManifest;
 import software.amazon.smithy.build.MockManifest;
+import software.amazon.smithy.build.model.SmithyBuildConfig;
 import software.amazon.smithy.docgen.utils.AbstractDocGenFileTest;
 import software.amazon.smithy.model.node.Node;
 import software.amazon.smithy.model.node.ObjectNode;
@@ -93,6 +94,29 @@ public class OperationGeneratorTest extends AbstractDocGenFileTest {
                 Example pulled from explicit config.
                 ```
                 :::"""));
+    }
+
+    @Test
+    public void testResolvesSnippetConfigRelativeToSmithyBuildConfig(@TempDir Path tempDir) {
+        FileManifest projectDir = FileManifest.create(tempDir.resolve("project"));
+        projectDir.writeFile("snippets/snippets.json", IoUtils.readUtf8Url(SNIPPETS_FILE));
+        Path configFile = projectDir.writeJson("smithy-build.json",
+                Node.objectNodeBuilder()
+                        .withMember("version", "1.0")
+                        .withMember("plugins",
+                                Node.objectNode()
+                                        .withMember("docgen",
+                                                settings().withMember("snippetConfigs",
+                                                        Node.fromStrings("snippets/snippets.json"))))
+                        .build());
+
+        // The temp dir is never the working directory, so this only passes if the
+        // relative path is resolved against the directory containing smithy-build.json.
+        SmithyBuildConfig config = SmithyBuildConfig.load(configFile);
+        MockManifest manifest = new MockManifest();
+        execute(manifest, new MockManifest(), config.getPlugins().get("docgen"));
+        var operationDocs = manifest.expectFileString("/content/operations/BasicOperation.md");
+        assertThat(operationDocs, containsString("Example pulled from explicit config."));
     }
 
     @Test
