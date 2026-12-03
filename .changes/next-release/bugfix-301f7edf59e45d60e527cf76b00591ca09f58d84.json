@@ -1,5 +1,7 @@
 {
   "type": "bugfix",
   "description": "Updated `snippetConfigs` paths in the docgen plugin to resolve against the directory of the `smithy-build.json` that declares them rather than the working directory.",
-  "pull_requests": []
+  "pull_requests": [
+    "[#3402](https://github.com/smithy-lang/smithy/pull/3402)"
+  ]
 }
