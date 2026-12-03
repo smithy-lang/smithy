@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2.1"
 
 namespace smithy.protocoltests.corpus
 
@@ -16,7 +16,9 @@ apply EndpointHostPrefix @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/EndpointHostPrefix"
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         host: "example.com"
         resolvedHost: "data.example.com"
@@ -36,7 +38,11 @@ apply EndpointHostLabel @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/EndpointHostLabel"
-        body: "oWVsYWJlbGNiYXI="
+        body: #hex """
+            a1                # map(1)
+               65 6c6162656c  #   text(5) "label"
+               63 626172      #   text(3) "bar"
+            """
         bodyMediaType: "application/cbor"
         host: "example.com"
         resolvedHost: "data.bar.example.com"
@@ -54,7 +60,13 @@ apply IdempotencyTokenOp @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/IdempotencyTokenOp"
-        body: "oWV0b2tlbngkMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAw"
+        body: #hex """
+            a1                                                                      # map(1)
+               65 746f6b656e                                                        #   text(5) "token"
+               78 24                                                                #   text(36) "00000000-0000-4000-8000-000000000000"
+                  30303030303030302d303030302d343030302d383030302d3030303030303030
+                  30303030
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -67,7 +79,13 @@ apply IdempotencyTokenOp @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/IdempotencyTokenOp"
-        body: "oWV0b2tlbngkOGEzZTJmMWMtNWI2ZC00ZTdmLTgwOTEtYTJiM2M0ZDVlNmY3"
+        body: #hex """
+            a1                                                                      # map(1)
+               65 746f6b656e                                                        #   text(5) "token"
+               78 24                                                                #   text(36) "8a3e2f1c-5b6d-4e7f-8091-a2b3c4d5e6f7"
+                  38613365326631632d356236642d346537662d383039312d6132623363346435
+                  65366637
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -395,7 +413,11 @@ apply MediaTypeOp @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MediaTypeOp"
-        body: "oW9tZWRpYVR5cGVNZW1iZXJveyJuZXN0ZWQiOnRydWV9"
+        body: #hex """
+            a1                                    # map(1)
+               6f 6d65646961547970654d656d626572  #   text(15) "mediaTypeMember"
+               6f 7b226e6573746564223a747275657d  #   text(15) "{\x22nested\x22:true}"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -410,7 +432,11 @@ apply MediaTypeOp @httpResponseTests([
         documentation: "A @mediaType string is deserialized as an ordinary string, contents uninterpreted"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW9tZWRpYVR5cGVNZW1iZXJveyJuZXN0ZWQiOnRydWV9"
+        body: #hex """
+            a1                                    # map(1)
+               6f 6d65646961547970654d656d626572  #   text(15) "mediaTypeMember"
+               6f 7b226e6573746564223a747275657d  #   text(15) "{\x22nested\x22:true}"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { mediaTypeMember: "{\"nested\":true}" }
@@ -427,7 +453,9 @@ apply EndpointWithPath @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/custom/service/RpcV2CborCorpusTests/operation/EndpointWithPath"
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         host: "example.com/custom"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }

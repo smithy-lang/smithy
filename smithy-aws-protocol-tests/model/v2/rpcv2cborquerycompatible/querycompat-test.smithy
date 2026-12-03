@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2.1"
 
 namespace aws.protocoltests.corpus
 
@@ -14,7 +14,9 @@ apply QueryCompatErrorOp @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborQueryCompatCorpusTests/operation/QueryCompatErrorOp"
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: {
             "smithy-protocol": "rpc-v2-cbor"
@@ -36,7 +38,16 @@ apply QueryCompatError @httpResponseTests([
             is the error shape's own name"""
         protocol: rpcv2Cbor
         code: 400
-        body: "omZfX3R5cGV4KWF3cy5wcm90b2NvbHRlc3RzLmNvcnB1cyNRdWVyeUNvbXBhdEVycm9yZ21lc3NhZ2V4GHF1ZXJ5IGNvbXBhdGlibGUgZmFpbHVyZQ=="
+        body: #hex """
+            a2                                                                      # map(2)
+               66 5f5f74797065                                                      #   text(6) "__type"
+               78 29                                                                #   text(41) "aws.protocoltests.corpus#QueryCompatError"
+                  6177732e70726f746f636f6c74657374732e636f72707573235175657279436f
+                  6d7061744572726f72
+               67 6d657373616765                                                    #   text(7) "message"
+               78 18                                                                #   text(24) "query compatible failure"
+                  717565727920636f6d70617469626c65206661696c757265
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         forbidHeaders: ["x-amzn-query-error"]
@@ -55,7 +66,16 @@ apply QueryCompatCustomCodeError @httpResponseTests([
             than the shape name"""
         protocol: rpcv2Cbor
         code: 400
-        body: "omZfX3R5cGV4M2F3cy5wcm90b2NvbHRlc3RzLmNvcnB1cyNRdWVyeUNvbXBhdEN1c3RvbUNvZGVFcnJvcmdtZXNzYWdleBtjdXN0b21pemVkIHF1ZXJ5IGVycm9yIGNvZGU="
+        body: #hex """
+            a2                                                                      # map(2)
+               66 5f5f74797065                                                      #   text(6) "__type"
+               78 33                                                                #   text(51) "aws.protocoltests.corpus#QueryCompatCustomCodeError"
+                  6177732e70726f746f636f6c74657374732e636f72707573235175657279436f
+                  6d706174437573746f6d436f64654572726f72
+               67 6d657373616765                                                    #   text(7) "message"
+               78 1b                                                                #   text(27) "customized query error code"
+                  637573746f6d697a6564207175657279206572726f7220636f6465
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", "x-amzn-query-error": "CustomCode;Sender" }
         params: { message: "customized query error code" }

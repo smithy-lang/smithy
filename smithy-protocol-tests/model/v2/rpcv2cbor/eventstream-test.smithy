@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2.1"
 
 namespace smithy.protocoltests.corpus
 
@@ -8,10 +8,11 @@ use smithy.test#InitialHttpResponse
 use smithy.test#eventStreamTests
 
 // Every structure, union and implicit event payload in this file is the CBOR
-// document for the case's params, written as BASE64 with a bodyMediaType of
-// application/cbor, which is the convention of model/rpcv2Cbor/. A runner MUST
-// base64-decode `body` before comparing it. A raw blob or string @eventPayload
-// is not CBOR and is written as literal text instead.
+// document for the case's params, written as an annotated #hex byte string
+// with a bodyMediaType of application/cbor. A #hex literal parses to base64,
+// the convention of model/rpcv2Cbor/, so a runner MUST base64-decode `body`
+// before comparing it. A raw blob or string @eventPayload is not CBOR and is
+// written as literal text instead.
 //
 // The bodies use definite-length maps, arrays and strings per RFC 8949 section
 // 4.2.1, but the protocol constrains only the CBOR major types, so COMPARISON
@@ -70,7 +71,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -96,7 +99,34 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "scalarsEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "rG1ib29sZWFuTWVtYmVy9WpieXRlTWVtYmVyCWtzaG9ydE1lbWJlchkCAG1pbnRlZ2VyTWVtYmVyGQTSamxvbmdNZW1iZXIbAAAAAhhxGgBrZmxvYXRNZW1iZXL6P8AAAGxkb3VibGVNZW1iZXL6QBAAAGxzdHJpbmdNZW1iZXJtc2NhbGFycyBldmVudGpibG9iTWVtYmVyQ2Zvb290aW1lc3RhbXBNZW1iZXLBGl/vDZBqc3RyaW5nRW51bWNGb29naW50RW51bQE="
+                body: #hex """
+                    ac                                    # map(12)
+                       6d 626f6f6c65616e4d656d626572      #   text(13) "booleanMember"
+                       f5                                 #   true
+                       6a 627974654d656d626572            #   text(10) "byteMember"
+                       09                                 #   unsigned(9)
+                       6b 73686f72744d656d626572          #   text(11) "shortMember"
+                       19 0200                            #   unsigned(512)
+                       6d 696e74656765724d656d626572      #   text(13) "integerMember"
+                       19 04d2                            #   unsigned(1234)
+                       6a 6c6f6e674d656d626572            #   text(10) "longMember"
+                       1b 0000000218711a00                #   unsigned(9000000000)
+                       6b 666c6f61744d656d626572          #   text(11) "floatMember"
+                       fa 3fc00000                        #   float32(1.5)
+                       6c 646f75626c654d656d626572        #   text(12) "doubleMember"
+                       fa 40100000                        #   float32(2.25)
+                       6c 737472696e674d656d626572        #   text(12) "stringMember"
+                       6d 7363616c617273206576656e74      #   text(13) "scalars event"
+                       6a 626c6f624d656d626572            #   text(10) "blobMember"
+                       43 666f6f                          #   bytes(3) h'666f6f'
+                       6f 74696d657374616d704d656d626572  #   text(15) "timestampMember"
+                       c1                                 #   epoch datetime, tag(1)
+                          1a 5fef0d90                     #     unsigned(1609502096)
+                       6a 737472696e67456e756d            #   text(10) "stringEnum"
+                       63 466f6f                          #   text(3) "Foo"
+                       67 696e74456e756d                  #   text(7) "intEnum"
+                       01                                 #   unsigned(1)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -121,7 +151,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -138,7 +170,24 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "listEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "o2dzdHJpbmdzgmVmaXJzdGZzZWNvbmRoaW50ZWdlcnODAQIDanRpbWVzdGFtcHOCwRpf7w2QwRpf8F8Q"
+                body: #hex """
+                    a3                          # map(3)
+                       67 737472696e6773        #   text(7) "strings"
+                       82                       #   array(2)
+                          65 6669727374         #     text(5) "first"
+                          66 7365636f6e64       #     text(6) "second"
+                       68 696e746567657273      #   text(8) "integers"
+                       83                       #   array(3)
+                          01                    #     unsigned(1)
+                          02                    #     unsigned(2)
+                          03                    #     unsigned(3)
+                       6a 74696d657374616d7073  #   text(10) "timestamps"
+                       82                       #   array(2)
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5fef0d90        #       unsigned(1609502096)
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5ff05f10        #       unsigned(1609588496)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -164,7 +213,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -181,7 +232,29 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "mapEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "o2dzdHJpbmdzomVhbHBoYWVmaXJzdGRiZXRhZnNlY29uZGhpbnRlZ2Vyc6Jjb25lAWN0d28CanRpbWVzdGFtcHOiZXN0YXJ0wRpf7w2QY2VuZMEaX/BfEA=="
+                body: #hex """
+                    a3                          # map(3)
+                       67 737472696e6773        #   text(7) "strings"
+                       a2                       #   map(2)
+                          65 616c706861         #     text(5) "alpha"
+                          65 6669727374         #     text(5) "first"
+                          64 62657461           #     text(4) "beta"
+                          66 7365636f6e64       #     text(6) "second"
+                       68 696e746567657273      #   text(8) "integers"
+                       a2                       #   map(2)
+                          63 6f6e65             #     text(3) "one"
+                          01                    #     unsigned(1)
+                          63 74776f             #     text(3) "two"
+                          02                    #     unsigned(2)
+                       6a 74696d657374616d7073  #   text(10) "timestamps"
+                       a2                       #   map(2)
+                          65 7374617274         #     text(5) "start"
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5fef0d90        #       unsigned(1609502096)
+                          63 656e64             #     text(3) "end"
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5ff05f10        #       unsigned(1609588496)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -207,7 +280,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -222,7 +297,17 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "structEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWV2YWx1ZaNsc3RyaW5nTWVtYmVybG5lc3RlZFN0cmluZ21pbnRlZ2VyTWVtYmVyGDdtYm9vbGVhbk1lbWJlcvU="
+                body: #hex """
+                    a1                                   # map(1)
+                       65 76616c7565                     #   text(5) "value"
+                       a3                                #   map(3)
+                          6c 737472696e674d656d626572    #     text(12) "stringMember"
+                          6c 6e6573746564537472696e67    #     text(12) "nestedString"
+                          6d 696e74656765724d656d626572  #     text(13) "integerMember"
+                          18 37                          #     unsigned(55)
+                          6d 626f6f6c65616e4d656d626572  #     text(13) "booleanMember"
+                          f5                             #     true
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -248,7 +333,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -263,7 +350,13 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "unionEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWV2YWx1ZaFrc3RyaW5nVmFsdWVrdW5pb24gZXZlbnQ="
+                body: #hex """
+                    a1                               # map(1)
+                       65 76616c7565                 #   text(5) "value"
+                       a1                            #   map(1)
+                          6b 737472696e6756616c7565  #     text(11) "stringValue"
+                          6b 756e696f6e206576656e74  #     text(11) "union event"
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -289,7 +382,9 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -315,7 +410,34 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "scalarsEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "rG1ib29sZWFuTWVtYmVy9WpieXRlTWVtYmVyB2tzaG9ydE1lbWJlchkBLG1pbnRlZ2VyTWVtYmVyC2psb25nTWVtYmVyGwAAAAHc1lABa2Zsb2F0TWVtYmVy+kBQAABsZG91YmxlTWVtYmVy+kCYAABsc3RyaW5nTWVtYmVybWZpcnN0IG1lc3NhZ2VqYmxvYk1lbWJlckNiYXJvdGltZXN0YW1wTWVtYmVywRpf8F8QanN0cmluZ0VudW1jQmFyZ2ludEVudW0C"
+                body: #hex """
+                    ac                                    # map(12)
+                       6d 626f6f6c65616e4d656d626572      #   text(13) "booleanMember"
+                       f5                                 #   true
+                       6a 627974654d656d626572            #   text(10) "byteMember"
+                       07                                 #   unsigned(7)
+                       6b 73686f72744d656d626572          #   text(11) "shortMember"
+                       19 012c                            #   unsigned(300)
+                       6d 696e74656765724d656d626572      #   text(13) "integerMember"
+                       0b                                 #   unsigned(11)
+                       6a 6c6f6e674d656d626572            #   text(10) "longMember"
+                       1b 00000001dcd65001                #   unsigned(8000000001)
+                       6b 666c6f61744d656d626572          #   text(11) "floatMember"
+                       fa 40500000                        #   float32(3.25)
+                       6c 646f75626c654d656d626572        #   text(12) "doubleMember"
+                       fa 40980000                        #   float32(4.75)
+                       6c 737472696e674d656d626572        #   text(12) "stringMember"
+                       6d 6669727374206d657373616765      #   text(13) "first message"
+                       6a 626c6f624d656d626572            #   text(10) "blobMember"
+                       43 626172                          #   bytes(3) h'626172'
+                       6f 74696d657374616d704d656d626572  #   text(15) "timestampMember"
+                       c1                                 #   epoch datetime, tag(1)
+                          1a 5ff05f10                     #     unsigned(1609588496)
+                       6a 737472696e67456e756d            #   text(10) "stringEnum"
+                       63 426172                          #   text(3) "Bar"
+                       67 696e74456e756d                  #   text(7) "intEnum"
+                       02                                 #   unsigned(2)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -343,7 +465,23 @@ apply EventStreamResponse @eventStreamTests([
                     ":event-type": { string: "listEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "o2dzdHJpbmdzgmV0aGlyZGZmb3VydGhoaW50ZWdlcnOCBAVqdGltZXN0YW1wc4LBGl/xsJDBGl/zAhA="
+                body: #hex """
+                    a3                          # map(3)
+                       67 737472696e6773        #   text(7) "strings"
+                       82                       #   array(2)
+                          65 7468697264         #     text(5) "third"
+                          66 666f75727468       #     text(6) "fourth"
+                       68 696e746567657273      #   text(8) "integers"
+                       82                       #   array(2)
+                          04                    #     unsigned(4)
+                          05                    #     unsigned(5)
+                       6a 74696d657374616d7073  #   text(10) "timestamps"
+                       82                       #   array(2)
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5ff1b090        #       unsigned(1609674896)
+                          c1                    #     epoch datetime, tag(1)
+                             1a 5ff30210        #       unsigned(1609761296)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -374,7 +512,9 @@ apply EventStreamResponseBlobPayload @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -419,7 +559,9 @@ apply EventStreamResponseStructPayload @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -436,7 +578,15 @@ apply EventStreamResponseStructPayload @eventStreamTests([
                     ":content-type": { string: "application/cbor" }
                     contentType: { string: "custom-metadata" }
                 }
-                body: "o2xzdHJpbmdNZW1iZXJtcGF5bG9hZFN0cmluZ21pbnRlZ2VyTWVtYmVyFW1ib29sZWFuTWVtYmVy9A=="
+                body: #hex """
+                    a3                                # map(3)
+                       6c 737472696e674d656d626572    #   text(12) "stringMember"
+                       6d 7061796c6f6164537472696e67  #   text(13) "payloadString"
+                       6d 696e74656765724d656d626572  #   text(13) "integerMember"
+                       15                             #   unsigned(21)
+                       6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+                       f4                             #   false
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -467,7 +617,9 @@ apply EventStreamResponseUnionPayload @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -484,7 +636,11 @@ apply EventStreamResponseUnionPayload @eventStreamTests([
                     ":content-type": { string: "application/cbor" }
                     contentType: { string: "custom-metadata" }
                 }
-                body: "oWtzdHJpbmdWYWx1ZWxwYXlsb2FkVW5pb24="
+                body: #hex """
+                    a1                              # map(1)
+                       6b 737472696e6756616c7565    #   text(11) "stringValue"
+                       6c 7061796c6f6164556e696f6e  #   text(12) "payloadUnion"
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -516,7 +672,9 @@ apply EventStreamResponseHeaders @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -573,7 +731,9 @@ apply EventStreamResponseImplicitPayload @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -592,7 +752,22 @@ apply EventStreamResponseImplicitPayload @eventStreamTests([
                     ":content-type": { string: "application/cbor" }
                     requestId: { string: "request-91" }
                 }
-                body: "o2djb250ZW50eBhpbXBsaWNpdCBwYXlsb2FkIGNvbnRlbnRlY291bnQYIWZuZXN0ZWSjbHN0cmluZ01lbWJlcmxuZXN0ZWRTdHJpbmdtaW50ZWdlck1lbWJlchgsbWJvb2xlYW5NZW1iZXL1"
+                body: #hex """
+                    a3                                                      # map(3)
+                       67 636f6e74656e74                                    #   text(7) "content"
+                       78 18                                                #   text(24) "implicit payload content"
+                          696d706c69636974207061796c6f616420636f6e74656e74
+                       65 636f756e74                                        #   text(5) "count"
+                       18 21                                                #   unsigned(33)
+                       66 6e6573746564                                      #   text(6) "nested"
+                       a3                                                   #   map(3)
+                          6c 737472696e674d656d626572                       #     text(12) "stringMember"
+                          6c 6e6573746564537472696e67                       #     text(12) "nestedString"
+                          6d 696e74656765724d656d626572                     #     text(13) "integerMember"
+                          18 2c                                             #     unsigned(44)
+                          6d 626f6f6c65616e4d656d626572                     #     text(13) "booleanMember"
+                          f5                                                #     true
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -622,7 +797,9 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -635,7 +812,13 @@ apply EventStreamError @eventStreamTests([
                     ":exception-type": { string: "streamError" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdtZXNzYWdlbXN0cmVhbSBmYWlsZWRkY29kZRg5"
+                body: #hex """
+                    a2                                # map(2)
+                       67 6d657373616765              #   text(7) "message"
+                       6d 73747265616d206661696c6564  #   text(13) "stream failed"
+                       64 636f6465                    #   text(4) "code"
+                       18 39                          #   unsigned(57)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -665,7 +848,9 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -678,7 +863,14 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "messageEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdjb250ZW50eBhkZWxpdmVyZWQgYmVmb3JlIGZhaWx1cmVoc2VxdWVuY2UYQg=="
+                body: #hex """
+                    a2                                                      # map(2)
+                       67 636f6e74656e74                                    #   text(7) "content"
+                       78 18                                                #   text(24) "delivered before failure"
+                          64656c697665726564206265666f7265206661696c757265
+                       68 73657175656e6365                                  #   text(8) "sequence"
+                       18 42                                                #   unsigned(66)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -691,7 +883,13 @@ apply EventStreamError @eventStreamTests([
                     ":exception-type": { string: "streamError" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdtZXNzYWdlbXN0cmVhbSBmYWlsZWRkY29kZRg5"
+                body: #hex """
+                    a2                                # map(2)
+                       67 6d657373616765              #   text(7) "message"
+                       6d 73747265616d206661696c6564  #   text(13) "stream failed"
+                       64 636f6465                    #   text(4) "code"
+                       18 39                          #   unsigned(57)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -723,7 +921,9 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -763,7 +963,9 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -776,7 +978,13 @@ apply EventStreamError @eventStreamTests([
                     ":exception-type": { string: "streamError" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdtZXNzYWdlbXN0cmVhbSBmYWlsZWRkY29kZRg5"
+                body: #hex """
+                    a2                                # map(2)
+                       67 6d657373616765              #   text(7) "message"
+                       6d 73747265616d206661696c6564  #   text(13) "stream failed"
+                       64 636f6465                    #   text(4) "code"
+                       18 39                          #   unsigned(57)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -803,7 +1011,9 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -816,7 +1026,14 @@ apply EventStreamError @eventStreamTests([
                     ":event-type": { string: "messageEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdjb250ZW50eBhkZWxpdmVyZWQgYmVmb3JlIGZhaWx1cmVoc2VxdWVuY2UYQg=="
+                body: #hex """
+                    a2                                                      # map(2)
+                       67 636f6e74656e74                                    #   text(7) "content"
+                       78 18                                                #   text(24) "delivered before failure"
+                          64656c697665726564206265666f7265206661696c757265
+                       68 73657175656e6365                                  #   text(8) "sequence"
+                       18 42                                                #   unsigned(66)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -829,7 +1046,13 @@ apply EventStreamError @eventStreamTests([
                     ":exception-type": { string: "streamError" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omdtZXNzYWdlbXN0cmVhbSBmYWlsZWRkY29kZRg5"
+                body: #hex """
+                    a2                                # map(2)
+                       67 6d657373616765              #   text(7) "message"
+                       6d 73747265616d206661696c6564  #   text(13) "stream failed"
+                       64 636f6465                    #   text(4) "code"
+                       18 39                          #   unsigned(57)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -875,7 +1098,9 @@ apply EventStreamRequest @eventStreamTests([
                     ":event-type": { string: "initial-request" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -888,7 +1113,11 @@ apply EventStreamRequest @eventStreamTests([
                     ":event-type": { string: "sendMessage" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWdjb250ZW50cG91dGJvdW5kIG1lc3NhZ2U="
+                body: #hex """
+                    a1                                      # map(1)
+                       67 636f6e74656e74                    #   text(7) "content"
+                       70 6f7574626f756e64206d657373616765  #   text(16) "outbound message"
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -928,7 +1157,9 @@ apply EventStreamRequest @eventStreamTests([
                     ":event-type": { string: "initial-request" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oA=="
+                body: #hex """
+                    a0  # map(0)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -941,7 +1172,11 @@ apply EventStreamRequest @eventStreamTests([
                     ":event-type": { string: "sendMessage" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWdjb250ZW50cG91dGJvdW5kIG1lc3NhZ2U="
+                body: #hex """
+                    a1                                      # map(1)
+                       67 636f6e74656e74                    #   text(7) "content"
+                       70 6f7574626f756e64206d657373616765  #   text(16) "outbound message"
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -954,7 +1189,11 @@ apply EventStreamRequest @eventStreamTests([
                     ":event-type": { string: "sendMessage" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWdjb250ZW50d3NlY29uZCBvdXRib3VuZCBtZXNzYWdl"
+                body: #hex """
+                    a1                                                    # map(1)
+                       67 636f6e74656e74                                  #   text(7) "content"
+                       77 7365636f6e64206f7574626f756e64206d657373616765  #   text(23) "second outbound message"
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -999,7 +1238,13 @@ apply EventStreamInitialResponse @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omlzZXNzaW9uSWRrc2Vzc2lvbjRhMmZndGltZW91dBge"
+                body: #hex """
+                    a2                            # map(2)
+                       69 73657373696f6e4964      #   text(9) "sessionId"
+                       6b 73657373696f6e34613266  #   text(11) "session4a2f"
+                       67 74696d656f7574          #   text(7) "timeout"
+                       18 1e                      #   unsigned(30)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -1012,7 +1257,14 @@ apply EventStreamInitialResponse @eventStreamTests([
                     ":event-type": { string: "scalarsEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omxzdHJpbmdNZW1iZXJ4Hm1lc3NhZ2UgYWZ0ZXIgaW5pdGlhbCByZXNwb25zZW1pbnRlZ2VyTWVtYmVyGE0="
+                body: #hex """
+                    a2                                                                  # map(2)
+                       6c 737472696e674d656d626572                                      #   text(12) "stringMember"
+                       78 1e                                                            #   text(30) "message after initial response"
+                          6d65737361676520616674657220696e697469616c20726573706f6e7365
+                       6d 696e74656765724d656d626572                                    #   text(13) "integerMember"
+                       18 4d                                                            #   unsigned(77)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -1044,7 +1296,13 @@ apply EventStreamInitialRequest @eventStreamTests([
                     ":event-type": { string: "initial-request" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omlyZXF1ZXN0SWRscmVxdWVzdC01ZjFjaHByaW9yaXR5Bw=="
+                body: #hex """
+                    a2                              # map(2)
+                       69 726571756573744964        #   text(9) "requestId"
+                       6c 726571756573742d35663163  #   text(12) "request-5f1c"
+                       68 7072696f72697479          #   text(8) "priority"
+                       07                           #   unsigned(7)
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -1057,7 +1315,11 @@ apply EventStreamInitialRequest @eventStreamTests([
                     ":event-type": { string: "sendMessage" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWdjb250ZW50dWFmdGVyIGluaXRpYWwgcmVxdWVzdA=="
+                body: #hex """
+                    a1                                                # map(1)
+                       67 636f6e74656e74                              #   text(7) "content"
+                       75 616674657220696e697469616c2072657175657374  #   text(21) "after initial request"
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
@@ -1101,7 +1363,11 @@ apply EventStreamDuplex @eventStreamTests([
                     ":event-type": { string: "initial-request" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWlyZXF1ZXN0SWRrZHVwbGV4LTNiYTk="
+                body: #hex """
+                    a1                            # map(1)
+                       69 726571756573744964      #   text(9) "requestId"
+                       6b 6475706c65782d33626139  #   text(11) "duplex-3ba9"
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -1114,7 +1380,11 @@ apply EventStreamDuplex @eventStreamTests([
                     ":event-type": { string: "sendMessage" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWdjb250ZW50b2R1cGxleCBvdXRib3VuZA=="
+                body: #hex """
+                    a1                                    # map(1)
+                       67 636f6e74656e74                  #   text(7) "content"
+                       6f 6475706c6578206f7574626f756e64  #   text(15) "duplex outbound"
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -1124,7 +1394,11 @@ apply EventStreamDuplex @eventStreamTests([
                     ":event-type": { string: "initial-response" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "oWlzZXNzaW9uSWRxZHVwbGV4LXNlc3Npb24tNzc="
+                body: #hex """
+                    a1                                        # map(1)
+                       69 73657373696f6e4964                  #   text(9) "sessionId"
+                       71 6475706c65782d73657373696f6e2d3737  #   text(17) "duplex-session-77"
+                    """
                 bodyMediaType: "application/cbor"
             }
             {
@@ -1137,7 +1411,13 @@ apply EventStreamDuplex @eventStreamTests([
                     ":event-type": { string: "scalarsEvent" }
                     ":content-type": { string: "application/cbor" }
                 }
-                body: "omxzdHJpbmdNZW1iZXJuZHVwbGV4IGluYm91bmRtaW50ZWdlck1lbWJlchhY"
+                body: #hex """
+                    a2                                  # map(2)
+                       6c 737472696e674d656d626572      #   text(12) "stringMember"
+                       6e 6475706c657820696e626f756e64  #   text(14) "duplex inbound"
+                       6d 696e74656765724d656d626572    #   text(13) "integerMember"
+                       18 58                            #   unsigned(88)
+                    """
                 bodyMediaType: "application/cbor"
             }
         ]
