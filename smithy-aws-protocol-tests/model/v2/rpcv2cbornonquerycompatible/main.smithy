@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2.1"
 
 namespace aws.protocoltests.corpus
 
@@ -21,7 +21,9 @@ apply NonQueryCompatOp @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborNonQueryCompatCorpusTests/operation/NonQueryCompatOp"
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         forbidHeaders: ["X-Amz-Target", "X-Amzn-Target", "x-amzn-query-mode"]

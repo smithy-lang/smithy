@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2.1"
 
 namespace smithy.protocoltests.corpus
 
@@ -13,7 +13,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW1ib29sZWFuTWVtYmVy9Q=="
+        body: #hex """
+            a1                                # map(1)
+               6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+               f5                             #   true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -26,7 +30,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                # map(1)
+               6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+               f4                             #   false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -39,7 +47,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpieXRlTWVtYmVyBQ=="
+        body: #hex """
+            a1                          # map(1)
+               6a 627974654d656d626572  #   text(10) "byteMember"
+               05                       #   unsigned(5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -52,7 +64,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpieXRlTWVtYmVyAA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 627974654d656d626572  #   text(10) "byteMember"
+               00                       #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -65,7 +81,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtzaG9ydE1lbWJlchkBAA=="
+        body: #hex """
+            a1                            # map(1)
+               6b 73686f72744d656d626572  #   text(11) "shortMember"
+               19 0100                    #   unsigned(256)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -78,7 +98,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtzaG9ydE1lbWJlcgA="
+        body: #hex """
+            a1                            # map(1)
+               6b 73686f72744d656d626572  #   text(11) "shortMember"
+               00                         #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -91,7 +115,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW1pbnRlZ2VyTWVtYmVyGQTS"
+        body: #hex """
+            a1                                # map(1)
+               6d 696e74656765724d656d626572  #   text(13) "integerMember"
+               19 04d2                        #   unsigned(1234)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -104,7 +132,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW1pbnRlZ2VyTWVtYmVyAA=="
+        body: #hex """
+            a1                                # map(1)
+               6d 696e74656765724d656d626572  #   text(13) "integerMember"
+               00                             #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -117,7 +149,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpsb25nTWVtYmVyGwAAAOjUpQ//"
+        body: #hex """
+            a1                          # map(1)
+               6a 6c6f6e674d656d626572  #   text(10) "longMember"
+               1b 000000e8d4a50fff      #   unsigned(999999999999)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -130,7 +166,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpsb25nTWVtYmVyAA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 6c6f6e674d656d626572  #   text(10) "longMember"
+               00                       #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -143,7 +183,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtmbG9hdE1lbWJlcvo/wAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 3fc00000                #   float32(1.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -156,7 +200,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtmbG9hdE1lbWJlcvoAAAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 00000000                #   float32(0.0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -169,7 +217,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxkb3VibGVNZW1iZXL6QCAAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 40200000                  #   float32(2.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -182,7 +234,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxkb3VibGVNZW1iZXL6AAAAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 00000000                  #   float32(0.0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -195,7 +251,12 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oXBiaWdJbnRlZ2VyTWVtYmVywkIwOQ=="
+        body: #hex """
+            a1                                      # map(1)
+               70 626967496e74656765724d656d626572  #   text(16) "bigIntegerMember"
+               c2                                   #   positive bignum, tag(2)
+                  42 3039                           #     bytes(2) h'3039'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -209,7 +270,14 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oXBiaWdEZWNpbWFsTWVtYmVyxIIiGgAB4kA="
+        body: #hex """
+            a1                                      # map(1)
+               70 626967446563696d616c4d656d626572  #   text(16) "bigDecimalMember"
+               c4                                   #   decimal fraction, tag(4)
+                  82                                #     array(2)
+                     22                             #       negative(-3)
+                     1a 0001e240                    #       unsigned(123456)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -223,7 +291,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxzdHJpbmdNZW1iZXJlaGVsbG8="
+        body: #hex """
+            a1                              # map(1)
+               6c 737472696e674d656d626572  #   text(12) "stringMember"
+               65 68656c6c6f                #   text(5) "hello"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -236,7 +308,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxzdHJpbmdNZW1iZXJg"
+        body: #hex """
+            a1                              # map(1)
+               6c 737472696e674d656d626572  #   text(12) "stringMember"
+               60                           #   text(0) ""
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -245,11 +321,15 @@ apply ScalarMembers @httpRequestTests([
     }
     {
         id: "RpcV2CborScalarMembersSerializeBlob"
-        documentation: "Serializes a blob as a base64 string"
+        documentation: "Serializes a blob as a CBOR byte string"
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpibG9iTWVtYmVyQ2Zvbw=="
+        body: #hex """
+            a1                          # map(1)
+               6a 626c6f624d656d626572  #   text(10) "blobMember"
+               43 666f6f                #   bytes(3) h'666f6f'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -262,7 +342,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpibG9iTWVtYmVyQA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 626c6f624d656d626572  #   text(10) "blobMember"
+               40                       #   bytes(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -275,7 +359,12 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW5kYXRlVGltZU1lbWJlcsEaX+8W8A=="
+        body: #hex """
+            a1                                  # map(1)
+               6e 6461746554696d654d656d626572  #   text(14) "dateTimeMember"
+               c1                               #   epoch datetime, tag(1)
+                  1a 5fef16f0                   #     unsigned(1609504496)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -288,7 +377,12 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oXJlcG9jaFNlY29uZHNNZW1iZXLBGmAaIPI="
+        body: #hex """
+            a1                                          # map(1)
+               72 65706f63685365636f6e64734d656d626572  #   text(18) "epochSecondsMember"
+               c1                                       #   epoch datetime, tag(1)
+                  1a 601a20f2                           #     unsigned(1612325106)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -301,7 +395,12 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oW5odHRwRGF0ZU1lbWJlcsEaYEBqvw=="
+        body: #hex """
+            a1                                  # map(1)
+               6e 68747470446174654d656d626572  #   text(14) "httpDateMember"
+               c1                               #   epoch datetime, tag(1)
+                  1a 60406abf                   #     unsigned(1614834367)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -314,7 +413,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWpzdHJpbmdFbnVtY0Zvbw=="
+        body: #hex """
+            a1                          # map(1)
+               6a 737472696e67456e756d  #   text(10) "stringEnum"
+               63 466f6f                #   text(3) "Foo"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -327,7 +430,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWdpbnRFbnVtAQ=="
+        body: #hex """
+            a1                    # map(1)
+               67 696e74456e756d  #   text(7) "intEnum"
+               01                 #   unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -341,7 +448,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtmbG9hdE1lbWJlcvp/wAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 7fc00000                #   float32(NaN)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -355,7 +466,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtmbG9hdE1lbWJlcvp/gAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 7f800000                #   float32(Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -369,7 +484,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWtmbG9hdE1lbWJlcvr/gAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa ff800000                #   float32(-Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -383,7 +502,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxkb3VibGVNZW1iZXL6f8AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 7fc00000                  #   float32(NaN)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -397,7 +520,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxkb3VibGVNZW1iZXL6f4AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 7f800000                  #   float32(Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -411,7 +538,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxkb3VibGVNZW1iZXL6/4AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa ff800000                  #   float32(-Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -425,7 +556,11 @@ apply ScalarMembers @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
-        body: "oWxzdHJpbmdNZW1iZXJpb25seSB0aGlz"
+        body: #hex """
+            a1                              # map(1)
+               6c 737472696e674d656d626572  #   text(12) "stringMember"
+               69 6f6e6c792074686973        #   text(9) "only this"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -440,7 +575,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a boolean"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW1ib29sZWFuTWVtYmVy9Q=="
+        body: #hex """
+            a1                                # map(1)
+               6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+               f5                             #   true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { booleanMember: true }
@@ -450,7 +589,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a boolean whose value is false"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                # map(1)
+               6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+               f4                             #   false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { booleanMember: false }
@@ -460,7 +603,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a byte"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpieXRlTWVtYmVyBQ=="
+        body: #hex """
+            a1                          # map(1)
+               6a 627974654d656d626572  #   text(10) "byteMember"
+               05                       #   unsigned(5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { byteMember: 5 }
@@ -470,7 +617,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a byte whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpieXRlTWVtYmVyAA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 627974654d656d626572  #   text(10) "byteMember"
+               00                       #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { byteMember: 0 }
@@ -480,7 +631,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a short"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtzaG9ydE1lbWJlchkBAA=="
+        body: #hex """
+            a1                            # map(1)
+               6b 73686f72744d656d626572  #   text(11) "shortMember"
+               19 0100                    #   unsigned(256)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { shortMember: 256 }
@@ -490,7 +645,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a short whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtzaG9ydE1lbWJlcgA="
+        body: #hex """
+            a1                            # map(1)
+               6b 73686f72744d656d626572  #   text(11) "shortMember"
+               00                         #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { shortMember: 0 }
@@ -500,7 +659,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a integer"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW1pbnRlZ2VyTWVtYmVyGQTS"
+        body: #hex """
+            a1                                # map(1)
+               6d 696e74656765724d656d626572  #   text(13) "integerMember"
+               19 04d2                        #   unsigned(1234)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { integerMember: 1234 }
@@ -510,7 +673,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a integer whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW1pbnRlZ2VyTWVtYmVyAA=="
+        body: #hex """
+            a1                                # map(1)
+               6d 696e74656765724d656d626572  #   text(13) "integerMember"
+               00                             #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { integerMember: 0 }
@@ -520,7 +687,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a long"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpsb25nTWVtYmVyGwAAAOjUpQ//"
+        body: #hex """
+            a1                          # map(1)
+               6a 6c6f6e674d656d626572  #   text(10) "longMember"
+               1b 000000e8d4a50fff      #   unsigned(999999999999)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { longMember: 999999999999 }
@@ -530,7 +701,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a long whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpsb25nTWVtYmVyAA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 6c6f6e674d656d626572  #   text(10) "longMember"
+               00                       #   unsigned(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { longMember: 0 }
@@ -540,7 +715,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtmbG9hdE1lbWJlcvo/wAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 3fc00000                #   float32(1.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { floatMember: 1.5 }
@@ -550,7 +729,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a float whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtmbG9hdE1lbWJlcvoAAAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 00000000                #   float32(0.0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { floatMember: 0 }
@@ -560,7 +743,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a double"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxkb3VibGVNZW1iZXL6QCAAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 40200000                  #   float32(2.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { doubleMember: 2.5 }
@@ -570,7 +757,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a double whose value is zero"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxkb3VibGVNZW1iZXL6AAAAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 00000000                  #   float32(0.0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { doubleMember: 0 }
@@ -580,7 +771,12 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a bigInteger from CBOR tag 2 or 3"
         protocol: rpcv2Cbor
         code: 200
-        body: "oXBiaWdJbnRlZ2VyTWVtYmVywkIwOQ=="
+        body: #hex """
+            a1                                      # map(1)
+               70 626967496e74656765724d656d626572  #   text(16) "bigIntegerMember"
+               c2                                   #   positive bignum, tag(2)
+                  42 3039                           #     bytes(2) h'3039'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { bigIntegerMember: 12345 }
@@ -591,7 +787,14 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a bigDecimal from a CBOR tag 4 decimal fraction"
         protocol: rpcv2Cbor
         code: 200
-        body: "oXBiaWdEZWNpbWFsTWVtYmVyxIIiGgAB4kA="
+        body: #hex """
+            a1                                      # map(1)
+               70 626967446563696d616c4d656d626572  #   text(16) "bigDecimalMember"
+               c4                                   #   decimal fraction, tag(4)
+                  82                                #     array(2)
+                     22                             #       negative(-3)
+                     1a 0001e240                    #       unsigned(123456)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { bigDecimalMember: 123.456 }
@@ -602,7 +805,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a string"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxzdHJpbmdNZW1iZXJlaGVsbG8="
+        body: #hex """
+            a1                              # map(1)
+               6c 737472696e674d656d626572  #   text(12) "stringMember"
+               65 68656c6c6f                #   text(5) "hello"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { stringMember: "hello" }
@@ -612,17 +819,25 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a string whose value is an empty string"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxzdHJpbmdNZW1iZXJg"
+        body: #hex """
+            a1                              # map(1)
+               6c 737472696e674d656d626572  #   text(12) "stringMember"
+               60                           #   text(0) ""
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { stringMember: "" }
     }
     {
         id: "RpcV2CborScalarMembersDeserializeBlob"
-        documentation: "Deserializes a blob from a base64 string"
+        documentation: "Deserializes a blob from a CBOR byte string"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpibG9iTWVtYmVyQ2Zvbw=="
+        body: #hex """
+            a1                          # map(1)
+               6a 626c6f624d656d626572  #   text(10) "blobMember"
+               43 666f6f                #   bytes(3) h'666f6f'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { blobMember: "foo" }
@@ -632,7 +847,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a blob whose value is an empty blob"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpibG9iTWVtYmVyQA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 626c6f624d656d626572  #   text(10) "blobMember"
+               40                       #   bytes(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { blobMember: "" }
@@ -642,7 +861,12 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a timestamp with a date-time format from epoch seconds"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW5kYXRlVGltZU1lbWJlcsEaX+8W8A=="
+        body: #hex """
+            a1                                  # map(1)
+               6e 6461746554696d654d656d626572  #   text(14) "dateTimeMember"
+               c1                               #   epoch datetime, tag(1)
+                  1a 5fef16f0                   #     unsigned(1609504496)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { dateTimeMember: 1609504496 }
@@ -652,7 +876,12 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a timestamp with an epoch-seconds format from epoch seconds"
         protocol: rpcv2Cbor
         code: 200
-        body: "oXJlcG9jaFNlY29uZHNNZW1iZXLBGmAaIPI="
+        body: #hex """
+            a1                                          # map(1)
+               72 65706f63685365636f6e64734d656d626572  #   text(18) "epochSecondsMember"
+               c1                                       #   epoch datetime, tag(1)
+                  1a 601a20f2                           #     unsigned(1612325106)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { epochSecondsMember: 1612325106 }
@@ -662,7 +891,12 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a timestamp with an http-date format from epoch seconds"
         protocol: rpcv2Cbor
         code: 200
-        body: "oW5odHRwRGF0ZU1lbWJlcsEaYEBqvw=="
+        body: #hex """
+            a1                                  # map(1)
+               6e 68747470446174654d656d626572  #   text(14) "httpDateMember"
+               c1                               #   epoch datetime, tag(1)
+                  1a 60406abf                   #     unsigned(1614834367)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { httpDateMember: 1614834367 }
@@ -672,7 +906,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a string enum"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWpzdHJpbmdFbnVtY0Zvbw=="
+        body: #hex """
+            a1                          # map(1)
+               6a 737472696e67456e756d  #   text(10) "stringEnum"
+               63 466f6f                #   text(3) "Foo"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { stringEnum: "Foo" }
@@ -682,7 +920,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a intEnum"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWdpbnRFbnVtAQ=="
+        body: #hex """
+            a1                    # map(1)
+               67 696e74456e756d  #   text(7) "intEnum"
+               01                 #   unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { intEnum: 1 }
@@ -693,7 +935,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a NaN float from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtmbG9hdE1lbWJlcvp/wAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 7fc00000                #   float32(NaN)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { floatMember: "NaN" }
@@ -704,7 +950,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a Infinity float from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtmbG9hdE1lbWJlcvp/gAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa 7f800000                #   float32(Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { floatMember: "Infinity" }
@@ -715,7 +965,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a -Infinity float from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWtmbG9hdE1lbWJlcvr/gAAA"
+        body: #hex """
+            a1                            # map(1)
+               6b 666c6f61744d656d626572  #   text(11) "floatMember"
+               fa ff800000                #   float32(-Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { floatMember: "-Infinity" }
@@ -726,7 +980,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a NaN double from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxkb3VibGVNZW1iZXL6f8AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 7fc00000                  #   float32(NaN)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { doubleMember: "NaN" }
@@ -737,7 +995,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a Infinity double from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxkb3VibGVNZW1iZXL6f4AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa 7f800000                  #   float32(Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { doubleMember: "Infinity" }
@@ -748,7 +1010,11 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Deserializes a -Infinity double from a CBOR float"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWxkb3VibGVNZW1iZXL6/4AAAA=="
+        body: #hex """
+            a1                              # map(1)
+               6c 646f75626c654d656d626572  #   text(12) "doubleMember"
+               fa ff800000                  #   float32(-Infinity)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { doubleMember: "-Infinity" }
@@ -759,7 +1025,15 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Client drops a wire null for a dense struct member"
         protocol: rpcv2Cbor
         code: 200
-        body: "o2xzdHJpbmdNZW1iZXJpb25seSB0aGlzbWludGVnZXJNZW1iZXL2bWJvb2xlYW5NZW1iZXL2"
+        body: #hex """
+            a3                                # map(3)
+               6c 737472696e674d656d626572    #   text(12) "stringMember"
+               69 6f6e6c792074686973          #   text(9) "only this"
+               6d 696e74656765724d656d626572  #   text(13) "integerMember"
+               f6                             #   null
+               6d 626f6f6c65616e4d656d626572  #   text(13) "booleanMember"
+               f6                             #   null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         appliesTo: "client"
@@ -771,7 +1045,15 @@ apply ScalarMembers @httpResponseTests([
         documentation: "Client ignores unrecognized fields in the response"
         protocol: rpcv2Cbor
         code: 200
-        body: "o2xzdHJpbmdNZW1iZXJlaGVsbG9sdW5rbm93bkZpZWxkZ2lnbm9yZWRuYW5vdGhlclVua25vd24YKg=="
+        body: #hex """
+            a3                                  # map(3)
+               6c 737472696e674d656d626572      #   text(12) "stringMember"
+               65 68656c6c6f                    #   text(5) "hello"
+               6c 756e6b6e6f776e4669656c64      #   text(12) "unknownField"
+               67 69676e6f726564                #   text(7) "ignored"
+               6e 616e6f74686572556e6b6e6f776e  #   text(14) "anotherUnknown"
+               18 2a                            #   unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         appliesTo: "client"
@@ -786,7 +1068,60 @@ apply ListOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfScalars"
-        body: "rGhib29sZWFuc4L19GVieXRlc4IFBmZzaG9ydHOCGQEAGQEBaGludGVnZXJzgwECA2Vsb25nc4IbAAAA6NSlD/8bAAAA6NSlD/5mZmxvYXRzgvo/wAAA+kAgAABnZG91Ymxlc4L6QGAAAPpAkAAAZ3N0cmluZ3OCY2Zvb2NiYXJlYmxvYnOCQ2Zvb0NiYXJqdGltZXN0YW1wc4LBGl/uZgDBGl/vt4BlZW51bXOCY0Zvb2NCYXJoaW50RW51bXOCAQI="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  f5                    #     true
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               82                       #   array(2)
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               82                       #   array(2)
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  03                    #     unsigned(3)
+               65 6c6f6e6773            #   text(5) "longs"
+               82                       #   array(2)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               82                       #   array(2)
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               82                       #   array(2)
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -813,7 +1148,33 @@ apply ListOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfScalars"
-        body: "rGhib29sZWFuc4BlYnl0ZXOAZnNob3J0c4BoaW50ZWdlcnOAZWxvbmdzgGZmbG9hdHOAZ2RvdWJsZXOAZ3N0cmluZ3OAZWJsb2JzgGp0aW1lc3RhbXBzgGVlbnVtc4BoaW50RW51bXOA"
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               80                       #   array(0)
+               65 6279746573            #   text(5) "bytes"
+               80                       #   array(0)
+               66 73686f727473          #   text(6) "shorts"
+               80                       #   array(0)
+               68 696e746567657273      #   text(8) "integers"
+               80                       #   array(0)
+               65 6c6f6e6773            #   text(5) "longs"
+               80                       #   array(0)
+               66 666c6f617473          #   text(6) "floats"
+               80                       #   array(0)
+               67 646f75626c6573        #   text(7) "doubles"
+               80                       #   array(0)
+               67 737472696e6773        #   text(7) "strings"
+               80                       #   array(0)
+               65 626c6f6273            #   text(5) "blobs"
+               80                       #   array(0)
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               80                       #   array(0)
+               65 656e756d73            #   text(5) "enums"
+               80                       #   array(0)
+               68 696e74456e756d73      #   text(8) "intEnums"
+               80                       #   array(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -841,7 +1202,60 @@ apply ListOfScalars @httpResponseTests([
         documentation: "Deserializes all scalar list types"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc4L19GVieXRlc4IFBmZzaG9ydHOCGQEAGQEBaGludGVnZXJzgwECA2Vsb25nc4IbAAAA6NSlD/8bAAAA6NSlD/5mZmxvYXRzgvo/wAAA+kAgAABnZG91Ymxlc4L6QGAAAPpAkAAAZ3N0cmluZ3OCY2Zvb2NiYXJlYmxvYnOCQ2Zvb0NiYXJqdGltZXN0YW1wc4LBGl/uZgDBGl/vt4BlZW51bXOCY0Zvb2NCYXJoaW50RW51bXOCAQI="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  f5                    #     true
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               82                       #   array(2)
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               82                       #   array(2)
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  03                    #     unsigned(3)
+               65 6c6f6e6773            #   text(5) "longs"
+               82                       #   array(2)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               82                       #   array(2)
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               82                       #   array(2)
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -865,7 +1279,33 @@ apply ListOfScalars @httpResponseTests([
         documentation: "Deserializes empty lists"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc4BlYnl0ZXOAZnNob3J0c4BoaW50ZWdlcnOAZWxvbmdzgGZmbG9hdHOAZ2RvdWJsZXOAZ3N0cmluZ3OAZWJsb2JzgGp0aW1lc3RhbXBzgGVlbnVtc4BoaW50RW51bXOA"
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               80                       #   array(0)
+               65 6279746573            #   text(5) "bytes"
+               80                       #   array(0)
+               66 73686f727473          #   text(6) "shorts"
+               80                       #   array(0)
+               68 696e746567657273      #   text(8) "integers"
+               80                       #   array(0)
+               65 6c6f6e6773            #   text(5) "longs"
+               80                       #   array(0)
+               66 666c6f617473          #   text(6) "floats"
+               80                       #   array(0)
+               67 646f75626c6573        #   text(7) "doubles"
+               80                       #   array(0)
+               67 737472696e6773        #   text(7) "strings"
+               80                       #   array(0)
+               65 626c6f6273            #   text(5) "blobs"
+               80                       #   array(0)
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               80                       #   array(0)
+               65 656e756d73            #   text(5) "enums"
+               80                       #   array(0)
+               68 696e74456e756d73      #   text(8) "intEnums"
+               80                       #   array(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -892,7 +1332,71 @@ apply SparseListOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfScalars"
-        body: "rGhib29sZWFuc4P29fRlYnl0ZXOD9gUGZnNob3J0c4P2GQEAGQEBaGludGVnZXJzg/YBAmVsb25nc4P2GwAAAOjUpQ//GwAAAOjUpQ/+ZmZsb2F0c4P2+j/AAAD6QCAAAGdkb3VibGVzg/b6QGAAAPpAkAAAZ3N0cmluZ3OD9mNmb29jYmFyZWJsb2Jzg/ZDZm9vQ2Jhcmp0aW1lc3RhbXBzg/bBGl/uZgDBGl/vt4BlZW51bXOD9mNGb29jQmFyaGludEVudW1zg/YBAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f6                    #     null
+                  f5                    #     true
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  f6                    #     null
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  f6                    #     null
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  f6                    #     null
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  f6                    #     null
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  f6                    #     null
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  f6                    #     null
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  f6                    #     null
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  f6                    #     null
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  f6                    #     null
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  f6                    #     null
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  f6                    #     null
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -918,7 +1422,71 @@ apply SparseListOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfScalars"
-        body: "rGhib29sZWFuc4P19vRlYnl0ZXODBfYGZnNob3J0c4MZAQD2GQEBaGludGVnZXJzgwH2AmVsb25nc4MbAAAA6NSlD//2GwAAAOjUpQ/+ZmZsb2F0c4P6P8AAAPb6QCAAAGdkb3VibGVzg/pAYAAA9vpAkAAAZ3N0cmluZ3ODY2Zvb/ZjYmFyZWJsb2Jzg0Nmb2/2Q2Jhcmp0aW1lc3RhbXBzg8EaX+5mAPbBGl/vt4BlZW51bXODY0Zvb/ZjQmFyaGludEVudW1zgwH2Ag=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f5                    #     true
+                  f6                    #     null
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  05                    #     unsigned(5)
+                  f6                    #     null
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  19 0100               #     unsigned(256)
+                  f6                    #     null
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  f6                    #     null
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  f6                    #     null
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  fa 3fc00000           #     float32(1.5)
+                  f6                    #     null
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  fa 40600000           #     float32(3.5)
+                  f6                    #     null
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  63 666f6f             #     text(3) "foo"
+                  f6                    #     null
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  f6                    #     null
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  f6                    #     null
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  63 466f6f             #     text(3) "Foo"
+                  f6                    #     null
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  f6                    #     null
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -944,7 +1512,71 @@ apply SparseListOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfScalars"
-        body: "rGhib29sZWFuc4P19PZlYnl0ZXODBQb2ZnNob3J0c4MZAQAZAQH2aGludGVnZXJzgwEC9mVsb25nc4MbAAAA6NSlD/8bAAAA6NSlD/72ZmZsb2F0c4P6P8AAAPpAIAAA9mdkb3VibGVzg/pAYAAA+kCQAAD2Z3N0cmluZ3ODY2Zvb2NiYXL2ZWJsb2Jzg0Nmb29DYmFy9mp0aW1lc3RhbXBzg8EaX+5mAMEaX++3gPZlZW51bXODY0Zvb2NCYXL2aGludEVudW1zgwEC9g=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f5                    #     true
+                  f4                    #     false
+                  f6                    #     null
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+                  f6                    #     null
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+                  f6                    #     null
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  f6                    #     null
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+                  f6                    #     null
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+                  f6                    #     null
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+                  f6                    #     null
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+                  f6                    #     null
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+                  f6                    #     null
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+                  f6                    #     null
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+                  f6                    #     null
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  f6                    #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -972,7 +1604,71 @@ apply SparseListOfScalars @httpResponseTests([
         documentation: "Deserializes sparse lists with a null as the first element"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc4P29fRlYnl0ZXOD9gUGZnNob3J0c4P2GQEAGQEBaGludGVnZXJzg/YBAmVsb25nc4P2GwAAAOjUpQ//GwAAAOjUpQ/+ZmZsb2F0c4P2+j/AAAD6QCAAAGdkb3VibGVzg/b6QGAAAPpAkAAAZ3N0cmluZ3OD9mNmb29jYmFyZWJsb2Jzg/ZDZm9vQ2Jhcmp0aW1lc3RhbXBzg/bBGl/uZgDBGl/vt4BlZW51bXOD9mNGb29jQmFyaGludEVudW1zg/YBAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f6                    #     null
+                  f5                    #     true
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  f6                    #     null
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  f6                    #     null
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  f6                    #     null
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  f6                    #     null
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  f6                    #     null
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  f6                    #     null
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  f6                    #     null
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  f6                    #     null
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  f6                    #     null
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  f6                    #     null
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  f6                    #     null
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -995,7 +1691,71 @@ apply SparseListOfScalars @httpResponseTests([
         documentation: "Deserializes sparse lists with a null as the middle element"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc4P19vRlYnl0ZXODBfYGZnNob3J0c4MZAQD2GQEBaGludGVnZXJzgwH2AmVsb25nc4MbAAAA6NSlD//2GwAAAOjUpQ/+ZmZsb2F0c4P6P8AAAPb6QCAAAGdkb3VibGVzg/pAYAAA9vpAkAAAZ3N0cmluZ3ODY2Zvb/ZjYmFyZWJsb2Jzg0Nmb2/2Q2Jhcmp0aW1lc3RhbXBzg8EaX+5mAPbBGl/vt4BlZW51bXODY0Zvb/ZjQmFyaGludEVudW1zgwH2Ag=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f5                    #     true
+                  f6                    #     null
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  05                    #     unsigned(5)
+                  f6                    #     null
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  19 0100               #     unsigned(256)
+                  f6                    #     null
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  f6                    #     null
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  f6                    #     null
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  fa 3fc00000           #     float32(1.5)
+                  f6                    #     null
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  fa 40600000           #     float32(3.5)
+                  f6                    #     null
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  63 666f6f             #     text(3) "foo"
+                  f6                    #     null
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  f6                    #     null
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  f6                    #     null
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  63 466f6f             #     text(3) "Foo"
+                  f6                    #     null
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  f6                    #     null
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1018,7 +1778,71 @@ apply SparseListOfScalars @httpResponseTests([
         documentation: "Deserializes sparse lists with a null as the last element"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc4P19PZlYnl0ZXODBQb2ZnNob3J0c4MZAQAZAQH2aGludGVnZXJzgwEC9mVsb25nc4MbAAAA6NSlD/8bAAAA6NSlD/72ZmZsb2F0c4P6P8AAAPpAIAAA9mdkb3VibGVzg/pAYAAA+kCQAAD2Z3N0cmluZ3ODY2Zvb2NiYXL2ZWJsb2Jzg0Nmb29DYmFy9mp0aW1lc3RhbXBzg8EaX+5mAMEaX++3gPZlZW51bXODY0Zvb2NCYXL2aGludEVudW1zgwEC9g=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               83                       #   array(3)
+                  f5                    #     true
+                  f4                    #     false
+                  f6                    #     null
+               65 6279746573            #   text(5) "bytes"
+               83                       #   array(3)
+                  05                    #     unsigned(5)
+                  06                    #     unsigned(6)
+                  f6                    #     null
+               66 73686f727473          #   text(6) "shorts"
+               83                       #   array(3)
+                  19 0100               #     unsigned(256)
+                  19 0101               #     unsigned(257)
+                  f6                    #     null
+               68 696e746567657273      #   text(8) "integers"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  f6                    #     null
+               65 6c6f6e6773            #   text(5) "longs"
+               83                       #   array(3)
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+                  f6                    #     null
+               66 666c6f617473          #   text(6) "floats"
+               83                       #   array(3)
+                  fa 3fc00000           #     float32(1.5)
+                  fa 40200000           #     float32(2.5)
+                  f6                    #     null
+               67 646f75626c6573        #   text(7) "doubles"
+               83                       #   array(3)
+                  fa 40600000           #     float32(3.5)
+                  fa 40900000           #     float32(4.5)
+                  f6                    #     null
+               67 737472696e6773        #   text(7) "strings"
+               83                       #   array(3)
+                  63 666f6f             #     text(3) "foo"
+                  63 626172             #     text(3) "bar"
+                  f6                    #     null
+               65 626c6f6273            #   text(5) "blobs"
+               83                       #   array(3)
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  43 626172             #     bytes(3) h'626172'
+                  f6                    #     null
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               83                       #   array(3)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+                  f6                    #     null
+               65 656e756d73            #   text(5) "enums"
+               83                       #   array(3)
+                  63 466f6f             #     text(3) "Foo"
+                  63 426172             #     text(3) "Bar"
+                  f6                    #     null
+               68 696e74456e756d73      #   text(8) "intEnums"
+               83                       #   array(3)
+                  01                    #     unsigned(1)
+                  02                    #     unsigned(2)
+                  f6                    #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1045,7 +1869,83 @@ apply MapOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfScalars"
-        body: "rGhib29sZWFuc6JhYfVhYvRlYnl0ZXOiYWEFYWIGZnNob3J0c6JhYRkBAGFiGQEBaGludGVnZXJzomFhAWFiAmVsb25nc6JhYRsAAADo1KUP/2FiGwAAAOjUpQ/+ZmZsb2F0c6JhYfo/wAAAYWL6QCAAAGdkb3VibGVzomFh+kBgAABhYvpAkAAAZ3N0cmluZ3OiYWFjZm9vYWJjYmFyZWJsb2JzomFhQ2Zvb2FiQ2Jhcmp0aW1lc3RhbXBzomFhwRpf7mYAYWLBGl/vt4BlZW51bXOiYWFjRm9vYWJjQmFyaGludEVudW1zomFhAWFiAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1072,7 +1972,33 @@ apply MapOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfScalars"
-        body: "rGhib29sZWFuc6BlYnl0ZXOgZnNob3J0c6BoaW50ZWdlcnOgZWxvbmdzoGZmbG9hdHOgZ2RvdWJsZXOgZ3N0cmluZ3OgZWJsb2JzoGp0aW1lc3RhbXBzoGVlbnVtc6BoaW50RW51bXOg"
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a0                       #   map(0)
+               65 6279746573            #   text(5) "bytes"
+               a0                       #   map(0)
+               66 73686f727473          #   text(6) "shorts"
+               a0                       #   map(0)
+               68 696e746567657273      #   text(8) "integers"
+               a0                       #   map(0)
+               65 6c6f6e6773            #   text(5) "longs"
+               a0                       #   map(0)
+               66 666c6f617473          #   text(6) "floats"
+               a0                       #   map(0)
+               67 646f75626c6573        #   text(7) "doubles"
+               a0                       #   map(0)
+               67 737472696e6773        #   text(7) "strings"
+               a0                       #   map(0)
+               65 626c6f6273            #   text(5) "blobs"
+               a0                       #   map(0)
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a0                       #   map(0)
+               65 656e756d73            #   text(5) "enums"
+               a0                       #   map(0)
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a0                       #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1100,7 +2026,83 @@ apply MapOfScalars @httpResponseTests([
         documentation: "Deserializes all scalar map types"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc6JhYfVhYvRlYnl0ZXOiYWEFYWIGZnNob3J0c6JhYRkBAGFiGQEBaGludGVnZXJzomFhAWFiAmVsb25nc6JhYRsAAADo1KUP/2FiGwAAAOjUpQ/+ZmZsb2F0c6JhYfo/wAAAYWL6QCAAAGdkb3VibGVzomFh+kBgAABhYvpAkAAAZ3N0cmluZ3OiYWFjZm9vYWJjYmFyZWJsb2JzomFhQ2Zvb2FiQ2Jhcmp0aW1lc3RhbXBzomFhwRpf7mYAYWLBGl/vt4BlZW51bXOiYWFjRm9vYWJjQmFyaGludEVudW1zomFhAWFiAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1124,7 +2126,33 @@ apply MapOfScalars @httpResponseTests([
         documentation: "Deserializes empty maps"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc6BlYnl0ZXOgZnNob3J0c6BoaW50ZWdlcnOgZWxvbmdzoGZmbG9hdHOgZ2RvdWJsZXOgZ3N0cmluZ3OgZWJsb2JzoGp0aW1lc3RhbXBzoGVlbnVtc6BoaW50RW51bXOg"
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a0                       #   map(0)
+               65 6279746573            #   text(5) "bytes"
+               a0                       #   map(0)
+               66 73686f727473          #   text(6) "shorts"
+               a0                       #   map(0)
+               68 696e746567657273      #   text(8) "integers"
+               a0                       #   map(0)
+               65 6c6f6e6773            #   text(5) "longs"
+               a0                       #   map(0)
+               66 666c6f617473          #   text(6) "floats"
+               a0                       #   map(0)
+               67 646f75626c6573        #   text(7) "doubles"
+               a0                       #   map(0)
+               67 737472696e6773        #   text(7) "strings"
+               a0                       #   map(0)
+               65 626c6f6273            #   text(5) "blobs"
+               a0                       #   map(0)
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a0                       #   map(0)
+               65 656e756d73            #   text(5) "enums"
+               a0                       #   map(0)
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a0                       #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1151,7 +2179,107 @@ apply SparseMapOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfScalars"
-        body: "rGhib29sZWFuc6NhYfZhYvVhY/RlYnl0ZXOjYWH2YWIFYWMGZnNob3J0c6NhYfZhYhkBAGFjGQEBaGludGVnZXJzo2Fh9mFiAWFjAmVsb25nc6NhYfZhYhsAAADo1KUP/2FjGwAAAOjUpQ/+ZmZsb2F0c6NhYfZhYvo/wAAAYWP6QCAAAGdkb3VibGVzo2Fh9mFi+kBgAABhY/pAkAAAZ3N0cmluZ3OjYWH2YWJjZm9vYWNjYmFyZWJsb2Jzo2Fh9mFiQ2Zvb2FjQ2Jhcmp0aW1lc3RhbXBzo2Fh9mFiwRpf7mYAYWPBGl/vt4BlZW51bXOjYWH2YWJjRm9vYWNjQmFyaGludEVudW1zo2Fh9mFiAWFjAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  f5                    #     true
+                  61 63                 #     text(1) "c"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  05                    #     unsigned(5)
+                  61 63                 #     text(1) "c"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  19 0100               #     unsigned(256)
+                  61 63                 #     text(1) "c"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  01                    #     unsigned(1)
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 63                 #     text(1) "c"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  fa 3fc00000           #     float32(1.5)
+                  61 63                 #     text(1) "c"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  fa 40600000           #     float32(3.5)
+                  61 63                 #     text(1) "c"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  63 666f6f             #     text(3) "foo"
+                  61 63                 #     text(1) "c"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 63                 #     text(1) "c"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 63                 #     text(1) "c"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  63 466f6f             #     text(3) "Foo"
+                  61 63                 #     text(1) "c"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  01                    #     unsigned(1)
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1177,7 +2305,107 @@ apply SparseMapOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfScalars"
-        body: "rGhib29sZWFuc6NhYfVhYvZhY/RlYnl0ZXOjYWEFYWL2YWMGZnNob3J0c6NhYRkBAGFi9mFjGQEBaGludGVnZXJzo2FhAWFi9mFjAmVsb25nc6NhYRsAAADo1KUP/2Fi9mFjGwAAAOjUpQ/+ZmZsb2F0c6NhYfo/wAAAYWL2YWP6QCAAAGdkb3VibGVzo2Fh+kBgAABhYvZhY/pAkAAAZ3N0cmluZ3OjYWFjZm9vYWL2YWNjYmFyZWJsb2Jzo2FhQ2Zvb2Fi9mFjQ2Jhcmp0aW1lc3RhbXBzo2FhwRpf7mYAYWL2YWPBGl/vt4BlZW51bXOjYWFjRm9vYWL2YWNjQmFyaGludEVudW1zo2FhAWFi9mFjAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1203,7 +2431,107 @@ apply SparseMapOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfScalars"
-        body: "rGhib29sZWFuc6NhYfVhYvRhY/ZlYnl0ZXOjYWEFYWIGYWP2ZnNob3J0c6NhYRkBAGFiGQEBYWP2aGludGVnZXJzo2FhAWFiAmFj9mVsb25nc6NhYRsAAADo1KUP/2FiGwAAAOjUpQ/+YWP2ZmZsb2F0c6NhYfo/wAAAYWL6QCAAAGFj9mdkb3VibGVzo2Fh+kBgAABhYvpAkAAAYWP2Z3N0cmluZ3OjYWFjZm9vYWJjYmFyYWP2ZWJsb2Jzo2FhQ2Zvb2FiQ2JhcmFj9mp0aW1lc3RhbXBzo2FhwRpf7mYAYWLBGl/vt4BhY/ZlZW51bXOjYWFjRm9vYWJjQmFyYWP2aGludEVudW1zo2FhAWFiAmFj9g=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f4                    #     false
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  06                    #     unsigned(6)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  19 0101               #     unsigned(257)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  fa 40200000           #     float32(2.5)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  fa 40900000           #     float32(4.5)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  63 626172             #     text(3) "bar"
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  43 626172             #     bytes(3) h'626172'
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  63 426172             #     text(3) "Bar"
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1231,7 +2559,107 @@ apply SparseMapOfScalars @httpResponseTests([
         documentation: "Deserializes sparse maps with a null as the first entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc6NhYfZhYvVhY/RlYnl0ZXOjYWH2YWIFYWMGZnNob3J0c6NhYfZhYhkBAGFjGQEBaGludGVnZXJzo2Fh9mFiAWFjAmVsb25nc6NhYfZhYhsAAADo1KUP/2FjGwAAAOjUpQ/+ZmZsb2F0c6NhYfZhYvo/wAAAYWP6QCAAAGdkb3VibGVzo2Fh9mFi+kBgAABhY/pAkAAAZ3N0cmluZ3OjYWH2YWJjZm9vYWNjYmFyZWJsb2Jzo2Fh9mFiQ2Zvb2FjQ2Jhcmp0aW1lc3RhbXBzo2Fh9mFiwRpf7mYAYWPBGl/vt4BlZW51bXOjYWH2YWJjRm9vYWNjQmFyaGludEVudW1zo2Fh9mFiAWFjAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  f5                    #     true
+                  61 63                 #     text(1) "c"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  05                    #     unsigned(5)
+                  61 63                 #     text(1) "c"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  19 0100               #     unsigned(256)
+                  61 63                 #     text(1) "c"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  01                    #     unsigned(1)
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 63                 #     text(1) "c"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  fa 3fc00000           #     float32(1.5)
+                  61 63                 #     text(1) "c"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  fa 40600000           #     float32(3.5)
+                  61 63                 #     text(1) "c"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  63 666f6f             #     text(3) "foo"
+                  61 63                 #     text(1) "c"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 63                 #     text(1) "c"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 63                 #     text(1) "c"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  63 466f6f             #     text(3) "Foo"
+                  61 63                 #     text(1) "c"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f6                    #     null
+                  61 62                 #     text(1) "b"
+                  01                    #     unsigned(1)
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1254,7 +2682,107 @@ apply SparseMapOfScalars @httpResponseTests([
         documentation: "Deserializes sparse maps with a null as the middle entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc6NhYfVhYvZhY/RlYnl0ZXOjYWEFYWL2YWMGZnNob3J0c6NhYRkBAGFi9mFjGQEBaGludGVnZXJzo2FhAWFi9mFjAmVsb25nc6NhYRsAAADo1KUP/2Fi9mFjGwAAAOjUpQ/+ZmZsb2F0c6NhYfo/wAAAYWL2YWP6QCAAAGdkb3VibGVzo2Fh+kBgAABhYvZhY/pAkAAAZ3N0cmluZ3OjYWFjZm9vYWL2YWNjYmFyZWJsb2Jzo2FhQ2Zvb2Fi9mFjQ2Jhcmp0aW1lc3RhbXBzo2FhwRpf7mYAYWL2YWPBGl/vt4BlZW51bXOjYWFjRm9vYWL2YWNjQmFyaGludEVudW1zo2FhAWFi9mFjAg=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  f4                    #     false
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  06                    #     unsigned(6)
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  19 0101               #     unsigned(257)
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  fa 40200000           #     float32(2.5)
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  fa 40900000           #     float32(4.5)
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  63 626172             #     text(3) "bar"
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  43 626172             #     bytes(3) h'626172'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  63 426172             #     text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  f6                    #     null
+                  61 63                 #     text(1) "c"
+                  02                    #     unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1277,7 +2805,107 @@ apply SparseMapOfScalars @httpResponseTests([
         documentation: "Deserializes sparse maps with a null as the last entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "rGhib29sZWFuc6NhYfVhYvRhY/ZlYnl0ZXOjYWEFYWIGYWP2ZnNob3J0c6NhYRkBAGFiGQEBYWP2aGludGVnZXJzo2FhAWFiAmFj9mVsb25nc6NhYRsAAADo1KUP/2FiGwAAAOjUpQ/+YWP2ZmZsb2F0c6NhYfo/wAAAYWL6QCAAAGFj9mdkb3VibGVzo2Fh+kBgAABhYvpAkAAAYWP2Z3N0cmluZ3OjYWFjZm9vYWJjYmFyYWP2ZWJsb2Jzo2FhQ2Zvb2FiQ2JhcmFj9mp0aW1lc3RhbXBzo2FhwRpf7mYAYWLBGl/vt4BhY/ZlZW51bXOjYWFjRm9vYWJjQmFyYWP2aGludEVudW1zo2FhAWFiAmFj9g=="
+        body: #hex """
+            ac                          # map(12)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  f5                    #     true
+                  61 62                 #     text(1) "b"
+                  f4                    #     false
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 6279746573            #   text(5) "bytes"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  05                    #     unsigned(5)
+                  61 62                 #     text(1) "b"
+                  06                    #     unsigned(6)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               66 73686f727473          #   text(6) "shorts"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  19 0100               #     unsigned(256)
+                  61 62                 #     text(1) "b"
+                  19 0101               #     unsigned(257)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               68 696e746567657273      #   text(8) "integers"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 6c6f6e6773            #   text(5) "longs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  1b 000000e8d4a50fff   #     unsigned(999999999999)
+                  61 62                 #     text(1) "b"
+                  1b 000000e8d4a50ffe   #     unsigned(999999999998)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               66 666c6f617473          #   text(6) "floats"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 3fc00000           #     float32(1.5)
+                  61 62                 #     text(1) "b"
+                  fa 40200000           #     float32(2.5)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               67 646f75626c6573        #   text(7) "doubles"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  fa 40600000           #     float32(3.5)
+                  61 62                 #     text(1) "b"
+                  fa 40900000           #     float32(4.5)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               67 737472696e6773        #   text(7) "strings"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 666f6f             #     text(3) "foo"
+                  61 62                 #     text(1) "b"
+                  63 626172             #     text(3) "bar"
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 626c6f6273            #   text(5) "blobs"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  43 666f6f             #     bytes(3) h'666f6f'
+                  61 62                 #     text(1) "b"
+                  43 626172             #     bytes(3) h'626172'
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fee6600        #       unsigned(1609459200)
+                  61 62                 #     text(1) "b"
+                  c1                    #     epoch datetime, tag(1)
+                     1a 5fefb780        #       unsigned(1609545600)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               65 656e756d73            #   text(5) "enums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  63 466f6f             #     text(3) "Foo"
+                  61 62                 #     text(1) "b"
+                  63 426172             #     text(3) "Bar"
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a3                       #   map(3)
+                  61 61                 #     text(1) "a"
+                  01                    #     unsigned(1)
+                  61 62                 #     text(1) "b"
+                  02                    #     unsigned(2)
+                  61 63                 #     text(1) "c"
+                  f6                    #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1304,7 +2932,42 @@ apply StructOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/StructOfScalars"
-        body: "oWV2YWx1Za5tYm9vbGVhbk1lbWJlcvVqYnl0ZU1lbWJlcgVrc2hvcnRNZW1iZXIZAQBtaW50ZWdlck1lbWJlchkE0mpsb25nTWVtYmVyGwAAAOjUpQ//a2Zsb2F0TWVtYmVy+j/AAABsZG91YmxlTWVtYmVy+kAgAABsc3RyaW5nTWVtYmVyZWhlbGxvamJsb2JNZW1iZXJDZm9vbmRhdGVUaW1lTWVtYmVywRpf7xbwcmVwb2NoU2Vjb25kc01lbWJlcsEaYBog8m5odHRwRGF0ZU1lbWJlcsEaYEBqv2pzdHJpbmdFbnVtY0Zvb2dpbnRFbnVtAQ=="
+        body: #hex """
+            a1                                             # map(1)
+               65 76616c7565                               #   text(5) "value"
+               ae                                          #   map(14)
+                  6d 626f6f6c65616e4d656d626572            #     text(13) "booleanMember"
+                  f5                                       #     true
+                  6a 627974654d656d626572                  #     text(10) "byteMember"
+                  05                                       #     unsigned(5)
+                  6b 73686f72744d656d626572                #     text(11) "shortMember"
+                  19 0100                                  #     unsigned(256)
+                  6d 696e74656765724d656d626572            #     text(13) "integerMember"
+                  19 04d2                                  #     unsigned(1234)
+                  6a 6c6f6e674d656d626572                  #     text(10) "longMember"
+                  1b 000000e8d4a50fff                      #     unsigned(999999999999)
+                  6b 666c6f61744d656d626572                #     text(11) "floatMember"
+                  fa 3fc00000                              #     float32(1.5)
+                  6c 646f75626c654d656d626572              #     text(12) "doubleMember"
+                  fa 40200000                              #     float32(2.5)
+                  6c 737472696e674d656d626572              #     text(12) "stringMember"
+                  65 68656c6c6f                            #     text(5) "hello"
+                  6a 626c6f624d656d626572                  #     text(10) "blobMember"
+                  43 666f6f                                #     bytes(3) h'666f6f'
+                  6e 6461746554696d654d656d626572          #     text(14) "dateTimeMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 5fef16f0                           #       unsigned(1609504496)
+                  72 65706f63685365636f6e64734d656d626572  #     text(18) "epochSecondsMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 601a20f2                           #       unsigned(1612325106)
+                  6e 68747470446174654d656d626572          #     text(14) "httpDateMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 60406abf                           #       unsigned(1614834367)
+                  6a 737472696e67456e756d                  #     text(10) "stringEnum"
+                  63 466f6f                                #     text(3) "Foo"
+                  67 696e74456e756d                        #     text(7) "intEnum"
+                  01                                       #     unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1336,7 +2999,11 @@ apply StructOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/StructOfScalars"
-        body: "oWV2YWx1ZaA="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               a0             #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1353,7 +3020,11 @@ apply StructOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/StructOfScalars"
-        body: "oWplbXB0eVZhbHVloA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 656d70747956616c7565  #   text(10) "emptyValue"
+               a0                       #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1370,7 +3041,42 @@ apply StructOfScalars @httpResponseTests([
         documentation: "Deserializes a fully populated nested struct"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1Za5tYm9vbGVhbk1lbWJlcvVqYnl0ZU1lbWJlcgVrc2hvcnRNZW1iZXIZAQBtaW50ZWdlck1lbWJlchkE0mpsb25nTWVtYmVyGwAAAOjUpQ//a2Zsb2F0TWVtYmVy+j/AAABsZG91YmxlTWVtYmVy+kAgAABsc3RyaW5nTWVtYmVyZWhlbGxvamJsb2JNZW1iZXJDZm9vbmRhdGVUaW1lTWVtYmVywRpf7xbwcmVwb2NoU2Vjb25kc01lbWJlcsEaYBog8m5odHRwRGF0ZU1lbWJlcsEaYEBqv2pzdHJpbmdFbnVtY0Zvb2dpbnRFbnVtAQ=="
+        body: #hex """
+            a1                                             # map(1)
+               65 76616c7565                               #   text(5) "value"
+               ae                                          #   map(14)
+                  6d 626f6f6c65616e4d656d626572            #     text(13) "booleanMember"
+                  f5                                       #     true
+                  6a 627974654d656d626572                  #     text(10) "byteMember"
+                  05                                       #     unsigned(5)
+                  6b 73686f72744d656d626572                #     text(11) "shortMember"
+                  19 0100                                  #     unsigned(256)
+                  6d 696e74656765724d656d626572            #     text(13) "integerMember"
+                  19 04d2                                  #     unsigned(1234)
+                  6a 6c6f6e674d656d626572                  #     text(10) "longMember"
+                  1b 000000e8d4a50fff                      #     unsigned(999999999999)
+                  6b 666c6f61744d656d626572                #     text(11) "floatMember"
+                  fa 3fc00000                              #     float32(1.5)
+                  6c 646f75626c654d656d626572              #     text(12) "doubleMember"
+                  fa 40200000                              #     float32(2.5)
+                  6c 737472696e674d656d626572              #     text(12) "stringMember"
+                  65 68656c6c6f                            #     text(5) "hello"
+                  6a 626c6f624d656d626572                  #     text(10) "blobMember"
+                  43 666f6f                                #     bytes(3) h'666f6f'
+                  6e 6461746554696d654d656d626572          #     text(14) "dateTimeMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 5fef16f0                           #       unsigned(1609504496)
+                  72 65706f63685365636f6e64734d656d626572  #     text(18) "epochSecondsMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 601a20f2                           #       unsigned(1612325106)
+                  6e 68747470446174654d656d626572          #     text(14) "httpDateMember"
+                  c1                                       #     epoch datetime, tag(1)
+                     1a 60406abf                           #       unsigned(1614834367)
+                  6a 737472696e67456e756d                  #     text(10) "stringEnum"
+                  63 466f6f                                #     text(3) "Foo"
+                  67 696e74456e756d                        #     text(7) "intEnum"
+                  01                                       #     unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1398,7 +3104,11 @@ apply StructOfScalars @httpResponseTests([
         documentation: "Deserializes a nested struct whose members are all absent"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaA="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               a0             #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1411,7 +3121,11 @@ apply StructOfScalars @httpResponseTests([
         documentation: "Deserializes a member that targets a structure with no members"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWplbXB0eVZhbHVloA=="
+        body: #hex """
+            a1                          # map(1)
+               6a 656d70747956616c7565  #   text(10) "emptyValue"
+               a0                       #   map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1427,7 +3141,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFrc3RyaW5nVmFsdWVlaGVsbG8="
+        body: #hex """
+            a1                               # map(1)
+               65 76616c7565                 #   text(5) "value"
+               a1                            #   map(1)
+                  6b 737472696e6756616c7565  #     text(11) "stringValue"
+                  65 68656c6c6f              #     text(5) "hello"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1442,7 +3162,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFsYm9vbGVhblZhbHVl9Q=="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 626f6f6c65616e56616c7565  #     text(12) "booleanValue"
+                  f5                           #     true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1457,7 +3183,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFpYnl0ZVZhbHVlCQ=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6279746556616c7565  #     text(9) "byteValue"
+                  09                     #     unsigned(9)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1472,7 +3204,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFqc2hvcnRWYWx1ZRkCAA=="
+        body: #hex """
+            a1                             # map(1)
+               65 76616c7565               #   text(5) "value"
+               a1                          #   map(1)
+                  6a 73686f727456616c7565  #     text(10) "shortValue"
+                  19 0200                  #     unsigned(512)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1487,7 +3225,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFsaW50ZWdlclZhbHVlGCo="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 696e746567657256616c7565  #     text(12) "integerValue"
+                  18 2a                        #     unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1502,7 +3246,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFpbG9uZ1ZhbHVlGwAAAOjUpQ//"
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6c6f6e6756616c7565  #     text(9) "longValue"
+                  1b 000000e8d4a50fff    #     unsigned(999999999999)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1517,7 +3267,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFqZmxvYXRWYWx1Zfo/wAAA"
+        body: #hex """
+            a1                             # map(1)
+               65 76616c7565               #   text(5) "value"
+               a1                          #   map(1)
+                  6a 666c6f617456616c7565  #     text(10) "floatValue"
+                  fa 3fc00000              #     float32(1.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1532,7 +3288,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFrZG91YmxlVmFsdWX6QCAAAA=="
+        body: #hex """
+            a1                               # map(1)
+               65 76616c7565                 #   text(5) "value"
+               a1                            #   map(1)
+                  6b 646f75626c6556616c7565  #     text(11) "doubleValue"
+                  fa 40200000                #     float32(2.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1543,11 +3305,17 @@ apply UnionOfScalars @httpRequestTests([
     }
     {
         id: "RpcV2CborUnionOfScalarsBlobSerialize"
-        documentation: "Serializes union blob variant (base64 on wire)"
+        documentation: "Serializes union blob variant (a CBOR byte string on the wire)"
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFpYmxvYlZhbHVlQ2Zvbw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 626c6f6256616c7565  #     text(9) "blobValue"
+                  43 666f6f              #     bytes(3) h'666f6f'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1562,7 +3330,14 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFudGltZXN0YW1wVmFsdWXBGl/uZgA="
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6e 74696d657374616d7056616c7565  #     text(14) "timestampValue"
+                  c1                               #     epoch datetime, tag(1)
+                     1a 5fee6600                   #       unsigned(1609459200)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1577,7 +3352,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFpZW51bVZhbHVlY0Zvbw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 656e756d56616c7565  #     text(9) "enumValue"
+                  63 466f6f              #     text(3) "Foo"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1592,7 +3373,13 @@ apply UnionOfScalars @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfScalars"
-        body: "oWV2YWx1ZaFsaW50RW51bVZhbHVlAQ=="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 696e74456e756d56616c7565  #     text(12) "intEnumValue"
+                  01                           #     unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1609,7 +3396,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union string variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFrc3RyaW5nVmFsdWVlaGVsbG8="
+        body: #hex """
+            a1                               # map(1)
+               65 76616c7565                 #   text(5) "value"
+               a1                            #   map(1)
+                  6b 737472696e6756616c7565  #     text(11) "stringValue"
+                  65 68656c6c6f              #     text(5) "hello"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1621,7 +3414,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union boolean variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFsYm9vbGVhblZhbHVl9Q=="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 626f6f6c65616e56616c7565  #     text(12) "booleanValue"
+                  f5                           #     true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1633,7 +3432,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union byte variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFpYnl0ZVZhbHVlCQ=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6279746556616c7565  #     text(9) "byteValue"
+                  09                     #     unsigned(9)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1645,7 +3450,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union short variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFqc2hvcnRWYWx1ZRkCAA=="
+        body: #hex """
+            a1                             # map(1)
+               65 76616c7565               #   text(5) "value"
+               a1                          #   map(1)
+                  6a 73686f727456616c7565  #     text(10) "shortValue"
+                  19 0200                  #     unsigned(512)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1657,7 +3468,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union integer variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFsaW50ZWdlclZhbHVlGCo="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 696e746567657256616c7565  #     text(12) "integerValue"
+                  18 2a                        #     unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1669,7 +3486,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union long variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFpbG9uZ1ZhbHVlGwAAAOjUpQ//"
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6c6f6e6756616c7565  #     text(9) "longValue"
+                  1b 000000e8d4a50fff    #     unsigned(999999999999)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1681,7 +3504,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union float variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFqZmxvYXRWYWx1Zfo/wAAA"
+        body: #hex """
+            a1                             # map(1)
+               65 76616c7565               #   text(5) "value"
+               a1                          #   map(1)
+                  6a 666c6f617456616c7565  #     text(10) "floatValue"
+                  fa 3fc00000              #     float32(1.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1693,7 +3522,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union double variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFrZG91YmxlVmFsdWX6QCAAAA=="
+        body: #hex """
+            a1                               # map(1)
+               65 76616c7565                 #   text(5) "value"
+               a1                            #   map(1)
+                  6b 646f75626c6556616c7565  #     text(11) "doubleValue"
+                  fa 40200000                #     float32(2.5)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1702,10 +3537,16 @@ apply UnionOfScalars @httpResponseTests([
     }
     {
         id: "RpcV2CborUnionOfScalarsBlobDeserialize"
-        documentation: "Deserializes union blob variant (base64 on wire)"
+        documentation: "Deserializes union blob variant (a CBOR byte string on the wire)"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFpYmxvYlZhbHVlQ2Zvbw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 626c6f6256616c7565  #     text(9) "blobValue"
+                  43 666f6f              #     bytes(3) h'666f6f'
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1717,7 +3558,14 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union timestamp variant (epoch seconds on wire)"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFudGltZXN0YW1wVmFsdWXBGl/uZgA="
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6e 74696d657374616d7056616c7565  #     text(14) "timestampValue"
+                  c1                               #     epoch datetime, tag(1)
+                     1a 5fee6600                   #       unsigned(1609459200)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1729,7 +3577,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union enum variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFpZW51bVZhbHVlY0Zvbw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 656e756d56616c7565  #     text(9) "enumValue"
+                  63 466f6f              #     text(3) "Foo"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1741,7 +3595,13 @@ apply UnionOfScalars @httpResponseTests([
         documentation: "Deserializes union intEnum variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFsaW50RW51bVZhbHVlAQ=="
+        body: #hex """
+            a1                                 # map(1)
+               65 76616c7565                   #   text(5) "value"
+               a1                              #   map(1)
+                  6c 696e74456e756d56616c7565  #     text(12) "intEnumValue"
+                  01                           #     unsigned(1)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1757,7 +3617,19 @@ apply UnionOfStruct @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfStruct"
-        body: "oWV2YWx1ZaFrc3RydWN0VmFsdWWjbHN0cmluZ01lbWJlcmVoZWxsb21pbnRlZ2VyTWVtYmVyGCptYm9vbGVhbk1lbWJlcvU="
+        body: #hex """
+            a1                                      # map(1)
+               65 76616c7565                        #   text(5) "value"
+               a1                                   #   map(1)
+                  6b 73747275637456616c7565         #     text(11) "structValue"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     65 68656c6c6f                  #       text(5) "hello"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     18 2a                          #       unsigned(42)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1776,7 +3648,19 @@ apply UnionOfStruct @httpResponseTests([
         documentation: "Deserializes union struct variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFrc3RydWN0VmFsdWWjbHN0cmluZ01lbWJlcmVoZWxsb21pbnRlZ2VyTWVtYmVyGCptYm9vbGVhbk1lbWJlcvU="
+        body: #hex """
+            a1                                      # map(1)
+               65 76616c7565                        #   text(5) "value"
+               a1                                   #   map(1)
+                  6b 73747275637456616c7565         #     text(11) "structValue"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     65 68656c6c6f                  #       text(5) "hello"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     18 2a                          #       unsigned(42)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1794,7 +3678,16 @@ apply UnionOfList @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfList"
-        body: "oWV2YWx1ZaFpbGlzdFZhbHVlg2FhYWJhYw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6c69737456616c7565  #     text(9) "listValue"
+                  83                     #     array(3)
+                     61 61               #       text(1) "a"
+                     61 62               #       text(1) "b"
+                     61 63               #       text(1) "c"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1813,7 +3706,16 @@ apply UnionOfList @httpResponseTests([
         documentation: "Deserializes union list variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFpbGlzdFZhbHVlg2FhYWJhYw=="
+        body: #hex """
+            a1                           # map(1)
+               65 76616c7565             #   text(5) "value"
+               a1                        #   map(1)
+                  69 6c69737456616c7565  #     text(9) "listValue"
+                  83                     #     array(3)
+                     61 61               #       text(1) "a"
+                     61 62               #       text(1) "b"
+                     61 63               #       text(1) "c"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1831,7 +3733,17 @@ apply UnionOfMap @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfMap"
-        body: "oWV2YWx1ZaFobWFwVmFsdWWiYmsxYnYxYmsyYnYy"
+        body: #hex """
+            a1                         # map(1)
+               65 76616c7565           #   text(5) "value"
+               a1                      #   map(1)
+                  68 6d617056616c7565  #     text(8) "mapValue"
+                  a2                   #     map(2)
+                     62 6b31           #       text(2) "k1"
+                     62 7631           #       text(2) "v1"
+                     62 6b32           #       text(2) "k2"
+                     62 7632           #       text(2) "v2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1850,7 +3762,17 @@ apply UnionOfMap @httpResponseTests([
         documentation: "Deserializes union map variant"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFobWFwVmFsdWWiYmsxYnYxYmsyYnYy"
+        body: #hex """
+            a1                         # map(1)
+               65 76616c7565           #   text(5) "value"
+               a1                      #   map(1)
+                  68 6d617056616c7565  #     text(8) "mapValue"
+                  a2                   #     map(2)
+                     62 6b31           #       text(2) "k1"
+                     62 7631           #       text(2) "v1"
+                     62 6b32           #       text(2) "k2"
+                     62 7632           #       text(2) "v2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1868,7 +3790,15 @@ apply UnionOfUnion @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/UnionOfUnion"
-        body: "oWV2YWx1ZaFqdW5pb25WYWx1ZaFrc3RyaW5nVmFsdWVmbmVzdGVk"
+        body: #hex """
+            a1                                  # map(1)
+               65 76616c7565                    #   text(5) "value"
+               a1                               #   map(1)
+                  6a 756e696f6e56616c7565       #     text(10) "unionValue"
+                  a1                            #     map(1)
+                     6b 737472696e6756616c7565  #       text(11) "stringValue"
+                     66 6e6573746564            #       text(6) "nested"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1887,7 +3817,15 @@ apply UnionOfUnion @httpResponseTests([
         documentation: "Deserializes union containing another union"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFqdW5pb25WYWx1ZaFrc3RyaW5nVmFsdWVmbmVzdGVk"
+        body: #hex """
+            a1                                  # map(1)
+               65 76616c7565                    #   text(5) "value"
+               a1                               #   map(1)
+                  6a 756e696f6e56616c7565       #     text(10) "unionValue"
+                  a1                            #     map(1)
+                     6b 737472696e6756616c7565  #       text(11) "stringValue"
+                     66 6e6573746564            #       text(6) "nested"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1905,7 +3843,25 @@ apply ListOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfStructs"
-        body: "oWZ2YWx1ZXOCo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1o2xzdHJpbmdNZW1iZXJjYmFybWludGVnZXJNZW1iZXICbWJvb2xlYW5NZW1iZXL0"
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               82                                   #   array(2)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -1933,7 +3889,25 @@ apply ListOfStructs @httpResponseTests([
         documentation: "Deserializes a list of structs"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOCo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1o2xzdHJpbmdNZW1iZXJjYmFybWludGVnZXJNZW1iZXICbWJvb2xlYW5NZW1iZXL0"
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               82                                   #   array(2)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -1960,7 +3934,112 @@ apply ListOfMaps @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfMaps"
-        body: "p2hib29sZWFuc4KiYmsx9WJrMvSjYmsz9GJrNPViazX1aGludGVnZXJzgqJiazEBYmsyAqNiazMDYms0BGJrNQVnc3RyaW5nc4KiYmsxYWFiazJhYqNiazNhY2JrNGFkYms1YWVlYmxvYnOComJrMUNmb29iazJDYmFyo2JrM0NiYXpiazRDcXV4Yms1RHF1dXhqdGltZXN0YW1wc4KiYmsxwRpf7w2QYmsywRpf8F8Qo2JrM8EaX/GwkGJrNMEaX/MCEGJrNcEaX/RTkGVlbnVtc4KiYmsxY0Zvb2JrMmNCYXKjYmszY0JhemJrNGNGb29iazVjQmFyaGludEVudW1zgqJiazEBYmsyAqNiazMDYms0AWJrNQI="
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     f5                 #       true
+                     62 6b32            #       text(2) "k2"
+                     f4                 #       false
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     f4                 #       false
+                     62 6b34            #       text(2) "k4"
+                     f5                 #       true
+                     62 6b35            #       text(2) "k5"
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     04                 #       unsigned(4)
+                     62 6b35            #       text(2) "k5"
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     61 61              #       text(1) "a"
+                     62 6b32            #       text(2) "k2"
+                     61 62              #       text(1) "b"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     61 63              #       text(1) "c"
+                     62 6b34            #       text(2) "k4"
+                     61 64              #       text(1) "d"
+                     62 6b35            #       text(2) "k5"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     62 6b32            #       text(2) "k2"
+                     43 626172          #       bytes(3) h'626172'
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     43 62617a          #       bytes(3) h'62617a'
+                     62 6b34            #       text(2) "k4"
+                     43 717578          #       bytes(3) h'717578'
+                     62 6b35            #       text(2) "k5"
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     62 6b32            #       text(2) "k2"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     62 6b34            #       text(2) "k4"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     62 6b35            #       text(2) "k5"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b32            #       text(2) "k2"
+                     63 426172          #       text(3) "Bar"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     63 42617a          #       text(3) "Baz"
+                     62 6b34            #       text(2) "k4"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b35            #       text(2) "k5"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     01                 #       unsigned(1)
+                     62 6b35            #       text(2) "k5"
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2053,7 +4132,112 @@ apply ListOfMaps @httpResponseTests([
         documentation: "Deserializes lists of maps for all scalar leaf types"
         protocol: rpcv2Cbor
         code: 200
-        body: "p2hib29sZWFuc4KiYmsx9WJrMvSjYmsz9GJrNPViazX1aGludGVnZXJzgqJiazEBYmsyAqNiazMDYms0BGJrNQVnc3RyaW5nc4KiYmsxYWFiazJhYqNiazNhY2JrNGFkYms1YWVlYmxvYnOComJrMUNmb29iazJDYmFyo2JrM0NiYXpiazRDcXV4Yms1RHF1dXhqdGltZXN0YW1wc4KiYmsxwRpf7w2QYmsywRpf8F8Qo2JrM8EaX/GwkGJrNMEaX/MCEGJrNcEaX/RTkGVlbnVtc4KiYmsxY0Zvb2JrMmNCYXKjYmszY0JhemJrNGNGb29iazVjQmFyaGludEVudW1zgqJiazEBYmsyAqNiazMDYms0AWJrNQI="
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     f5                 #       true
+                     62 6b32            #       text(2) "k2"
+                     f4                 #       false
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     f4                 #       false
+                     62 6b34            #       text(2) "k4"
+                     f5                 #       true
+                     62 6b35            #       text(2) "k5"
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     04                 #       unsigned(4)
+                     62 6b35            #       text(2) "k5"
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     61 61              #       text(1) "a"
+                     62 6b32            #       text(2) "k2"
+                     61 62              #       text(1) "b"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     61 63              #       text(1) "c"
+                     62 6b34            #       text(2) "k4"
+                     61 64              #       text(1) "d"
+                     62 6b35            #       text(2) "k5"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     62 6b32            #       text(2) "k2"
+                     43 626172          #       bytes(3) h'626172'
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     43 62617a          #       bytes(3) h'62617a'
+                     62 6b34            #       text(2) "k4"
+                     43 717578          #       bytes(3) h'717578'
+                     62 6b35            #       text(2) "k5"
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     62 6b32            #       text(2) "k2"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     62 6b34            #       text(2) "k4"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     62 6b35            #       text(2) "k5"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b32            #       text(2) "k2"
+                     63 426172          #       text(3) "Bar"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     63 42617a          #       text(3) "Baz"
+                     62 6b34            #       text(2) "k4"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b35            #       text(2) "k5"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     01                 #       unsigned(1)
+                     62 6b35            #       text(2) "k5"
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2145,7 +4329,77 @@ apply ListOfLists @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfLists"
-        body: "p2hib29sZWFuc4KC9fSD9PX1aGludGVnZXJzgoIBAoMDBAVnc3RyaW5nc4KCYWFhYoNhY2FkYWVlYmxvYnOCgkNmb29DYmFyg0NiYXpDcXV4RHF1dXhqdGltZXN0YW1wc4KCwRpf7w2QwRpf8F8Qg8EaX/GwkMEaX/MCEMEaX/RTkGVlbnVtc4KCY0Zvb2NCYXKDY0JhemNGb29jQmFyaGludEVudW1zgoIBAoMDAQI="
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     f5                 #       true
+                     f4                 #       false
+                  83                    #     array(3)
+                     f4                 #       false
+                     f5                 #       true
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     04                 #       unsigned(4)
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     61 61              #       text(1) "a"
+                     61 62              #       text(1) "b"
+                  83                    #     array(3)
+                     61 63              #       text(1) "c"
+                     61 64              #       text(1) "d"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     43 626172          #       bytes(3) h'626172'
+                  83                    #     array(3)
+                     43 62617a          #       bytes(3) h'62617a'
+                     43 717578          #       bytes(3) h'717578'
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  83                    #     array(3)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+                  83                    #     array(3)
+                     63 42617a          #       text(3) "Baz"
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2189,7 +4443,77 @@ apply ListOfLists @httpResponseTests([
         documentation: "Deserializes lists of lists for all scalar leaf types"
         protocol: rpcv2Cbor
         code: 200
-        body: "p2hib29sZWFuc4KC9fSD9PX1aGludGVnZXJzgoIBAoMDBAVnc3RyaW5nc4KCYWFhYoNhY2FkYWVlYmxvYnOCgkNmb29DYmFyg0NiYXpDcXV4RHF1dXhqdGltZXN0YW1wc4KCwRpf7w2QwRpf8F8Qg8EaX/GwkMEaX/MCEMEaX/RTkGVlbnVtc4KCY0Zvb2NCYXKDY0JhemNGb29jQmFyaGludEVudW1zgoIBAoMDAQI="
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     f5                 #       true
+                     f4                 #       false
+                  83                    #     array(3)
+                     f4                 #       false
+                     f5                 #       true
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     04                 #       unsigned(4)
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     61 61              #       text(1) "a"
+                     61 62              #       text(1) "b"
+                  83                    #     array(3)
+                     61 63              #       text(1) "c"
+                     61 64              #       text(1) "d"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     43 626172          #       bytes(3) h'626172'
+                  83                    #     array(3)
+                     43 62617a          #       bytes(3) h'62617a'
+                     43 717578          #       bytes(3) h'717578'
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  83                    #     array(3)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+                  83                    #     array(3)
+                     63 42617a          #       text(3) "Baz"
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               82                       #   array(2)
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2232,7 +4556,17 @@ apply ListOfUnions @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ListOfUnions"
-        body: "oWZ2YWx1ZXOCoWtzdHJpbmdWYWx1ZWVoZWxsb6FsaW50ZWdlclZhbHVlGCo="
+        body: #hex """
+            a1                                    # map(1)
+               66 76616c756573                    #   text(6) "values"
+               82                                 #   array(2)
+                  a1                              #     map(1)
+                     6b 737472696e6756616c7565    #       text(11) "stringValue"
+                     65 68656c6c6f                #       text(5) "hello"
+                  a1                              #     map(1)
+                     6c 696e746567657256616c7565  #       text(12) "integerValue"
+                     18 2a                        #       unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2256,7 +4590,17 @@ apply ListOfUnions @httpResponseTests([
         documentation: "Deserializes a list of unions with different variants"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOCoWtzdHJpbmdWYWx1ZWVoZWxsb6FsaW50ZWdlclZhbHVlGCo="
+        body: #hex """
+            a1                                    # map(1)
+               66 76616c756573                    #   text(6) "values"
+               82                                 #   array(2)
+                  a1                              #     map(1)
+                     6b 737472696e6756616c7565    #       text(11) "stringValue"
+                     65 68656c6c6f                #       text(5) "hello"
+                  a1                              #     map(1)
+                     6c 696e746567657256616c7565  #       text(12) "integerValue"
+                     18 2a                        #       unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2279,7 +4623,27 @@ apply MapOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfStructs"
-        body: "oWZ2YWx1ZXOiZWZpcnN0o2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1ZnNlY29uZKNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a2                                   #   map(2)
+                  65 6669727374                     #     text(5) "first"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  66 7365636f6e64                   #     text(6) "second"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2299,7 +4663,27 @@ apply MapOfStructs @httpResponseTests([
         documentation: "Deserializes a map of structs"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOiZWZpcnN0o2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1ZnNlY29uZKNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a2                                   #   map(2)
+                  65 6669727374                     #     text(5) "first"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  66 7365636f6e64                   #     text(6) "second"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2318,7 +4702,126 @@ apply MapOfMaps @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfMaps"
-        body: "p2hib29sZWFuc6JlZmlyc3SiYmsx9WJrMvRmc2Vjb25ko2JrM/RiazT1Yms19WhpbnRlZ2Vyc6JlZmlyc3SiYmsxAWJrMgJmc2Vjb25ko2JrMwNiazQEYms1BWdzdHJpbmdzomVmaXJzdKJiazFhYWJrMmFiZnNlY29uZKNiazNhY2JrNGFkYms1YWVlYmxvYnOiZWZpcnN0omJrMUNmb29iazJDYmFyZnNlY29uZKNiazNDYmF6Yms0Q3F1eGJrNURxdXV4anRpbWVzdGFtcHOiZWZpcnN0omJrMcEaX+8NkGJrMsEaX/BfEGZzZWNvbmSjYmszwRpf8bCQYms0wRpf8wIQYms1wRpf9FOQZWVudW1zomVmaXJzdKJiazFjRm9vYmsyY0JhcmZzZWNvbmSjYmszY0JhemJrNGNGb29iazVjQmFyaGludEVudW1zomVmaXJzdKJiazEBYmsyAmZzZWNvbmSjYmszA2JrNAFiazUC"
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     f5                 #       true
+                     62 6b32            #       text(2) "k2"
+                     f4                 #       false
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     f4                 #       false
+                     62 6b34            #       text(2) "k4"
+                     f5                 #       true
+                     62 6b35            #       text(2) "k5"
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     04                 #       unsigned(4)
+                     62 6b35            #       text(2) "k5"
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     61 61              #       text(1) "a"
+                     62 6b32            #       text(2) "k2"
+                     61 62              #       text(1) "b"
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     61 63              #       text(1) "c"
+                     62 6b34            #       text(2) "k4"
+                     61 64              #       text(1) "d"
+                     62 6b35            #       text(2) "k5"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     62 6b32            #       text(2) "k2"
+                     43 626172          #       bytes(3) h'626172'
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     43 62617a          #       bytes(3) h'62617a'
+                     62 6b34            #       text(2) "k4"
+                     43 717578          #       bytes(3) h'717578'
+                     62 6b35            #       text(2) "k5"
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     62 6b32            #       text(2) "k2"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     62 6b34            #       text(2) "k4"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     62 6b35            #       text(2) "k5"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b32            #       text(2) "k2"
+                     63 426172          #       text(3) "Bar"
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     63 42617a          #       text(3) "Baz"
+                     62 6b34            #       text(2) "k4"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b35            #       text(2) "k5"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     01                 #       unsigned(1)
+                     62 6b35            #       text(2) "k5"
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2362,7 +4865,126 @@ apply MapOfMaps @httpResponseTests([
         documentation: "Deserializes maps of maps for all scalar leaf types"
         protocol: rpcv2Cbor
         code: 200
-        body: "p2hib29sZWFuc6JlZmlyc3SiYmsx9WJrMvRmc2Vjb25ko2JrM/RiazT1Yms19WhpbnRlZ2Vyc6JlZmlyc3SiYmsxAWJrMgJmc2Vjb25ko2JrMwNiazQEYms1BWdzdHJpbmdzomVmaXJzdKJiazFhYWJrMmFiZnNlY29uZKNiazNhY2JrNGFkYms1YWVlYmxvYnOiZWZpcnN0omJrMUNmb29iazJDYmFyZnNlY29uZKNiazNDYmF6Yms0Q3F1eGJrNURxdXV4anRpbWVzdGFtcHOiZWZpcnN0omJrMcEaX+8NkGJrMsEaX/BfEGZzZWNvbmSjYmszwRpf8bCQYms0wRpf8wIQYms1wRpf9FOQZWVudW1zomVmaXJzdKJiazFjRm9vYmsyY0JhcmZzZWNvbmSjYmszY0JhemJrNGNGb29iazVjQmFyaGludEVudW1zomVmaXJzdKJiazEBYmsyAmZzZWNvbmSjYmszA2JrNAFiazUC"
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     f5                 #       true
+                     62 6b32            #       text(2) "k2"
+                     f4                 #       false
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     f4                 #       false
+                     62 6b34            #       text(2) "k4"
+                     f5                 #       true
+                     62 6b35            #       text(2) "k5"
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     04                 #       unsigned(4)
+                     62 6b35            #       text(2) "k5"
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     61 61              #       text(1) "a"
+                     62 6b32            #       text(2) "k2"
+                     61 62              #       text(1) "b"
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     61 63              #       text(1) "c"
+                     62 6b34            #       text(2) "k4"
+                     61 64              #       text(1) "d"
+                     62 6b35            #       text(2) "k5"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     62 6b32            #       text(2) "k2"
+                     43 626172          #       bytes(3) h'626172'
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     43 62617a          #       bytes(3) h'62617a'
+                     62 6b34            #       text(2) "k4"
+                     43 717578          #       bytes(3) h'717578'
+                     62 6b35            #       text(2) "k5"
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     62 6b32            #       text(2) "k2"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     62 6b34            #       text(2) "k4"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     62 6b35            #       text(2) "k5"
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b32            #       text(2) "k2"
+                     63 426172          #       text(3) "Bar"
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     63 42617a          #       text(3) "Baz"
+                     62 6b34            #       text(2) "k4"
+                     63 466f6f          #       text(3) "Foo"
+                     62 6b35            #       text(2) "k5"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  a2                    #     map(2)
+                     62 6b31            #       text(2) "k1"
+                     01                 #       unsigned(1)
+                     62 6b32            #       text(2) "k2"
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  a3                    #     map(3)
+                     62 6b33            #       text(2) "k3"
+                     03                 #       unsigned(3)
+                     62 6b34            #       text(2) "k4"
+                     01                 #       unsigned(1)
+                     62 6b35            #       text(2) "k5"
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2405,7 +5027,91 @@ apply MapOfLists @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfLists"
-        body: "p2hib29sZWFuc6JlZmlyc3SC9fRmc2Vjb25kg/T19WhpbnRlZ2Vyc6JlZmlyc3SCAQJmc2Vjb25kgwMEBWdzdHJpbmdzomVmaXJzdIJhYWFiZnNlY29uZINhY2FkYWVlYmxvYnOiZWZpcnN0gkNmb29DYmFyZnNlY29uZINDYmF6Q3F1eERxdXV4anRpbWVzdGFtcHOiZWZpcnN0gsEaX+8NkMEaX/BfEGZzZWNvbmSDwRpf8bCQwRpf8wIQwRpf9FOQZWVudW1zomVmaXJzdIJjRm9vY0JhcmZzZWNvbmSDY0JhemNGb29jQmFyaGludEVudW1zomVmaXJzdIIBAmZzZWNvbmSDAwEC"
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     f5                 #       true
+                     f4                 #       false
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     f4                 #       false
+                     f5                 #       true
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     04                 #       unsigned(4)
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     61 61              #       text(1) "a"
+                     61 62              #       text(1) "b"
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     61 63              #       text(1) "c"
+                     61 64              #       text(1) "d"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     43 626172          #       bytes(3) h'626172'
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     43 62617a          #       bytes(3) h'62617a'
+                     43 717578          #       bytes(3) h'717578'
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     63 42617a          #       text(3) "Baz"
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2449,7 +5155,91 @@ apply MapOfLists @httpResponseTests([
         documentation: "Deserializes maps of lists for all scalar leaf types"
         protocol: rpcv2Cbor
         code: 200
-        body: "p2hib29sZWFuc6JlZmlyc3SC9fRmc2Vjb25kg/T19WhpbnRlZ2Vyc6JlZmlyc3SCAQJmc2Vjb25kgwMEBWdzdHJpbmdzomVmaXJzdIJhYWFiZnNlY29uZINhY2FkYWVlYmxvYnOiZWZpcnN0gkNmb29DYmFyZnNlY29uZINDYmF6Q3F1eERxdXV4anRpbWVzdGFtcHOiZWZpcnN0gsEaX+8NkMEaX/BfEGZzZWNvbmSDwRpf8bCQwRpf8wIQwRpf9FOQZWVudW1zomVmaXJzdIJjRm9vY0JhcmZzZWNvbmSDY0JhemNGb29jQmFyaGludEVudW1zomVmaXJzdIIBAmZzZWNvbmSDAwEC"
+        body: #hex """
+            a7                          # map(7)
+               68 626f6f6c65616e73      #   text(8) "booleans"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     f5                 #       true
+                     f4                 #       false
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     f4                 #       false
+                     f5                 #       true
+                     f5                 #       true
+               68 696e746567657273      #   text(8) "integers"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     04                 #       unsigned(4)
+                     05                 #       unsigned(5)
+               67 737472696e6773        #   text(7) "strings"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     61 61              #       text(1) "a"
+                     61 62              #       text(1) "b"
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     61 63              #       text(1) "c"
+                     61 64              #       text(1) "d"
+                     61 65              #       text(1) "e"
+               65 626c6f6273            #   text(5) "blobs"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     43 666f6f          #       bytes(3) h'666f6f'
+                     43 626172          #       bytes(3) h'626172'
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     43 62617a          #       bytes(3) h'62617a'
+                     43 717578          #       bytes(3) h'717578'
+                     44 71757578        #       bytes(4) h'71757578'
+               6a 74696d657374616d7073  #   text(10) "timestamps"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5fef0d90     #         unsigned(1609502096)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff05f10     #         unsigned(1609588496)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff1b090     #         unsigned(1609674896)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff30210     #         unsigned(1609761296)
+                     c1                 #       epoch datetime, tag(1)
+                        1a 5ff45390     #         unsigned(1609847696)
+               65 656e756d73            #   text(5) "enums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     63 42617a          #       text(3) "Baz"
+                     63 466f6f          #       text(3) "Foo"
+                     63 426172          #       text(3) "Bar"
+               68 696e74456e756d73      #   text(8) "intEnums"
+               a2                       #   map(2)
+                  65 6669727374         #     text(5) "first"
+                  82                    #     array(2)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+                  66 7365636f6e64       #     text(6) "second"
+                  83                    #     array(3)
+                     03                 #       unsigned(3)
+                     01                 #       unsigned(1)
+                     02                 #       unsigned(2)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2492,7 +5282,19 @@ apply MapOfUnions @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/MapOfUnions"
-        body: "oWZ2YWx1ZXOiZWZpcnN0oWtzdHJpbmdWYWx1ZWVoZWxsb2ZzZWNvbmShbGludGVnZXJWYWx1ZRgq"
+        body: #hex """
+            a1                                    # map(1)
+               66 76616c756573                    #   text(6) "values"
+               a2                                 #   map(2)
+                  65 6669727374                   #     text(5) "first"
+                  a1                              #     map(1)
+                     6b 737472696e6756616c7565    #       text(11) "stringValue"
+                     65 68656c6c6f                #       text(5) "hello"
+                  66 7365636f6e64                 #     text(6) "second"
+                  a1                              #     map(1)
+                     6c 696e746567657256616c7565  #       text(12) "integerValue"
+                     18 2a                        #       unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2512,7 +5314,19 @@ apply MapOfUnions @httpResponseTests([
         documentation: "Deserializes a map of unions with different variants"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOiZWZpcnN0oWtzdHJpbmdWYWx1ZWVoZWxsb2ZzZWNvbmShbGludGVnZXJWYWx1ZRgq"
+        body: #hex """
+            a1                                    # map(1)
+               66 76616c756573                    #   text(6) "values"
+               a2                                 #   map(2)
+                  65 6669727374                   #     text(5) "first"
+                  a1                              #     map(1)
+                     6b 737472696e6756616c7565    #       text(11) "stringValue"
+                     65 68656c6c6f                #       text(5) "hello"
+                  66 7365636f6e64                 #     text(6) "second"
+                  a1                              #     map(1)
+                     6c 696e746567657256616c7565  #       text(12) "integerValue"
+                     18 2a                        #       unsigned(42)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2531,7 +5345,26 @@ apply SparseListOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfStructs"
-        body: "oWZ2YWx1ZXOD9qNsc3RyaW5nTWVtYmVyY2Zvb21pbnRlZ2VyTWVtYmVyAW1ib29sZWFuTWVtYmVy9aNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  f6                                #     null
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2558,7 +5391,26 @@ apply SparseListOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfStructs"
-        body: "oWZ2YWx1ZXODo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL19qNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  f6                                #     null
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2585,7 +5437,26 @@ apply SparseListOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseListOfStructs"
-        body: "oWZ2YWx1ZXODo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1o2xzdHJpbmdNZW1iZXJjYmFybWludGVnZXJNZW1iZXICbWJvb2xlYW5NZW1iZXL09g=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+                  f6                                #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2614,7 +5485,26 @@ apply SparseListOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse list with a null as the first element"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOD9qNsc3RyaW5nTWVtYmVyY2Zvb21pbnRlZ2VyTWVtYmVyAW1ib29sZWFuTWVtYmVy9aNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  f6                                #     null
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2638,7 +5528,26 @@ apply SparseListOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse list with a null as the middle element"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXODo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL19qNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  f6                                #     null
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2662,7 +5571,26 @@ apply SparseListOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse list with a null as the last element"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXODo2xzdHJpbmdNZW1iZXJjZm9vbWludGVnZXJNZW1iZXIBbWJvb2xlYW5NZW1iZXL1o2xzdHJpbmdNZW1iZXJjYmFybWludGVnZXJNZW1iZXICbWJvb2xlYW5NZW1iZXL09g=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               83                                   #   array(3)
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+                  f6                                #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2690,7 +5618,29 @@ apply SparseMapOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfStructs"
-        body: "oWZ2YWx1ZXOjYWH2YWKjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhY6Nsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  f6                                #     null
+                  61 62                             #     text(1) "b"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 63                             #     text(1) "c"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2709,7 +5659,29 @@ apply SparseMapOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfStructs"
-        body: "oWZ2YWx1ZXOjYWGjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhYvZhY6Nsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 62                             #     text(1) "b"
+                  f6                                #     null
+                  61 63                             #     text(1) "c"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2728,7 +5700,29 @@ apply SparseMapOfStructs @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/SparseMapOfStructs"
-        body: "oWZ2YWx1ZXOjYWGjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhYqNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9GFj9g=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 62                             #     text(1) "b"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+                  61 63                             #     text(1) "c"
+                  f6                                #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2749,7 +5743,29 @@ apply SparseMapOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse map with a null as the first entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOjYWH2YWKjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhY6Nsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  f6                                #     null
+                  61 62                             #     text(1) "b"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 63                             #     text(1) "c"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2765,7 +5781,29 @@ apply SparseMapOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse map with a null as the middle entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOjYWGjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhYvZhY6Nsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9A=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 62                             #     text(1) "b"
+                  f6                                #     null
+                  61 63                             #     text(1) "c"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2781,7 +5819,29 @@ apply SparseMapOfStructs @httpResponseTests([
         documentation: "Deserializes a sparse map with a null as the last entry"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWZ2YWx1ZXOjYWGjbHN0cmluZ01lbWJlcmNmb29taW50ZWdlck1lbWJlcgFtYm9vbGVhbk1lbWJlcvVhYqNsc3RyaW5nTWVtYmVyY2Jhcm1pbnRlZ2VyTWVtYmVyAm1ib29sZWFuTWVtYmVy9GFj9g=="
+        body: #hex """
+            a1                                      # map(1)
+               66 76616c756573                      #   text(6) "values"
+               a3                                   #   map(3)
+                  61 61                             #     text(1) "a"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 666f6f                      #       text(3) "foo"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     01                             #       unsigned(1)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f5                             #       true
+                  61 62                             #     text(1) "b"
+                  a3                                #     map(3)
+                     6c 737472696e674d656d626572    #       text(12) "stringMember"
+                     63 626172                      #       text(3) "bar"
+                     6d 696e74656765724d656d626572  #       text(13) "integerMember"
+                     02                             #       unsigned(2)
+                     6d 626f6f6c65616e4d656d626572  #       text(13) "booleanMember"
+                     f4                             #       false
+                  61 63                             #     text(1) "c"
+                  f6                                #     null
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2801,7 +5861,17 @@ apply RecursiveStruct @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/RecursiveStruct"
-        body: "oWV2YWx1ZaJsc3RyaW5nTWVtYmVyZmxldmVsMW9yZWN1cnNpdmVNZW1iZXKhbHN0cmluZ01lbWJlcmZsZXZlbDI="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a2                                    #   map(2)
+                  6c 737472696e674d656d626572        #     text(12) "stringMember"
+                  66 6c6576656c31                    #     text(6) "level1"
+                  6f 7265637572736976654d656d626572  #     text(15) "recursiveMember"
+                  a1                                 #     map(1)
+                     6c 737472696e674d656d626572     #       text(12) "stringMember"
+                     66 6c6576656c32                 #       text(6) "level2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2819,7 +5889,19 @@ apply RecursiveStruct @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/RecursiveStruct"
-        body: "oWV2YWx1ZaFtcmVjdXJzaXZlTGlzdIKhbHN0cmluZ01lbWJlcmdpbkxpc3QxoWxzdHJpbmdNZW1iZXJnaW5MaXN0Mg=="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a1                                    #   map(1)
+                  6d 7265637572736976654c697374      #     text(13) "recursiveList"
+                  82                                 #     array(2)
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        67 696e4c69737431            #         text(7) "inList1"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        67 696e4c69737432            #         text(7) "inList2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2843,7 +5925,21 @@ apply RecursiveStruct @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/RecursiveStruct"
-        body: "oWV2YWx1ZaFscmVjdXJzaXZlTWFwomRrZXkxoWxzdHJpbmdNZW1iZXJmaW5NYXAxZGtleTKhbHN0cmluZ01lbWJlcmZpbk1hcDI="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a1                                    #   map(1)
+                  6c 7265637572736976654d6170        #     text(12) "recursiveMap"
+                  a2                                 #     map(2)
+                     64 6b657931                     #       text(4) "key1"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        66 696e4d617031              #         text(6) "inMap1"
+                     64 6b657932                     #       text(4) "key2"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        66 696e4d617032              #         text(6) "inMap2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2865,7 +5961,17 @@ apply RecursiveStruct @httpResponseTests([
         documentation: "Deserializes recursive struct two levels deep via recursiveMember"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaJsc3RyaW5nTWVtYmVyZmxldmVsMW9yZWN1cnNpdmVNZW1iZXKhbHN0cmluZ01lbWJlcmZsZXZlbDI="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a2                                    #   map(2)
+                  6c 737472696e674d656d626572        #     text(12) "stringMember"
+                  66 6c6576656c31                    #     text(6) "level1"
+                  6f 7265637572736976654d656d626572  #     text(15) "recursiveMember"
+                  a1                                 #     map(1)
+                     6c 737472696e674d656d626572     #       text(12) "stringMember"
+                     66 6c6576656c32                 #       text(6) "level2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2880,7 +5986,19 @@ apply RecursiveStruct @httpResponseTests([
         documentation: "Deserializes recursive struct via list"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFtcmVjdXJzaXZlTGlzdIKhbHN0cmluZ01lbWJlcmdpbkxpc3QxoWxzdHJpbmdNZW1iZXJnaW5MaXN0Mg=="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a1                                    #   map(1)
+                  6d 7265637572736976654c697374      #     text(13) "recursiveList"
+                  82                                 #     array(2)
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        67 696e4c69737431            #         text(7) "inList1"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        67 696e4c69737432            #         text(7) "inList2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2901,7 +6019,21 @@ apply RecursiveStruct @httpResponseTests([
         documentation: "Deserializes recursive struct via map"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFscmVjdXJzaXZlTWFwomRrZXkxoWxzdHJpbmdNZW1iZXJmaW5NYXAxZGtleTKhbHN0cmluZ01lbWJlcmZpbk1hcDI="
+        body: #hex """
+            a1                                       # map(1)
+               65 76616c7565                         #   text(5) "value"
+               a1                                    #   map(1)
+                  6c 7265637572736976654d6170        #     text(12) "recursiveMap"
+                  a2                                 #     map(2)
+                     64 6b657931                     #       text(4) "key1"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        66 696e4d617031              #         text(6) "inMap1"
+                     64 6b657932                     #       text(4) "key2"
+                     a1                              #       map(1)
+                        6c 737472696e674d656d626572  #         text(12) "stringMember"
+                        66 696e4d617032              #         text(6) "inMap2"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2922,7 +6054,15 @@ apply RecursiveUnion @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/RecursiveUnion"
-        body: "oWV2YWx1ZaFucmVjdXJzaXZlVmFsdWWha3N0cmluZ1ZhbHVlZm5lc3RlZA=="
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6e 72656375727369766556616c7565  #     text(14) "recursiveValue"
+                  a1                               #     map(1)
+                     6b 737472696e6756616c7565     #       text(11) "stringValue"
+                     66 6e6573746564               #       text(6) "nested"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2939,7 +6079,17 @@ apply RecursiveUnion @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/RecursiveUnion"
-        body: "oWV2YWx1ZaFrc3RydWN0VmFsdWWhZXZhbHVloWtzdHJpbmdWYWx1ZWRkZWVw"
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6b 73747275637456616c7565        #     text(11) "structValue"
+                  a1                               #     map(1)
+                     65 76616c7565                 #       text(5) "value"
+                     a1                            #       map(1)
+                        6b 737472696e6756616c7565  #         text(11) "stringValue"
+                        64 64656570                #         text(4) "deep"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -2960,7 +6110,15 @@ apply RecursiveUnion @httpResponseTests([
         documentation: "Deserializes recursive union two levels deep"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFucmVjdXJzaXZlVmFsdWWha3N0cmluZ1ZhbHVlZm5lc3RlZA=="
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6e 72656375727369766556616c7565  #     text(14) "recursiveValue"
+                  a1                               #     map(1)
+                     6b 737472696e6756616c7565     #       text(11) "stringValue"
+                     66 6e6573746564               #       text(6) "nested"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2974,7 +6132,17 @@ apply RecursiveUnion @httpResponseTests([
         documentation: "Deserializes recursive union through struct"
         protocol: rpcv2Cbor
         code: 200
-        body: "oWV2YWx1ZaFrc3RydWN0VmFsdWWhZXZhbHVloWtzdHJpbmdWYWx1ZWRkZWVw"
+        body: #hex """
+            a1                                     # map(1)
+               65 76616c7565                       #   text(5) "value"
+               a1                                  #   map(1)
+                  6b 73747275637456616c7565        #     text(11) "structValue"
+                  a1                               #     map(1)
+                     65 76616c7565                 #       text(5) "value"
+                     a1                            #       map(1)
+                        6b 737472696e6756616c7565  #         text(11) "stringValue"
+                        64 64656570                #         text(4) "deep"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -2994,7 +6162,9 @@ apply EmptyInputOutput @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/EmptyInputOutput"
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -3025,7 +6195,9 @@ apply EmptyInputOutput @httpResponseTests([
         documentation: "Deserializes empty CBOR map body"
         protocol: rpcv2Cbor
         code: 200
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {}
@@ -3080,7 +6252,9 @@ apply NoInputOutput @httpResponseTests([
             the Unit shape"""
         protocol: rpcv2Cbor
         code: 200
-        body: "oA=="
+        body: #hex """
+            a0  # map(0)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {}
@@ -3094,7 +6268,15 @@ apply SimpleError @httpResponseTests([
         documentation: "Deserializes simple client error with __type discrimination"
         protocol: rpcv2Cbor
         code: 400
-        body: "omZfX3R5cGV4J3NtaXRoeS5wcm90b2NvbHRlc3RzLmNvcnB1cyNTaW1wbGVFcnJvcmdtZXNzYWdlZG9vcHM="
+        body: #hex """
+            a2                                                                      # map(2)
+               66 5f5f74797065                                                      #   text(6) "__type"
+               78 27                                                                #   text(39) "smithy.protocoltests.corpus#SimpleError"
+                  736d697468792e70726f746f636f6c74657374732e636f727075732353696d70
+                  6c654572726f72
+               67 6d657373616765                                                    #   text(7) "message"
+               64 6f6f7073                                                          #   text(4) "oops"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { message: "oops" }
@@ -3107,7 +6289,23 @@ apply ComplexError @httpResponseTests([
         documentation: "Deserializes complex server error with nested struct"
         protocol: rpcv2Cbor
         code: 500
-        body: "pGZfX3R5cGV4KHNtaXRoeS5wcm90b2NvbHRlc3RzLmNvcnB1cyNDb21wbGV4RXJyb3JnbWVzc2FnZXRzb21ldGhpbmcgd2VudCB3cm9uZ2Rjb2RlGCpmbmVzdGVkomxzdHJpbmdNZW1iZXJrbmVzdGVkVmFsdWVtaW50ZWdlck1lbWJlchhj"
+        body: #hex """
+            a4                                                                      # map(4)
+               66 5f5f74797065                                                      #   text(6) "__type"
+               78 28                                                                #   text(40) "smithy.protocoltests.corpus#ComplexError"
+                  736d697468792e70726f746f636f6c74657374732e636f7270757323436f6d70
+                  6c65784572726f72
+               67 6d657373616765                                                    #   text(7) "message"
+               74 736f6d657468696e672077656e742077726f6e67                          #   text(20) "something went wrong"
+               64 636f6465                                                          #   text(4) "code"
+               18 2a                                                                #   unsigned(42)
+               66 6e6573746564                                                      #   text(6) "nested"
+               a2                                                                   #   map(2)
+                  6c 737472696e674d656d626572                                       #     text(12) "stringMember"
+                  6b 6e657374656456616c7565                                         #     text(11) "nestedValue"
+                  6d 696e74656765724d656d626572                                     #     text(13) "integerMember"
+                  18 63                                                             #     unsigned(99)
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
