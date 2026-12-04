@@ -1,5 +1,7 @@
 {
   "type": "bugfix",
   "description": "Fixed a NullPointerException in ModelAssembler when a trait that failed to be created was applied to an unknown shape.",
-  "pull_requests": []
+  "pull_requests": [
+    "[#3404](https://github.com/smithy-lang/smithy/pull/3404)"
+  ]
 }
