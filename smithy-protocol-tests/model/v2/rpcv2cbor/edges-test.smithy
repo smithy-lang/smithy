@@ -363,7 +363,7 @@ apply ScalarMembers @httpResponseTests([
 apply ScalarMembers @httpRequestTests([
     {
         id: "RpcV2CborScalarMembersBlobOneByte"
-        documentation: "Serializes a one-byte blob as a CBOR byte string, the length that needs two padding characters in base64"
+        documentation: "Serializes a one-byte blob as a CBOR byte string"
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
@@ -380,7 +380,7 @@ apply ScalarMembers @httpRequestTests([
     }
     {
         id: "RpcV2CborScalarMembersBlobTwoBytes"
-        documentation: "Serializes a two-byte blob as a CBOR byte string, the length that needs one padding character in base64"
+        documentation: "Serializes a two-byte blob as a CBOR byte string"
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2CborCorpusTests/operation/ScalarMembers"
