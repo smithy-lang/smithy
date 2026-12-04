@@ -189,10 +189,20 @@ final class LoaderTraitMap {
                 continue;
             }
             for (Map.Entry<ShapeId, Trait> traitEntry : entry.getValue().entrySet()) {
+                SourceLocation location = SourceLocation.NONE;
+                if (traitEntry.getValue() != null) {
+                    location = traitEntry.getValue().getSourceLocation();
+                } else {
+                    // Trait creation failed, so use the location of the original trait application node.
+                    Node applied = traits.getOrDefault(entry.getKey(), Collections.emptyMap()).get(traitEntry.getKey());
+                    if (applied != null) {
+                        location = applied.getSourceLocation();
+                    }
+                }
                 events.add(ValidationEvent.builder()
                         .id(Validator.MODEL_ERROR)
                         .severity(Severity.ERROR)
-                        .sourceLocation(traitEntry.getValue() == null ? SourceLocation.NONE : traitEntry.getValue())
+                        .sourceLocation(location)
                         .message(String.format("Trait `%s` applied to unknown shape `%s`",
                                 Trait.getIdiomaticTraitName(traitEntry.getKey()),
                                 entry.getKey()))

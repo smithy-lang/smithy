@@ -238,9 +238,13 @@ public class ModelAssemblerTest {
         assertTrue(result.getValidationEvents()
                 .stream()
                 .anyMatch(e -> e.getMessage().contains("Error creating trait `deprecated`")));
-        assertTrue(result.getValidationEvents()
+        ValidationEvent unknownShapeEvent = result.getValidationEvents()
                 .stream()
-                .anyMatch(e -> e.getMessage().contains("applied to unknown shape `smithy.example#Unknown`")));
+                .filter(e -> e.getMessage().contains("applied to unknown shape `smithy.example#Unknown`"))
+                .findFirst()
+                .get();
+        assertThat(unknownShapeEvent.getSourceLocation().getFilename(), equalTo("test.smithy"));
+        assertThat(unknownShapeEvent.getSourceLocation().getLine(), equalTo(3));
     }
 
     @Test
