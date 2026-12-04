@@ -1,5 +1,5 @@
 // This file defines test cases that serialize lists in XML documents.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.query
 
@@ -107,7 +107,7 @@ apply XmlLists @httpResponseTests([
             stringSet: ["foo", "bar"]
             integerList: [1, 2]
             booleanList: [true, false]
-            timestampList: [1398796238, 1398796238]
+            timestampList: [#timestamp "2014-04-29T18:30:38Z", #timestamp "2014-04-29T18:30:38Z"]
             enumList: ["Foo", "0"]
             intEnumList: [1, 2]
             nestedStringList: [

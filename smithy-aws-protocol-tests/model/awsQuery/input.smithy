@@ -1,5 +1,5 @@
 // This file defines test cases that test the basics of input serialization.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.query
 
@@ -181,7 +181,11 @@ apply QueryTimestamps @httpRequestTests([
         requireHeaders: ["Content-Length"]
         body: "Action=QueryTimestamps&Version=2020-01-08&normalFormat=2015-01-25T08%3A00%3A00Z&epochMember=1422172800&epochTarget=1422172800"
         bodyMediaType: "application/x-www-form-urlencoded"
-        params: { normalFormat: 1422172800, epochMember: 1422172800, epochTarget: 1422172800 }
+        params: {
+            normalFormat: #timestamp "2015-01-25T08:00:00Z"
+            epochMember: #timestamp "2015-01-25T08:00:00Z"
+            epochTarget: #timestamp "2015-01-25T08:00:00Z"
+        }
     }
 ])
 

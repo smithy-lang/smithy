@@ -1,6 +1,6 @@
 // This file defines test cases that serialize synthesized XML documents
 // in the payload of HTTP requests and responses.
-$version: "2.0"
+$version: "2"
 $operationInputSuffix: "Request"
 $operationOutputSuffix: "Response"
 
@@ -528,7 +528,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithDateTimeFormat"
@@ -543,7 +543,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithDateTimeOnTargetFormat"
@@ -558,7 +558,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithEpochSecondsFormat"
@@ -573,7 +573,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithEpochSecondsOnTargetFormat"
@@ -588,7 +588,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithHttpDateFormat"
@@ -603,7 +603,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithHttpDateOnTargetFormat"
@@ -618,7 +618,7 @@ apply XmlTimestamps @httpRequestTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 
@@ -635,7 +635,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithDateTimeFormat"
@@ -649,7 +649,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithDateTimeOnTargetFormat"
@@ -663,7 +663,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithEpochSecondsFormat"
@@ -677,7 +677,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithEpochSecondsOnTargetFormat"
@@ -691,7 +691,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithHttpDateFormat"
@@ -705,7 +705,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "XmlTimestampsWithHttpDateOnTargetFormat"
@@ -719,7 +719,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "application/xml" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 

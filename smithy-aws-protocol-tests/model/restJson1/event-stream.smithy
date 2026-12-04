@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -109,7 +109,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
     }
@@ -127,7 +133,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     byteHeader: { byte: 1 }
                 }
-                bytes: "AAAASQAAADlvxG1ZDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYnl0ZUhlYWRlcgIBKFTmjg=="
+                bytes: #hex """
+                    00000049 00000039 6fc46d59                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 62797465486561646572 02 01                     # byteHeader = byte(1)
+                    2854e68e                                          # message CRC
+                    """
             }
         ]
     }
@@ -145,7 +157,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     shortHeader: { short: 2 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMLc2hvcnRIZWFkZXIDAAL1ETsK"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0b 73686f7274486561646572 03 0002                 # shortHeader = short(2)
+                    f5113b0a                                          # message CRC
+                    """
             }
         ]
     }
@@ -163,7 +181,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     intHeader: { integer: 3 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMJaW50SGVhZGVyBAAAAAPlyUrb"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    09 696e74486561646572 04 00000003                 # intHeader = integer(3)
+                    e5c94adb                                          # message CRC
+                    """
             }
         ]
     }
@@ -181,7 +205,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     longHeader: { long: 4294967294 }
                 }
-                bytes: "AAAAUAAAAEAr7VEyDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKbG9uZ0hlYWRlcgUAAAAA/////udnd/I="
+                bytes: #hex """
+                    00000050 00000040 2bed5132                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 6c6f6e67486561646572 05 00000000fffffffe       # longHeader = long(4294967294)
+                    e76777f2                                          # message CRC
+                    """
             }
         ]
     }
@@ -197,9 +227,15 @@ structure ErrorEvent {
                 headers: {
                     ":message-type": { string: "event" }
                     ":event-type": { string: "headers" }
-                    blobHeader: { blob: "Zm9v" }
+                    blobHeader: { blob: #b "foo" }
                 }
-                bytes: "AAAATQAAAD2dKQ+ADTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYmxvYkhlYWRlcgYAA2Zvb5sbbGM="
+                bytes: #hex """
+                    0000004d 0000003d 9d290f80                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 626c6f62486561646572 06 0003 666f6f            # blobHeader = blob "foo"
+                    9b1b6c63                                          # message CRC
+                    """
             }
         ]
     }
@@ -217,7 +253,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     stringHeader: { string: "foo" }
                 }
-                bytes: "AAAATwAAAD8J5z3MDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMMc3RyaW5nSGVhZGVyBwADZm9vxT+2MA=="
+                bytes: #hex """
+                    0000004f 0000003f 09e73dcc                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    c53fb630                                          # message CRC
+                    """
             }
         ]
     }
@@ -284,7 +326,13 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     timestampHeader: { timestamp: "2024-10-31T14:15:14Z" }
                 }
-                bytes: "AAAAVQAAAEWTZyrNDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMPdGltZXN0YW1wSGVhZGVyCAAAAZLi7jFQ6uV3Eg=="
+                bytes: #hex """
+                    00000055 00000045 93672acd                             # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74       # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273       # :event-type = "headers"
+                    0f 74696d657374616d70486561646572 08 00000192e2ee3150  # timestampHeader = timestamp(1730384114000)
+                    eae57712                                               # message CRC
+                    """
             }
         ]
     }
@@ -302,9 +350,17 @@ structure ErrorEvent {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                     stringHeader: { string: "foo" }
-                    blobHeader: { blob: "YmFy" }
+                    blobHeader: { blob: #b "bar" }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgAMc3RyaW5nSGVhZGVyBwADZm9vCmJsb2JIZWFkZXIGAANiYXIDXbo7"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    0a 626c6f62486561646572 06 0003 626172            # blobHeader = blob "bar"
+                    035dba3b                                          # message CRC
+                    """
             }
         ]
     }
@@ -324,7 +380,14 @@ structure ErrorEvent {
                 }
                 body: "foo"
                 bodyMediaType: "text/plain"
-                bytes: "AAAAYAAAAE30fZUJDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADXN0cmluZ1BheWxvYWQNOmNvbnRlbnQtdHlwZQcACnRleHQvcGxhaW5mb29G1ELr"
+                bytes: #hex """
+                    00000060 0000004d f47d9509                                    # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74              # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000d 737472696e675061796c6f6164  # :event-type = "stringPayload"
+                    0d 3a636f6e74656e742d74797065 07 000a 746578742f706c61696e    # :content-type = "text/plain"
+                    666f6f                                                        # payload foo
+                    46d442eb                                                      # message CRC
+                    """
             }
         ]
     }
@@ -344,7 +407,15 @@ structure ErrorEvent {
                 }
                 body: "bar"
                 bodyMediaType: "application/octet-stream"
-                bytes: "AAAAbAAAAFkrV6x1DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAC2Jsb2JQYXlsb2FkDTpjb250ZW50LXR5cGUHABhhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW1iYXJv5nGJ"
+                bytes: #hex """
+                    0000006c 00000059 2b57ac75                                   # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74             # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000b 626c6f625061796c6f6164     # :event-type = "blobPayload"
+                    0d 3a636f6e74656e742d74797065                                # :content-type
+                       07 0018 6170706c69636174696f6e2f6f637465742d73747265616d  #   "application/octet-stream"
+                    626172                                                       # payload bar
+                    6fe67189                                                     # message CRC
+                    """
             }
         ]
     }
@@ -367,7 +438,16 @@ structure ErrorEvent {
                 body: """
                     {"structureMember":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAEHN0cnVjdHVyZVBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257InN0cnVjdHVyZU1lbWJlciI6ImZvbyJ9rcIRVA=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0b 3a6576656e742d74797065                           # :event-type
+                       07 0010 7374727563747572655061796c6f6164         #   "structurePayload"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    7b227374727563747572654d656d626572223a22666f6f227d  # payload {"structureMember":"foo"}
+                    adc21154                                            # message CRC
+                    """
             }
         ]
     }
@@ -390,7 +470,15 @@ structure ErrorEvent {
                 body: """
                     {"unionMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdwAAAFKrtdNuDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADHVuaW9uUGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbnsidW5pb25NZW1iZXIiOiJiYXIifcZDMD4="
+                bytes: #hex """
+                    00000077 00000052 abb5d36e                                  # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74            # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000c 756e696f6e5061796c6f6164  # :event-type = "unionPayload"
+                    0d 3a636f6e74656e742d74797065                               # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                 #   "application/json"
+                    7b22756e696f6e4d656d626572223a22626172227d                  # payload {"unionMember":"bar"}
+                    c643303e                                                    # message CRC
+                    """
             }
         ]
     }
@@ -415,7 +503,17 @@ structure ErrorEvent {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifTafKXs="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    369f297b                                                       # message CRC
+                    """
             }
         ]
     }
@@ -437,7 +535,17 @@ structure ErrorEvent {
                 body: """
                     {"payload":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAjQAAAGxoUIY5DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRJbXBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJwYXlsb2FkIjoiYmFyIn15lZtT"
+                bytes: #hex """
+                    0000008d 0000006c 68508639                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e64496d706c696369745061796c6f6164  #   "headersAndImplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227061796c6f6164223a22626172227d                             # payload {"payload":"bar"}
+                    79959b53                                                       # message CRC
+                    """
             }
         ]
     }
@@ -458,7 +566,15 @@ structure ErrorEvent {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         expectation: {
@@ -483,7 +599,15 @@ structure ErrorEvent {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         appliesTo: "client"
@@ -500,7 +624,15 @@ structure ErrorEvent {
                     ":error-code": { string: "internal-error" }
                     ":error-message": { string: "An unknown error occurred." }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVlcnJvcgs6ZXJyb3ItY29kZQcADmludGVybmFsLWVycm9yDjplcnJvci1tZXNzYWdlBwAaQW4gdW5rbm93biBlcnJvciBvY2N1cnJlZC4kun0t"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                                       # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6572726f72                 # :message-type = "error"
+                    0b 3a6572726f722d636f6465                                        # :error-code
+                       07 000e 696e7465726e616c2d6572726f72                          #   "internal-error"
+                    0e 3a6572726f722d6d657373616765                                  # :error-message
+                       07 001a 416e20756e6b6e6f776e206572726f72206f636375727265642e  #   "An unknown error occurred."
+                    24ba7d2d                                                         # message CRC
+                    """
             }
         ]
         expectation: {
@@ -529,7 +661,16 @@ structure ErrorEvent {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2CzpldmVudC10eXBlBwAZaGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ98LexJg=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                                     # total length, headers length, prelude CRC
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    f0b7b126                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -551,7 +692,7 @@ structure ErrorEvent {
                     }
                 }
                 headers: {
-                    ":message-type": { blob: "ZXZlbnQ=" }
+                    ":message-type": { blob: #b "event" }
                     ":event-type": { string: "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
@@ -559,7 +700,17 @@ structure ErrorEvent {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUGAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifVwdfzU="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 06 0005 6576656e74               # :message-type = blob "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    5c1d7f35                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -588,7 +739,15 @@ structure ErrorEvent {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAbQAAAER1MekcDTptZXNzYWdlLXR5cGUHAAVldmVudA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ9riy0Gg=="
+                bytes: #hex """
+                    0000006d 00000044 7531e91c                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    06 686561646572 07 0003 666f6f                      # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d  # payload {"structureMember":"bar"}
+                    ae2cb41a                                            # message CRC
+                    """
             }
         ]
         expectation: {
@@ -611,14 +770,24 @@ structure ErrorEvent {
                 }
                 headers: {
                     ":message-type": { string: "event" }
-                    ":event-type": { blob: "aGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA==" }
+                    ":event-type": { blob: #b "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
                 }
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQYAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifcP6KLk="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       06 0019 68656164657273416e644578706c696369745061796c6f6164  #   blob "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    c3fa28b9                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -650,7 +819,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
     }
@@ -668,7 +843,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     byteHeader: { byte: 1 }
                 }
-                bytes: "AAAASQAAADlvxG1ZDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYnl0ZUhlYWRlcgIBKFTmjg=="
+                bytes: #hex """
+                    00000049 00000039 6fc46d59                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 62797465486561646572 02 01                     # byteHeader = byte(1)
+                    2854e68e                                          # message CRC
+                    """
             }
         ]
     }
@@ -686,7 +867,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     shortHeader: { short: 2 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMLc2hvcnRIZWFkZXIDAAL1ETsK"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0b 73686f7274486561646572 03 0002                 # shortHeader = short(2)
+                    f5113b0a                                          # message CRC
+                    """
             }
         ]
     }
@@ -704,7 +891,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     intHeader: { integer: 3 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMJaW50SGVhZGVyBAAAAAPlyUrb"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    09 696e74486561646572 04 00000003                 # intHeader = integer(3)
+                    e5c94adb                                          # message CRC
+                    """
             }
         ]
     }
@@ -722,7 +915,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     longHeader: { long: 4294967294 }
                 }
-                bytes: "AAAAUAAAAEAr7VEyDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKbG9uZ0hlYWRlcgUAAAAA/////udnd/I="
+                bytes: #hex """
+                    00000050 00000040 2bed5132                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 6c6f6e67486561646572 05 00000000fffffffe       # longHeader = long(4294967294)
+                    e76777f2                                          # message CRC
+                    """
             }
         ]
     }
@@ -738,9 +937,15 @@ operation InputStream {
                 headers: {
                     ":message-type": { string: "event" }
                     ":event-type": { string: "headers" }
-                    blobHeader: { blob: "Zm9v" }
+                    blobHeader: { blob: #b "foo" }
                 }
-                bytes: "AAAATQAAAD2dKQ+ADTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYmxvYkhlYWRlcgYAA2Zvb5sbbGM="
+                bytes: #hex """
+                    0000004d 0000003d 9d290f80                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 626c6f62486561646572 06 0003 666f6f            # blobHeader = blob "foo"
+                    9b1b6c63                                          # message CRC
+                    """
             }
         ]
     }
@@ -758,7 +963,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     stringHeader: { string: "foo" }
                 }
-                bytes: "AAAATwAAAD8J5z3MDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMMc3RyaW5nSGVhZGVyBwADZm9vxT+2MA=="
+                bytes: #hex """
+                    0000004f 0000003f 09e73dcc                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    c53fb630                                          # message CRC
+                    """
             }
         ]
     }
@@ -776,7 +987,13 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     timestampHeader: { timestamp: "2024-10-31T14:15:14Z" }
                 }
-                bytes: "AAAAVQAAAEWTZyrNDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMPdGltZXN0YW1wSGVhZGVyCAAAAZLi7jFQ6uV3Eg=="
+                bytes: #hex """
+                    00000055 00000045 93672acd                             # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74       # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273       # :event-type = "headers"
+                    0f 74696d657374616d70486561646572 08 00000192e2ee3150  # timestampHeader = timestamp(1730384114000)
+                    eae57712                                               # message CRC
+                    """
             }
         ]
     }
@@ -794,9 +1011,17 @@ operation InputStream {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                     stringHeader: { string: "foo" }
-                    blobHeader: { blob: "YmFy" }
+                    blobHeader: { blob: #b "bar" }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgAMc3RyaW5nSGVhZGVyBwADZm9vCmJsb2JIZWFkZXIGAANiYXIDXbo7"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    0a 626c6f62486561646572 06 0003 626172            # blobHeader = blob "bar"
+                    035dba3b                                          # message CRC
+                    """
             }
         ]
     }
@@ -816,7 +1041,14 @@ operation InputStream {
                 }
                 body: "foo"
                 bodyMediaType: "text/plain"
-                bytes: "AAAAYAAAAE30fZUJDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADXN0cmluZ1BheWxvYWQNOmNvbnRlbnQtdHlwZQcACnRleHQvcGxhaW5mb29G1ELr"
+                bytes: #hex """
+                    00000060 0000004d f47d9509                                    # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74              # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000d 737472696e675061796c6f6164  # :event-type = "stringPayload"
+                    0d 3a636f6e74656e742d74797065 07 000a 746578742f706c61696e    # :content-type = "text/plain"
+                    666f6f                                                        # payload foo
+                    46d442eb                                                      # message CRC
+                    """
             }
         ]
     }
@@ -836,7 +1068,15 @@ operation InputStream {
                 }
                 body: "bar"
                 bodyMediaType: "application/octet-stream"
-                bytes: "AAAAbAAAAFkrV6x1DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAC2Jsb2JQYXlsb2FkDTpjb250ZW50LXR5cGUHABhhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW1iYXJv5nGJ"
+                bytes: #hex """
+                    0000006c 00000059 2b57ac75                                   # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74             # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000b 626c6f625061796c6f6164     # :event-type = "blobPayload"
+                    0d 3a636f6e74656e742d74797065                                # :content-type
+                       07 0018 6170706c69636174696f6e2f6f637465742d73747265616d  #   "application/octet-stream"
+                    626172                                                       # payload bar
+                    6fe67189                                                     # message CRC
+                    """
             }
         ]
     }
@@ -859,7 +1099,16 @@ operation InputStream {
                 body: """
                     {"structureMember":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAEHN0cnVjdHVyZVBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257InN0cnVjdHVyZU1lbWJlciI6ImZvbyJ9rcIRVA=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0b 3a6576656e742d74797065                           # :event-type
+                       07 0010 7374727563747572655061796c6f6164         #   "structurePayload"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    7b227374727563747572654d656d626572223a22666f6f227d  # payload {"structureMember":"foo"}
+                    adc21154                                            # message CRC
+                    """
             }
         ]
     }
@@ -882,7 +1131,15 @@ operation InputStream {
                 body: """
                     {"unionMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdwAAAFKrtdNuDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADHVuaW9uUGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbnsidW5pb25NZW1iZXIiOiJiYXIifcZDMD4="
+                bytes: #hex """
+                    00000077 00000052 abb5d36e                                  # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74            # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000c 756e696f6e5061796c6f6164  # :event-type = "unionPayload"
+                    0d 3a636f6e74656e742d74797065                               # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                 #   "application/json"
+                    7b22756e696f6e4d656d626572223a22626172227d                  # payload {"unionMember":"bar"}
+                    c643303e                                                    # message CRC
+                    """
             }
         ]
     }
@@ -907,7 +1164,17 @@ operation InputStream {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifTafKXs="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    369f297b                                                       # message CRC
+                    """
             }
         ]
     }
@@ -929,7 +1196,17 @@ operation InputStream {
                 body: """
                     {"payload":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAjQAAAGxoUIY5DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRJbXBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJwYXlsb2FkIjoiYmFyIn15lZtT"
+                bytes: #hex """
+                    0000008d 0000006c 68508639                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e64496d706c696369745061796c6f6164  #   "headersAndImplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227061796c6f6164223a22626172227d                             # payload {"payload":"bar"}
+                    79959b53                                                       # message CRC
+                    """
             }
         ]
     }
@@ -950,7 +1227,15 @@ operation InputStream {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         appliesTo: "server"
@@ -972,7 +1257,15 @@ operation InputStream {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         expectation: {
@@ -992,7 +1285,15 @@ operation InputStream {
                     ":error-code": { string: "internal-error" }
                     ":error-message": { string: "An unknown error occurred." }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVlcnJvcgs6ZXJyb3ItY29kZQcADmludGVybmFsLWVycm9yDjplcnJvci1tZXNzYWdlBwAaQW4gdW5rbm93biBlcnJvciBvY2N1cnJlZC4kun0t"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                                       # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6572726f72                 # :message-type = "error"
+                    0b 3a6572726f722d636f6465                                        # :error-code
+                       07 000e 696e7465726e616c2d6572726f72                          #   "internal-error"
+                    0e 3a6572726f722d6d657373616765                                  # :error-message
+                       07 001a 416e20756e6b6e6f776e206572726f72206f636375727265642e  #   "An unknown error occurred."
+                    24ba7d2d                                                         # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1021,7 +1322,16 @@ operation InputStream {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2CzpldmVudC10eXBlBwAZaGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ98LexJg=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                                     # total length, headers length, prelude CRC
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    f0b7b126                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1043,7 +1353,7 @@ operation InputStream {
                     }
                 }
                 headers: {
-                    ":message-type": { blob: "ZXZlbnQ=" }
+                    ":message-type": { blob: #b "event" }
                     ":event-type": { string: "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
@@ -1051,7 +1361,17 @@ operation InputStream {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUGAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifVwdfzU="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 06 0005 6576656e74               # :message-type = blob "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    5c1d7f35                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1080,7 +1400,15 @@ operation InputStream {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAbQAAAER1MekcDTptZXNzYWdlLXR5cGUHAAVldmVudA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ9riy0Gg=="
+                bytes: #hex """
+                    0000006d 00000044 7531e91c                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    06 686561646572 07 0003 666f6f                      # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d  # payload {"structureMember":"bar"}
+                    ae2cb41a                                            # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1103,14 +1431,24 @@ operation InputStream {
                 }
                 headers: {
                     ":message-type": { string: "event" }
-                    ":event-type": { blob: "aGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA==" }
+                    ":event-type": { blob: #b "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
                 }
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQYAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifcP6KLk="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       06 0019 68656164657273416e644578706c696369745061796c6f6164  #   blob "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    c3fa28b9                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1183,7 +1521,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
     }
@@ -1201,7 +1545,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     byteHeader: { byte: 1 }
                 }
-                bytes: "AAAASQAAADlvxG1ZDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYnl0ZUhlYWRlcgIBKFTmjg=="
+                bytes: #hex """
+                    00000049 00000039 6fc46d59                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 62797465486561646572 02 01                     # byteHeader = byte(1)
+                    2854e68e                                          # message CRC
+                    """
             }
         ]
     }
@@ -1219,7 +1569,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     shortHeader: { short: 2 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMLc2hvcnRIZWFkZXIDAAL1ETsK"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0b 73686f7274486561646572 03 0002                 # shortHeader = short(2)
+                    f5113b0a                                          # message CRC
+                    """
             }
         ]
     }
@@ -1237,7 +1593,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     intHeader: { integer: 3 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMJaW50SGVhZGVyBAAAAAPlyUrb"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    09 696e74486561646572 04 00000003                 # intHeader = integer(3)
+                    e5c94adb                                          # message CRC
+                    """
             }
         ]
     }
@@ -1255,7 +1617,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     longHeader: { long: 4294967294 }
                 }
-                bytes: "AAAAUAAAAEAr7VEyDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKbG9uZ0hlYWRlcgUAAAAA/////udnd/I="
+                bytes: #hex """
+                    00000050 00000040 2bed5132                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 6c6f6e67486561646572 05 00000000fffffffe       # longHeader = long(4294967294)
+                    e76777f2                                          # message CRC
+                    """
             }
         ]
     }
@@ -1271,9 +1639,15 @@ structure ServiceUnavailableError {
                 headers: {
                     ":message-type": { string: "event" }
                     ":event-type": { string: "headers" }
-                    blobHeader: { blob: "Zm9v" }
+                    blobHeader: { blob: #b "foo" }
                 }
-                bytes: "AAAATQAAAD2dKQ+ADTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYmxvYkhlYWRlcgYAA2Zvb5sbbGM="
+                bytes: #hex """
+                    0000004d 0000003d 9d290f80                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 626c6f62486561646572 06 0003 666f6f            # blobHeader = blob "foo"
+                    9b1b6c63                                          # message CRC
+                    """
             }
         ]
     }
@@ -1291,7 +1665,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     stringHeader: { string: "foo" }
                 }
-                bytes: "AAAATwAAAD8J5z3MDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMMc3RyaW5nSGVhZGVyBwADZm9vxT+2MA=="
+                bytes: #hex """
+                    0000004f 0000003f 09e73dcc                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    c53fb630                                          # message CRC
+                    """
             }
         ]
     }
@@ -1309,7 +1689,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     timestampHeader: { timestamp: "2024-10-31T14:15:14Z" }
                 }
-                bytes: "AAAAVQAAAEWTZyrNDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMPdGltZXN0YW1wSGVhZGVyCAAAAZLi7jFQ6uV3Eg=="
+                bytes: #hex """
+                    00000055 00000045 93672acd                             # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74       # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273       # :event-type = "headers"
+                    0f 74696d657374616d70486561646572 08 00000192e2ee3150  # timestampHeader = timestamp(1730384114000)
+                    eae57712                                               # message CRC
+                    """
             }
         ]
     }
@@ -1327,9 +1713,17 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                     stringHeader: { string: "foo" }
-                    blobHeader: { blob: "YmFy" }
+                    blobHeader: { blob: #b "bar" }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgAMc3RyaW5nSGVhZGVyBwADZm9vCmJsb2JIZWFkZXIGAANiYXIDXbo7"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    0a 626c6f62486561646572 06 0003 626172            # blobHeader = blob "bar"
+                    035dba3b                                          # message CRC
+                    """
             }
         ]
     }
@@ -1349,7 +1743,14 @@ structure ServiceUnavailableError {
                 }
                 body: "foo"
                 bodyMediaType: "text/plain"
-                bytes: "AAAAYAAAAE30fZUJDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADXN0cmluZ1BheWxvYWQNOmNvbnRlbnQtdHlwZQcACnRleHQvcGxhaW5mb29G1ELr"
+                bytes: #hex """
+                    00000060 0000004d f47d9509                                    # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74              # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000d 737472696e675061796c6f6164  # :event-type = "stringPayload"
+                    0d 3a636f6e74656e742d74797065 07 000a 746578742f706c61696e    # :content-type = "text/plain"
+                    666f6f                                                        # payload foo
+                    46d442eb                                                      # message CRC
+                    """
             }
         ]
     }
@@ -1369,7 +1770,15 @@ structure ServiceUnavailableError {
                 }
                 body: "bar"
                 bodyMediaType: "application/octet-stream"
-                bytes: "AAAAbAAAAFkrV6x1DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAC2Jsb2JQYXlsb2FkDTpjb250ZW50LXR5cGUHABhhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW1iYXJv5nGJ"
+                bytes: #hex """
+                    0000006c 00000059 2b57ac75                                   # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74             # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000b 626c6f625061796c6f6164     # :event-type = "blobPayload"
+                    0d 3a636f6e74656e742d74797065                                # :content-type
+                       07 0018 6170706c69636174696f6e2f6f637465742d73747265616d  #   "application/octet-stream"
+                    626172                                                       # payload bar
+                    6fe67189                                                     # message CRC
+                    """
             }
         ]
     }
@@ -1392,7 +1801,16 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAEHN0cnVjdHVyZVBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257InN0cnVjdHVyZU1lbWJlciI6ImZvbyJ9rcIRVA=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0b 3a6576656e742d74797065                           # :event-type
+                       07 0010 7374727563747572655061796c6f6164         #   "structurePayload"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    7b227374727563747572654d656d626572223a22666f6f227d  # payload {"structureMember":"foo"}
+                    adc21154                                            # message CRC
+                    """
             }
         ]
     }
@@ -1415,7 +1833,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"unionMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdwAAAFKrtdNuDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADHVuaW9uUGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbnsidW5pb25NZW1iZXIiOiJiYXIifcZDMD4="
+                bytes: #hex """
+                    00000077 00000052 abb5d36e                                  # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74            # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000c 756e696f6e5061796c6f6164  # :event-type = "unionPayload"
+                    0d 3a636f6e74656e742d74797065                               # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                 #   "application/json"
+                    7b22756e696f6e4d656d626572223a22626172227d                  # payload {"unionMember":"bar"}
+                    c643303e                                                    # message CRC
+                    """
             }
         ]
     }
@@ -1440,7 +1866,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifTafKXs="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    369f297b                                                       # message CRC
+                    """
             }
         ]
     }
@@ -1462,7 +1898,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"payload":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAjQAAAGxoUIY5DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRJbXBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJwYXlsb2FkIjoiYmFyIn15lZtT"
+                bytes: #hex """
+                    0000008d 0000006c 68508639                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e64496d706c696369745061796c6f6164  #   "headersAndImplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227061796c6f6164223a22626172227d                             # payload {"payload":"bar"}
+                    79959b53                                                       # message CRC
+                    """
             }
         ]
     }
@@ -1483,7 +1929,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1508,7 +1962,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         appliesTo: "client"
@@ -1525,7 +1987,15 @@ structure ServiceUnavailableError {
                     ":error-code": { string: "internal-error" }
                     ":error-message": { string: "An unknown error occurred." }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVlcnJvcgs6ZXJyb3ItY29kZQcADmludGVybmFsLWVycm9yDjplcnJvci1tZXNzYWdlBwAaQW4gdW5rbm93biBlcnJvciBvY2N1cnJlZC4kun0t"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                                       # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6572726f72                 # :message-type = "error"
+                    0b 3a6572726f722d636f6465                                        # :error-code
+                       07 000e 696e7465726e616c2d6572726f72                          #   "internal-error"
+                    0e 3a6572726f722d6d657373616765                                  # :error-message
+                       07 001a 416e20756e6b6e6f776e206572726f72206f636375727265642e  #   "An unknown error occurred."
+                    24ba7d2d                                                         # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1554,7 +2024,16 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2CzpldmVudC10eXBlBwAZaGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ98LexJg=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                                     # total length, headers length, prelude CRC
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    f0b7b126                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1576,7 +2055,7 @@ structure ServiceUnavailableError {
                     }
                 }
                 headers: {
-                    ":message-type": { blob: "ZXZlbnQ=" }
+                    ":message-type": { blob: #b "event" }
                     ":event-type": { string: "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
@@ -1584,7 +2063,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUGAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifVwdfzU="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 06 0005 6576656e74               # :message-type = blob "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    5c1d7f35                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1613,7 +2102,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAbQAAAER1MekcDTptZXNzYWdlLXR5cGUHAAVldmVudA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ9riy0Gg=="
+                bytes: #hex """
+                    0000006d 00000044 7531e91c                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    06 686561646572 07 0003 666f6f                      # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d  # payload {"structureMember":"bar"}
+                    ae2cb41a                                            # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1636,14 +2133,24 @@ structure ServiceUnavailableError {
                 }
                 headers: {
                     ":message-type": { string: "event" }
-                    ":event-type": { blob: "aGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA==" }
+                    ":event-type": { blob: #b "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
                 }
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQYAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifcP6KLk="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       06 0019 68656164657273416e644578706c696369745061796c6f6164  #   blob "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    c3fa28b9                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -1665,7 +2172,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
     }
@@ -1683,7 +2196,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     byteHeader: { byte: 1 }
                 }
-                bytes: "AAAASQAAADlvxG1ZDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYnl0ZUhlYWRlcgIBKFTmjg=="
+                bytes: #hex """
+                    00000049 00000039 6fc46d59                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 62797465486561646572 02 01                     # byteHeader = byte(1)
+                    2854e68e                                          # message CRC
+                    """
             }
         ]
     }
@@ -1701,7 +2220,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     shortHeader: { short: 2 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMLc2hvcnRIZWFkZXIDAAL1ETsK"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0b 73686f7274486561646572 03 0002                 # shortHeader = short(2)
+                    f5113b0a                                          # message CRC
+                    """
             }
         ]
     }
@@ -1719,7 +2244,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     intHeader: { integer: 3 }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMJaW50SGVhZGVyBAAAAAPlyUrb"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    09 696e74486561646572 04 00000003                 # intHeader = integer(3)
+                    e5c94adb                                          # message CRC
+                    """
             }
         ]
     }
@@ -1737,7 +2268,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     longHeader: { long: 4294967294 }
                 }
-                bytes: "AAAAUAAAAEAr7VEyDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKbG9uZ0hlYWRlcgUAAAAA/////udnd/I="
+                bytes: #hex """
+                    00000050 00000040 2bed5132                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 6c6f6e67486561646572 05 00000000fffffffe       # longHeader = long(4294967294)
+                    e76777f2                                          # message CRC
+                    """
             }
         ]
     }
@@ -1753,9 +2290,15 @@ structure ServiceUnavailableError {
                 headers: {
                     ":message-type": { string: "event" }
                     ":event-type": { string: "headers" }
-                    blobHeader: { blob: "Zm9v" }
+                    blobHeader: { blob: #b "foo" }
                 }
-                bytes: "AAAATQAAAD2dKQ+ADTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMKYmxvYkhlYWRlcgYAA2Zvb5sbbGM="
+                bytes: #hex """
+                    0000004d 0000003d 9d290f80                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0a 626c6f62486561646572 06 0003 666f6f            # blobHeader = blob "foo"
+                    9b1b6c63                                          # message CRC
+                    """
             }
         ]
     }
@@ -1773,7 +2316,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     stringHeader: { string: "foo" }
                 }
-                bytes: "AAAATwAAAD8J5z3MDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMMc3RyaW5nSGVhZGVyBwADZm9vxT+2MA=="
+                bytes: #hex """
+                    0000004f 0000003f 09e73dcc                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    c53fb630                                          # message CRC
+                    """
             }
         ]
     }
@@ -1791,7 +2340,13 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     timestampHeader: { timestamp: "2024-10-31T14:15:14Z" }
                 }
-                bytes: "AAAAVQAAAEWTZyrNDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMPdGltZXN0YW1wSGVhZGVyCAAAAZLi7jFQ6uV3Eg=="
+                bytes: #hex """
+                    00000055 00000045 93672acd                             # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74       # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273       # :event-type = "headers"
+                    0f 74696d657374616d70486561646572 08 00000192e2ee3150  # timestampHeader = timestamp(1730384114000)
+                    eae57712                                               # message CRC
+                    """
             }
         ]
     }
@@ -1809,9 +2364,17 @@ structure ServiceUnavailableError {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                     stringHeader: { string: "foo" }
-                    blobHeader: { blob: "YmFy" }
+                    blobHeader: { blob: #b "bar" }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgAMc3RyaW5nSGVhZGVyBwADZm9vCmJsb2JIZWFkZXIGAANiYXIDXbo7"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    0c 737472696e67486561646572 07 0003 666f6f        # stringHeader = "foo"
+                    0a 626c6f62486561646572 06 0003 626172            # blobHeader = blob "bar"
+                    035dba3b                                          # message CRC
+                    """
             }
         ]
     }
@@ -1831,7 +2394,14 @@ structure ServiceUnavailableError {
                 }
                 body: "foo"
                 bodyMediaType: "text/plain"
-                bytes: "AAAAYAAAAE30fZUJDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADXN0cmluZ1BheWxvYWQNOmNvbnRlbnQtdHlwZQcACnRleHQvcGxhaW5mb29G1ELr"
+                bytes: #hex """
+                    00000060 0000004d f47d9509                                    # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74              # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000d 737472696e675061796c6f6164  # :event-type = "stringPayload"
+                    0d 3a636f6e74656e742d74797065 07 000a 746578742f706c61696e    # :content-type = "text/plain"
+                    666f6f                                                        # payload foo
+                    46d442eb                                                      # message CRC
+                    """
             }
         ]
     }
@@ -1851,7 +2421,15 @@ structure ServiceUnavailableError {
                 }
                 body: "bar"
                 bodyMediaType: "application/octet-stream"
-                bytes: "AAAAbAAAAFkrV6x1DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAC2Jsb2JQYXlsb2FkDTpjb250ZW50LXR5cGUHABhhcHBsaWNhdGlvbi9vY3RldC1zdHJlYW1iYXJv5nGJ"
+                bytes: #hex """
+                    0000006c 00000059 2b57ac75                                   # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74             # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000b 626c6f625061796c6f6164     # :event-type = "blobPayload"
+                    0d 3a636f6e74656e742d74797065                                # :content-type
+                       07 0018 6170706c69636174696f6e2f6f637465742d73747265616d  #   "application/octet-stream"
+                    626172                                                       # payload bar
+                    6fe67189                                                     # message CRC
+                    """
             }
         ]
     }
@@ -1874,7 +2452,16 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAEHN0cnVjdHVyZVBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257InN0cnVjdHVyZU1lbWJlciI6ImZvbyJ9rcIRVA=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0b 3a6576656e742d74797065                           # :event-type
+                       07 0010 7374727563747572655061796c6f6164         #   "structurePayload"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    7b227374727563747572654d656d626572223a22666f6f227d  # payload {"structureMember":"foo"}
+                    adc21154                                            # message CRC
+                    """
             }
         ]
     }
@@ -1897,7 +2484,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"unionMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdwAAAFKrtdNuDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcADHVuaW9uUGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbnsidW5pb25NZW1iZXIiOiJiYXIifcZDMD4="
+                bytes: #hex """
+                    00000077 00000052 abb5d36e                                  # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74            # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 000c 756e696f6e5061796c6f6164  # :event-type = "unionPayload"
+                    0d 3a636f6e74656e742d74797065                               # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                 #   "application/json"
+                    7b22756e696f6e4d656d626572223a22626172227d                  # payload {"unionMember":"bar"}
+                    c643303e                                                    # message CRC
+                    """
             }
         ]
     }
@@ -1922,7 +2517,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifTafKXs="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    369f297b                                                       # message CRC
+                    """
             }
         ]
     }
@@ -1944,7 +2549,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"payload":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAjQAAAGxoUIY5DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRJbXBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJwYXlsb2FkIjoiYmFyIn15lZtT"
+                bytes: #hex """
+                    0000008d 0000006c 68508639                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e64496d706c696369745061796c6f6164  #   "headersAndImplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227061796c6f6164223a22626172227d                             # payload {"payload":"bar"}
+                    79959b53                                                       # message CRC
+                    """
             }
         ]
     }
@@ -1965,7 +2580,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         appliesTo: "server"
@@ -1987,7 +2610,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"message":"foo"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAdAAAAFObEpkoDTptZXNzYWdlLXR5cGUHAAlleGNlcHRpb24POmV4Y2VwdGlvbi10eXBlBwAFZXJyb3INOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb257Im1lc3NhZ2UiOiJmb28ifTua1S8="
+                bytes: #hex """
+                    00000074 00000053 9b129928                                # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0009 657863657074696f6e  # :message-type = "exception"
+                    0f 3a657863657074696f6e2d74797065 07 0005 6572726f72      # :exception-type = "error"
+                    0d 3a636f6e74656e742d74797065                             # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e               #   "application/json"
+                    7b226d657373616765223a22666f6f227d                        # payload {"message":"foo"}
+                    3b9ad52f                                                  # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2007,7 +2638,15 @@ structure ServiceUnavailableError {
                     ":error-code": { string: "internal-error" }
                     ":error-message": { string: "An unknown error occurred." }
                 }
-                bytes: "AAAAbwAAAF+FlHOQDTptZXNzYWdlLXR5cGUHAAVlcnJvcgs6ZXJyb3ItY29kZQcADmludGVybmFsLWVycm9yDjplcnJvci1tZXNzYWdlBwAaQW4gdW5rbm93biBlcnJvciBvY2N1cnJlZC4kun0t"
+                bytes: #hex """
+                    0000006f 0000005f 85947390                                       # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6572726f72                 # :message-type = "error"
+                    0b 3a6572726f722d636f6465                                        # :error-code
+                       07 000e 696e7465726e616c2d6572726f72                          #   "internal-error"
+                    0e 3a6572726f722d6d657373616765                                  # :error-message
+                       07 001a 416e20756e6b6e6f776e206572726f72206f636375727265642e  #   "An unknown error occurred."
+                    24ba7d2d                                                         # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2036,7 +2675,16 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAfwAAAFacqFy2CzpldmVudC10eXBlBwAZaGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ98LexJg=="
+                bytes: #hex """
+                    0000007f 00000056 9ca85cb6                                     # total length, headers length, prelude CRC
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    f0b7b126                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2058,7 +2706,7 @@ structure ServiceUnavailableError {
                     }
                 }
                 headers: {
-                    ":message-type": { blob: "ZXZlbnQ=" }
+                    ":message-type": { blob: #b "event" }
                     ":event-type": { string: "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
@@ -2066,7 +2714,17 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUGAAVldmVudAs6ZXZlbnQtdHlwZQcAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifVwdfzU="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 06 0005 6576656e74               # :message-type = blob "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       07 0019 68656164657273416e644578706c696369745061796c6f6164  #   "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    5c1d7f35                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2095,7 +2753,15 @@ structure ServiceUnavailableError {
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAbQAAAER1MekcDTptZXNzYWdlLXR5cGUHAAVldmVudA06Y29udGVudC10eXBlBwAQYXBwbGljYXRpb24vanNvbgZoZWFkZXIHAANmb297InN0cnVjdHVyZU1lbWJlciI6ImJhciJ9riy0Gg=="
+                bytes: #hex """
+                    0000006d 00000044 7531e91c                          # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74    # :message-type = "event"
+                    0d 3a636f6e74656e742d74797065                       # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e         #   "application/json"
+                    06 686561646572 07 0003 666f6f                      # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d  # payload {"structureMember":"bar"}
+                    ae2cb41a                                            # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2118,14 +2784,24 @@ structure ServiceUnavailableError {
                 }
                 headers: {
                     ":message-type": { string: "event" }
-                    ":event-type": { blob: "aGVhZGVyc0FuZEV4cGxpY2l0UGF5bG9hZA==" }
+                    ":event-type": { blob: #b "headersAndExplicitPayload" }
                     ":content-type": { string: "application/json" }
                     header: { string: "foo" }
                 }
                 body: """
                     {"structureMember":"bar"}"""
                 bodyMediaType: "application/json"
-                bytes: "AAAAlQAAAGw4wFp6DTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQYAGWhlYWRlcnNBbmRFeHBsaWNpdFBheWxvYWQNOmNvbnRlbnQtdHlwZQcAEGFwcGxpY2F0aW9uL2pzb24GaGVhZGVyBwADZm9veyJzdHJ1Y3R1cmVNZW1iZXIiOiJiYXIifcP6KLk="
+                bytes: #hex """
+                    00000095 0000006c 38c05a7a                                     # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74               # :message-type = "event"
+                    0b 3a6576656e742d74797065                                      # :event-type
+                       06 0019 68656164657273416e644578706c696369745061796c6f6164  #   blob "headersAndExplicitPayload"
+                    0d 3a636f6e74656e742d74797065                                  # :content-type
+                       07 0010 6170706c69636174696f6e2f6a736f6e                    #   "application/json"
+                    06 686561646572 07 0003 666f6f                                 # header = "foo"
+                    7b227374727563747572654d656d626572223a22626172227d             # payload {"structureMember":"bar"}
+                    c3fa28b9                                                       # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2173,7 +2849,13 @@ operation DuplexStream {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
         expectation: {
@@ -2244,7 +2926,13 @@ operation OutputStreamWithInitialResponse {
                     ":event-type": { string: "headers" }
                     booleanHeader: { boolean: true }
                 }
-                bytes: "AAAASwAAADv7Cl8VDTptZXNzYWdlLXR5cGUHAAVldmVudAs6ZXZlbnQtdHlwZQcAB2hlYWRlcnMNYm9vbGVhbkhlYWRlcgC4J9Ws"
+                bytes: #hex """
+                    0000004b 0000003b fb0a5f15                        # total length, headers length, prelude CRC
+                    0d 3a6d6573736167652d74797065 07 0005 6576656e74  # :message-type = "event"
+                    0b 3a6576656e742d74797065 07 0007 68656164657273  # :event-type = "headers"
+                    0d 626f6f6c65616e486561646572 00                  # booleanHeader = true
+                    b827d5ac                                          # message CRC
+                    """
             }
         ]
         expectation: {

@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Json
 
@@ -26,7 +26,7 @@ apply FractionalSeconds @httpResponseTests([
                 "datetime": 946845296.123
             }"""
         headers: { "smithy-protocol": "rpc-v2-json", "Content-Type": "application/json" }
-        params: { datetime: 946845296.123 }
+        params: { datetime: #timestamp "2000-01-02T20:34:56.123Z" }
         bodyMediaType: "application/json"
         appliesTo: "client"
     }
@@ -64,7 +64,12 @@ apply TimestampFormatIgnored @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "smithy-protocol": "rpc-v2-json", "Content-Type": "application/json", Accept: "application/json" }
         requireHeaders: ["Content-Length"]
-        params: { dateTime: 946845296, httpDate: 946845296, epochSeconds: 946845296, normal: 946845296 }
+        params: {
+            dateTime: #timestamp "2000-01-02T20:34:56Z"
+            httpDate: #timestamp "2000-01-02T20:34:56Z"
+            epochSeconds: #timestamp "2000-01-02T20:34:56Z"
+            normal: #timestamp "2000-01-02T20:34:56Z"
+        }
     }
 ])
 
@@ -85,7 +90,12 @@ apply TimestampFormatIgnored @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "smithy-protocol": "rpc-v2-json", "Content-Type": "application/json" }
-        params: { dateTime: 946845296, httpDate: 946845296, epochSeconds: 946845296, normal: 946845296 }
+        params: {
+            dateTime: #timestamp "2000-01-02T20:34:56Z"
+            httpDate: #timestamp "2000-01-02T20:34:56Z"
+            epochSeconds: #timestamp "2000-01-02T20:34:56Z"
+            normal: #timestamp "2000-01-02T20:34:56Z"
+        }
     }
 ])
 

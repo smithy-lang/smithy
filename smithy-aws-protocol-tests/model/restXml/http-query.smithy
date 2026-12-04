@@ -1,7 +1,7 @@
 // This file defines test cases that test HTTP query string bindings.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httpquery-trait and
 // https://smithy.io/2.0/spec/http-bindings.html#httpqueryparams-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restxml
 
@@ -91,8 +91,8 @@ apply AllQueryStringTypes @httpRequestTests([
             queryDoubleList: [1.1, 2.1, 3.1]
             queryBoolean: true
             queryBooleanList: [true, false, true]
-            queryTimestamp: 1
-            queryTimestampList: [1, 2, 3]
+            queryTimestamp: #timestamp "1970-01-01T00:00:01Z"
+            queryTimestampList: [#timestamp "1970-01-01T00:00:01Z", #timestamp "1970-01-01T00:00:02Z", #timestamp "1970-01-01T00:00:03Z"]
             queryEnum: "Foo"
             queryEnumList: ["Foo", "Baz", "Bar"]
             queryIntegerEnum: 1

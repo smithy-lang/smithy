@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.query
 
@@ -26,7 +26,7 @@ apply FractionalSeconds @httpResponseTests([
                 </FractionalSecondsResult>
             </FractionalSecondsResponse>
             """
-        params: { datetime: 946845296.123 }
+        params: { datetime: #timestamp "2000-01-02T20:34:56.123Z" }
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
         appliesTo: "client"

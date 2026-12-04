@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.corpus
 
@@ -37,7 +37,7 @@ apply smithy.protocoltests.corpus#EventStreamResponse @eventStreamTests([
                         doubleMember: 2.25
                         stringMember: "scalars event"
                         blobMember: "foo"
-                        timestampMember: 1609502096
+                        timestampMember: #timestamp "2021-01-01T11:54:56Z"
                         stringEnum: "Foo"
                         intEnum: 1
                     }
@@ -75,7 +75,7 @@ apply smithy.protocoltests.corpus#EventStreamResponse @eventStreamTests([
                     listEvent: {
                         strings: ["first", "second"]
                         integers: [1, 2, 3]
-                        timestamps: [1609502096, 1609588496]
+                        timestamps: [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
                     }
                 }
                 headers: {
@@ -111,7 +111,7 @@ apply smithy.protocoltests.corpus#EventStreamResponse @eventStreamTests([
                     mapEvent: {
                         strings: { alpha: "first", beta: "second" }
                         integers: { one: 1, two: 2 }
-                        timestamps: { start: 1609502096, end: 1609588496 }
+                        timestamps: { start: #timestamp "2021-01-01T11:54:56Z", end: #timestamp "2021-01-02T11:54:56Z" }
                     }
                 }
                 headers: {
@@ -224,7 +224,7 @@ apply smithy.protocoltests.corpus#EventStreamResponse @eventStreamTests([
                         doubleMember: 4.75
                         stringMember: "first message"
                         blobMember: "bar"
-                        timestampMember: 1609588496
+                        timestampMember: #timestamp "2021-01-02T11:54:56Z"
                         stringEnum: "Bar"
                         intEnum: 2
                     }
@@ -254,7 +254,7 @@ apply smithy.protocoltests.corpus#EventStreamResponse @eventStreamTests([
                     listEvent: {
                         strings: ["third", "fourth"]
                         integers: [4, 5]
-                        timestamps: [1609674896, 1609761296]
+                        timestamps: [#timestamp "2021-01-03T11:54:56Z", #timestamp "2021-01-04T11:54:56Z"]
                     }
                 }
                 headers: {
@@ -419,7 +419,7 @@ apply smithy.protocoltests.corpus#EventStreamResponseHeaders @eventStreamTests([
                         byteHeader: 9
                         shortHeader: 512
                         longHeader: 9000000000
-                        timestampHeader: 1609502096
+                        timestampHeader: #timestamp "2021-01-01T11:54:56Z"
                         blobHeader: "header"
                         body: "event payload text"
                     }
@@ -434,8 +434,8 @@ apply smithy.protocoltests.corpus#EventStreamResponseHeaders @eventStreamTests([
                     byteHeader: { byte: 9 }
                     shortHeader: { short: 512 }
                     longHeader: { long: 9000000000 }
-                    timestampHeader: { timestamp: 1609502096 }
-                    blobHeader: { blob: "aGVhZGVy" }
+                    timestampHeader: { timestamp: #timestamp "2021-01-01T11:54:56Z" }
+                    blobHeader: { blob: #b "header" }
                 }
                 body: "event payload text"
                 bodyMediaType: "text/plain"

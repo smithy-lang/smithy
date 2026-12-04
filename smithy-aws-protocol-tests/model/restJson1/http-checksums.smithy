@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP checksum trait(s).
 // See: https://smithy.io/2.0/spec/http-bindings.html#httpchecksumrequired-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -33,7 +33,7 @@ apply HttpChecksumRequired @httpRequestTests([
             }
             """
         bodyMediaType: "application/json"
-        headers: { "Content-Type": "application/json", "Content-MD5": "iB0/3YSo7maijL0IGOgA9g==" }
+        headers: { "Content-Type": "application/json", "Content-MD5": #hex "88 1d 3f dd 84 a8 ee 66 a2 8c bd 08 18 e8 00 f6" }
         params: { foo: "base64 encoded md5 checksum" }
     }
 ])

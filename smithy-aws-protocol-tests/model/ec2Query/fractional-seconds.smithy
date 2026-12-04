@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 
@@ -27,7 +27,7 @@ apply FractionalSeconds @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { datetime: 946845296.123 }
+        params: { datetime: #timestamp "2000-01-02T20:34:56.123Z" }
     }
 ])
 

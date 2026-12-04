@@ -1,6 +1,6 @@
 // This file defines test cases that test both the HTTP body
 // and content-type handling.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 

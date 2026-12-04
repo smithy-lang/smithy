@@ -1,4 +1,4 @@
-$version: "2.1"
+$version: "2"
 
 namespace smithy.protocoltests.corpus
 
@@ -828,7 +828,7 @@ apply DefaultTimestamps @httpRequestTests([
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
         forbidHeaders: ["X-Amz-Target", "X-Amzn-Target"]
-        params: { defaultTimestamp: 1609504496, zeroTimestamp: 1614834367 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T12:34:56Z", zeroTimestamp: #timestamp "2021-03-04T05:06:07Z" }
     }
     {
         id: "RpcV2CborDefaultTimestampsSerializeExplicitDefaults"
@@ -851,7 +851,7 @@ apply DefaultTimestamps @httpRequestTests([
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
         forbidHeaders: ["X-Amz-Target", "X-Amzn-Target"]
-        params: { defaultTimestamp: 1609502096, zeroTimestamp: 0 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T11:54:56Z", zeroTimestamp: 0 }
     }
 ])
 
@@ -868,7 +868,7 @@ apply DefaultTimestamps @httpResponseTests([
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         appliesTo: "client"
-        params: { defaultTimestamp: 1609502096, zeroTimestamp: 0 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T11:54:56Z", zeroTimestamp: 0 }
     }
 ])
 

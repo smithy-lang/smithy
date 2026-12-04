@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Cbor
 
@@ -24,7 +24,7 @@ use smithy.test#httpResponseTests
         headers: { "smithy-protocol": "rpc-v2-cbor", Accept: "application/cbor", "Content-Type": "application/cbor" }
         method: "POST"
         uri: "/service/RpcV2Protocol/operation/NoInputOutput"
-        body: "v/8="
+        body: #hex "bf ff"
         appliesTo: "server"
     }
     {
@@ -58,7 +58,7 @@ use smithy.test#httpResponseTests
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         code: 200
         bodyMediaType: "application/cbor"
-        body: "v/8="
+        body: #hex "bf ff"
         appliesTo: "client"
     }
     {
@@ -87,7 +87,7 @@ operation NoInputOutput {}
         method: "POST"
         uri: "/service/RpcV2Protocol/operation/EmptyInputOutput"
         bodyMediaType: "application/cbor"
-        body: "v/8="
+        body: #hex "bf ff"
     }
     {
         id: "empty_input_no_body"
@@ -119,7 +119,7 @@ operation NoInputOutput {}
         id: "empty_output"
         protocol: rpcv2Cbor
         documentation: "When output structure is empty we write CBOR equivalent of {}"
-        body: "v/8="
+        body: #hex "bf ff"
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         code: 200
@@ -150,7 +150,7 @@ operation EmptyInputOutput {
         method: "POST"
         uri: "/service/RpcV2Protocol/operation/OptionalInputOutput"
         bodyMediaType: "application/cbor"
-        body: "v/8="
+        body: #hex "bf ff"
     }
 ])
 @httpResponseTests([
@@ -158,7 +158,7 @@ operation EmptyInputOutput {
         id: "optional_output"
         protocol: rpcv2Cbor
         documentation: "When output is empty we write CBOR equivalent of {}"
-        body: "v/8="
+        body: #hex "bf ff"
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         code: 200

@@ -1,5 +1,5 @@
 // This file defines test cases that serialize XML output structures.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 
@@ -221,7 +221,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithDateTimeFormat"
@@ -236,7 +236,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithDateTimeOnTargetFormat"
@@ -251,7 +251,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithEpochSecondsFormat"
@@ -266,7 +266,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithEpochSecondsOnTargetFormat"
@@ -281,7 +281,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithHttpDateFormat"
@@ -296,7 +296,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "Ec2XmlTimestampsWithHttpDateOnTargetFormat"
@@ -311,7 +311,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 
