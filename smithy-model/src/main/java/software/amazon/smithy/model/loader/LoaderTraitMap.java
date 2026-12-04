@@ -192,7 +192,7 @@ final class LoaderTraitMap {
                 events.add(ValidationEvent.builder()
                         .id(Validator.MODEL_ERROR)
                         .severity(Severity.ERROR)
-                        .sourceLocation(traitEntry.getValue())
+                        .sourceLocation(traitEntry.getValue() == null ? SourceLocation.NONE : traitEntry.getValue())
                         .message(String.format("Trait `%s` applied to unknown shape `%s`",
                                 Trait.getIdiomaticTraitName(traitEntry.getKey()),
                                 entry.getKey()))
