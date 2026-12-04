@@ -1,5 +1,5 @@
 // This file defines test cases that serialize XML output structures.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.query
 
@@ -229,7 +229,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithDateTimeFormat"
@@ -245,7 +245,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithDateTimeOnTargetFormat"
@@ -261,7 +261,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithEpochSecondsFormat"
@@ -277,7 +277,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithEpochSecondsOnTargetFormat"
@@ -293,7 +293,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithHttpDateFormat"
@@ -309,7 +309,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "QueryXmlTimestampsWithHttpDateOnTargetFormat"
@@ -325,7 +325,7 @@ apply XmlTimestamps @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 

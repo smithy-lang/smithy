@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Cbor
 
@@ -34,7 +34,15 @@ apply RpcV2CborUnions @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2Protocol/operation/RpcV2CborUnions"
-        body: "omhjb250ZW50c6Frc3RyaW5nVmFsdWVjZm9vam90aGVyVmFsdWVjYmFy"
+        body: #hex """
+            a2                               # map(2)
+               68 636f6e74656e7473           #   text(8) "contents"
+               a1                            #   map(1)
+                  6b 737472696e6756616c7565  #     text(11) "stringValue"
+                  63 666f6f                  #     text(3) "foo"
+               6a 6f7468657256616c7565       #   text(10) "otherValue"
+               63 626172                     #   text(3) "bar"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -49,7 +57,17 @@ apply RpcV2CborUnions @httpRequestTests([
         protocol: rpcv2Cbor
         method: "POST"
         uri: "/service/RpcV2Protocol/operation/RpcV2CborUnions"
-        body: "omhjb250ZW50c6FqdW5pb25WYWx1ZaFrc3RyaW5nVmFsdWVjZm9vam90aGVyVmFsdWVjYmFy"
+        body: #hex """
+            a2                                  # map(2)
+               68 636f6e74656e7473              #   text(8) "contents"
+               a1                               #   map(1)
+                  6a 756e696f6e56616c7565       #     text(10) "unionValue"
+                  a1                            #     map(1)
+                     6b 737472696e6756616c7565  #       text(11) "stringValue"
+                     63 666f6f                  #       text(3) "foo"
+               6a 6f7468657256616c7565          #   text(10) "otherValue"
+               63 626172                        #   text(3) "bar"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
@@ -68,7 +86,15 @@ apply RpcV2CborUnions @httpResponseTests([
         documentation: "Deserializes a tagged union followed by another structure member"
         protocol: rpcv2Cbor
         code: 200
-        body: "omhjb250ZW50c6Frc3RyaW5nVmFsdWVjZm9vam90aGVyVmFsdWVjYmFy"
+        body: #hex """
+            a2                               # map(2)
+               68 636f6e74656e7473           #   text(8) "contents"
+               a1                            #   map(1)
+                  6b 737472696e6756616c7565  #     text(11) "stringValue"
+                  63 666f6f                  #     text(3) "foo"
+               6a 6f7468657256616c7565       #   text(10) "otherValue"
+               63 626172                     #   text(3) "bar"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {
@@ -81,7 +107,17 @@ apply RpcV2CborUnions @httpResponseTests([
         documentation: "Deserializes a nested union followed by another structure member"
         protocol: rpcv2Cbor
         code: 200
-        body: "omhjb250ZW50c6FqdW5pb25WYWx1ZaFrc3RyaW5nVmFsdWVjZm9vam90aGVyVmFsdWVjYmFy"
+        body: #hex """
+            a2                                  # map(2)
+               68 636f6e74656e7473              #   text(8) "contents"
+               a1                               #   map(1)
+                  6a 756e696f6e56616c7565       #     text(10) "unionValue"
+                  a1                            #     map(1)
+                     6b 737472696e6756616c7565  #       text(11) "stringValue"
+                     63 666f6f                  #       text(3) "foo"
+               6a 6f7468657256616c7565          #   text(10) "otherValue"
+               63 626172                        #   text(3) "bar"
+            """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: {

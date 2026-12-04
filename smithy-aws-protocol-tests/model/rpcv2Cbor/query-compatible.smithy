@@ -57,7 +57,15 @@ apply NoCustomCodeError @httpResponseTests([
         params: { message: "Hi" }
         code: 400
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        body: "uQACZl9fdHlwZXgtYXdzLnByb3RvY29sdGVzdHMucnBjdjJjYm9yI05vQ3VzdG9tQ29kZUVycm9yZ21lc3NhZ2ViSGk="
+        body: #hex """
+            b9 0002               # map(2)
+               66 5f5f74797065    #   text(6) "__type"
+               78 2d              #   text(45) "aws.protocoltests.rpcv2cbor#NoCustomCodeError"
+                  6177732e70726f746f636f6c74657374732e727063763263626f72234e6f4375
+                  73746f6d436f64654572726f72
+               67 6d657373616765  #   text(7) "message"
+               62 4869            #   text(2) "Hi"
+            """
         bodyMediaType: "application/cbor"
         vendorParamsShape: ErrorCodeParams
         vendorParams: { code: "NoCustomCodeError" }
@@ -78,7 +86,15 @@ apply CustomCodeError @httpResponseTests([
         params: { message: "Hi" }
         code: 400
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", "x-amzn-query-error": "Customized;Sender" }
-        body: "uQACZl9fdHlwZXgrYXdzLnByb3RvY29sdGVzdHMucnBjdjJjYm9yI0N1c3RvbUNvZGVFcnJvcmdtZXNzYWdlYkhp"
+        body: #hex """
+            b9 0002               # map(2)
+               66 5f5f74797065    #   text(6) "__type"
+               78 2b              #   text(43) "aws.protocoltests.rpcv2cbor#CustomCodeError"
+                  6177732e70726f746f636f6c74657374732e727063763263626f722343757374
+                  6f6d436f64654572726f72
+               67 6d657373616765  #   text(7) "message"
+               62 4869            #   text(2) "Hi"
+            """
         bodyMediaType: "application/cbor"
         vendorParamsShape: ErrorCodeParams
         vendorParams: { code: "Customized", type: "Sender" }

@@ -1,4 +1,4 @@
-$version: "2.1"
+$version: "2"
 
 namespace smithy.protocoltests.corpus
 
@@ -444,7 +444,7 @@ apply ScalarMembers @httpResponseTests([
             """
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        params: { epochSecondsMember: 1609502096.123 }
+        params: { epochSecondsMember: #timestamp "2021-01-01T11:54:56.123Z" }
         appliesTo: "client"
         tags: ["timestamp-fractional-seconds"]
     }

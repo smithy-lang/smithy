@@ -1,6 +1,6 @@
 // This file defines test cases that test httpPrefix headers.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httpprefixheaders-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 

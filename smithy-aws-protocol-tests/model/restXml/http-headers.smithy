@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP header bindings.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httpheader-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restxml
 
@@ -90,7 +90,7 @@ apply InputAndOutputWithHeaders @httpRequestTests([
         headers: { "X-TimestampList": "Mon, 16 Dec 2019 23:48:18 GMT, Mon, 16 Dec 2019 23:48:18 GMT" }
         body: ""
         params: {
-            headerTimestampList: [1576540098, 1576540098]
+            headerTimestampList: [#timestamp "2019-12-16T23:48:18Z", #timestamp "2019-12-16T23:48:18Z"]
         }
     }
     {
@@ -198,7 +198,7 @@ apply InputAndOutputWithHeaders @httpResponseTests([
         headers: { "X-TimestampList": "Mon, 16 Dec 2019 23:48:18 GMT, Mon, 16 Dec 2019 23:48:18 GMT" }
         body: ""
         params: {
-            headerTimestampList: [1576540098, 1576540098]
+            headerTimestampList: [#timestamp "2019-12-16T23:48:18Z", #timestamp "2019-12-16T23:48:18Z"]
         }
     }
     {
@@ -383,13 +383,13 @@ apply TimestampFormatHeaders @httpRequestTests([
         }
         body: ""
         params: {
-            memberEpochSeconds: 1576540098
-            memberHttpDate: 1576540098
-            memberDateTime: 1576540098
-            defaultFormat: 1576540098
-            targetEpochSeconds: 1576540098
-            targetHttpDate: 1576540098
-            targetDateTime: 1576540098
+            memberEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            memberHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            memberDateTime: #timestamp "2019-12-16T23:48:18Z"
+            defaultFormat: #timestamp "2019-12-16T23:48:18Z"
+            targetEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            targetHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            targetDateTime: #timestamp "2019-12-16T23:48:18Z"
         }
     }
 ])
@@ -411,13 +411,13 @@ apply TimestampFormatHeaders @httpResponseTests([
         }
         body: ""
         params: {
-            memberEpochSeconds: 1576540098
-            memberHttpDate: 1576540098
-            memberDateTime: 1576540098
-            defaultFormat: 1576540098
-            targetEpochSeconds: 1576540098
-            targetHttpDate: 1576540098
-            targetDateTime: 1576540098
+            memberEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            memberHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            memberDateTime: #timestamp "2019-12-16T23:48:18Z"
+            defaultFormat: #timestamp "2019-12-16T23:48:18Z"
+            targetEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            targetHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            targetDateTime: #timestamp "2019-12-16T23:48:18Z"
         }
     }
 ])

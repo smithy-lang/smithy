@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Cbor
 
@@ -18,7 +18,11 @@ apply Float16 @httpResponseTests([
         protocol: rpcv2Cbor
         code: 200
         // https://cbor.nemo157.com/?type=hex&value=a16576616c7565f97c00
-        body: "oWV2YWx1Zfl8AA=="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               f9 7c00        #   float16(Infinity)
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { value: "Infinity" }
         bodyMediaType: "application/cbor"
@@ -30,7 +34,11 @@ apply Float16 @httpResponseTests([
         protocol: rpcv2Cbor
         code: 200
         // https://cbor.nemo157.com/?type=hex&value=a16576616c7565f9fc00
-        body: "oWV2YWx1Zfn8AA=="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               f9 fc00        #   float16(-Infinity)
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { value: "-Infinity" }
         bodyMediaType: "application/cbor"
@@ -42,7 +50,11 @@ apply Float16 @httpResponseTests([
         protocol: rpcv2Cbor
         code: 200
         // https://cbor.nemo157.com/?type=hex&value=a16576616c7565f97c01
-        body: "oWV2YWx1Zfl8AQ=="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               f9 7c01        #   float16(NaN)
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { value: "NaN" }
         bodyMediaType: "application/cbor"
@@ -54,7 +66,11 @@ apply Float16 @httpResponseTests([
         protocol: rpcv2Cbor
         code: 200
         // https://cbor.nemo157.com/?type=hex&value=a16576616c7565f97e00
-        body: "oWV2YWx1Zfl+AA=="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               f9 7e00        #   float16(NaN)
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { value: "NaN" }
         bodyMediaType: "application/cbor"
@@ -66,7 +82,11 @@ apply Float16 @httpResponseTests([
         protocol: rpcv2Cbor
         code: 200
         // https://cbor.nemo157.com/?type=hex&value=a16576616c7565f90050
-        body: "oWV2YWx1ZfkAUA=="
+        body: #hex """
+            a1                # map(1)
+               65 76616c7565  #   text(5) "value"
+               f9 0050        #   float16(4.76837158203125e-06)
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
         params: { value: 0.00000476837158203125 }
         // 1.25 * 2^-18

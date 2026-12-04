@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.corpus
 
@@ -45,7 +45,7 @@ apply NamedScalarMembers @httpRequestTests([
             doubleMember: 6.125
             stringMember: "named"
             blobMember: "bar"
-            timestampMember: 1609502096
+            timestampMember: #timestamp "2021-01-01T11:54:56Z"
             enumMember: "Bar"
             intEnumMember: 2
         }
@@ -88,7 +88,7 @@ apply NamedScalarMembers @httpResponseTests([
             doubleMember: 6.125
             stringMember: "named"
             blobMember: "bar"
-            timestampMember: 1609502096
+            timestampMember: #timestamp "2021-01-01T11:54:56Z"
             enumMember: "Bar"
             intEnumMember: 2
         }
@@ -116,7 +116,12 @@ apply NamedStructOfScalars @httpRequestTests([
         requireHeaders: ["Content-Length"]
         forbidHeaders: ["X-Amz-Target"]
         params: {
-            nested: { stringMember: "nestedNamed", integerMember: 91, booleanMember: true, timestampMember: 1609588496 }
+            nested: {
+                stringMember: "nestedNamed"
+                integerMember: 91
+                booleanMember: true
+                timestampMember: #timestamp "2021-01-02T11:54:56Z"
+            }
         }
     }
 ])
@@ -139,7 +144,12 @@ apply NamedStructOfScalars @httpResponseTests([
         bodyMediaType: "application/json"
         headers: { "smithy-protocol": "rpc-v2-json", "Content-Type": "application/json" }
         params: {
-            nested: { stringMember: "nestedNamed", integerMember: 91, booleanMember: true, timestampMember: 1609588496 }
+            nested: {
+                stringMember: "nestedNamed"
+                integerMember: 91
+                booleanMember: true
+                timestampMember: #timestamp "2021-01-02T11:54:56Z"
+            }
         }
     }
 ])
@@ -164,7 +174,7 @@ apply NamedListOfScalars @httpRequestTests([
         params: {
             strings: ["alpha", "beta"]
             integers: [11, 22]
-            timestamps: [1609502096, 1609588496]
+            timestamps: [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
         }
     }
 ])
@@ -186,7 +196,7 @@ apply NamedListOfScalars @httpResponseTests([
         params: {
             strings: ["alpha", "beta"]
             integers: [11, 22]
-            timestamps: [1609502096, 1609588496]
+            timestamps: [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
         }
     }
 ])
@@ -220,7 +230,7 @@ apply NamedMapOfScalars @httpRequestTests([
         params: {
             strings: { stringKeyOne: "gamma", stringKeyTwo: "delta" }
             integers: { integerKeyOne: 33, integerKeyTwo: 44 }
-            timestamps: { timestampKeyOne: 1609674896, timestampKeyTwo: 1609761296 }
+            timestamps: { timestampKeyOne: #timestamp "2021-01-03T11:54:56Z", timestampKeyTwo: #timestamp "2021-01-04T11:54:56Z" }
         }
     }
 ])
@@ -251,7 +261,7 @@ apply NamedMapOfScalars @httpResponseTests([
         params: {
             strings: { stringKeyOne: "gamma", stringKeyTwo: "delta" }
             integers: { integerKeyOne: 33, integerKeyTwo: 44 }
-            timestamps: { timestampKeyOne: 1609674896, timestampKeyTwo: 1609761296 }
+            timestamps: { timestampKeyOne: #timestamp "2021-01-03T11:54:56Z", timestampKeyTwo: #timestamp "2021-01-04T11:54:56Z" }
         }
     }
 ])
@@ -387,7 +397,12 @@ apply NamedUnionMembers @httpRequestTests([
         forbidHeaders: ["X-Amz-Target"]
         params: {
             value: {
-                structMember: { stringMember: "unionNested", integerMember: 63, booleanMember: true, timestampMember: 1609674896 }
+                structMember: {
+                    stringMember: "unionNested"
+                    integerMember: 63
+                    booleanMember: true
+                    timestampMember: #timestamp "2021-01-03T11:54:56Z"
+                }
             }
         }
     }
@@ -506,7 +521,12 @@ apply NamedUnionMembers @httpResponseTests([
         headers: { "smithy-protocol": "rpc-v2-json", "Content-Type": "application/json" }
         params: {
             value: {
-                structMember: { stringMember: "unionNested", integerMember: 63, booleanMember: true, timestampMember: 1609674896 }
+                structMember: {
+                    stringMember: "unionNested"
+                    integerMember: 63
+                    booleanMember: true
+                    timestampMember: #timestamp "2021-01-03T11:54:56Z"
+                }
             }
         }
     }

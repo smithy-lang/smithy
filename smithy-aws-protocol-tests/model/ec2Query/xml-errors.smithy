@@ -17,7 +17,7 @@
 // they do not send a <Type> element in the error data.
 //
 // See: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html#api-error-response
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 

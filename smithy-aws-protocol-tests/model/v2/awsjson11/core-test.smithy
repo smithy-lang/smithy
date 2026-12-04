@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.corpus
 
@@ -322,7 +322,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.ScalarMembers" }
         requireHeaders: ["Content-Length"]
-        params: { dateTimeMember: 1609504496 }
+        params: { dateTimeMember: #timestamp "2021-01-01T12:34:56Z" }
     }
     {
         id: "AwsJson11ScalarMembersSerializeEpochSeconds"
@@ -337,7 +337,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.ScalarMembers" }
         requireHeaders: ["Content-Length"]
-        params: { epochSecondsMember: 1612325106 }
+        params: { epochSecondsMember: #timestamp "2021-02-03T04:05:06Z" }
     }
     {
         id: "AwsJson11ScalarMembersSerializeHttpDate"
@@ -352,7 +352,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.ScalarMembers" }
         requireHeaders: ["Content-Length"]
-        params: { httpDateMember: 1614834367 }
+        params: { httpDateMember: #timestamp "2021-03-04T05:06:07Z" }
     }
     {
         id: "AwsJson11ScalarMembersSerializeStringEnum"
@@ -772,7 +772,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { dateTimeMember: 1609504496 }
+        params: { dateTimeMember: #timestamp "2021-01-01T12:34:56Z" }
     }
     {
         id: "AwsJson11ScalarMembersDeserializeEpochSeconds"
@@ -785,7 +785,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { epochSecondsMember: 1612325106 }
+        params: { epochSecondsMember: #timestamp "2021-02-03T04:05:06Z" }
     }
     {
         id: "AwsJson11ScalarMembersDeserializeHttpDate"
@@ -798,7 +798,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { httpDateMember: 1614834367 }
+        params: { httpDateMember: #timestamp "2021-03-04T05:06:07Z" }
     }
     {
         id: "AwsJson11ScalarMembersDeserializeStringEnum"
@@ -981,7 +981,7 @@ apply smithy.protocoltests.corpus#ListOfScalars @httpRequestTests([
             doubles: [3.5, 4.5]
             strings: ["foo", "bar"]
             blobs: ["foo", "bar"]
-            timestamps: [1609459200, 1609545600]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z"]
             enums: ["Foo", "Bar"]
             intEnums: [1, 2]
         }
@@ -1061,7 +1061,7 @@ apply smithy.protocoltests.corpus#ListOfScalars @httpResponseTests([
             doubles: [3.5, 4.5]
             strings: ["foo", "bar"]
             blobs: ["foo", "bar"]
-            timestamps: [1609459200, 1609545600]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z"]
             enums: ["Foo", "Bar"]
             intEnums: [1, 2]
         }
@@ -1141,7 +1141,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpRequestTests([
             doubles: [null, 3.5, 4.5]
             strings: [null, "foo", "bar"]
             blobs: [null, "foo", "bar"]
-            timestamps: [null, 1609459200, 1609545600]
+            timestamps: [null, #timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z"]
             enums: [null, "Foo", "Bar"]
             intEnums: [null, 1, 2]
         }
@@ -1180,7 +1180,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpRequestTests([
             doubles: [3.5, null, 4.5]
             strings: ["foo", null, "bar"]
             blobs: ["foo", null, "bar"]
-            timestamps: [1609459200, null, 1609545600]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", null, #timestamp "2021-01-02T00:00:00Z"]
             enums: ["Foo", null, "Bar"]
             intEnums: [1, null, 2]
         }
@@ -1219,7 +1219,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpRequestTests([
             doubles: [3.5, 4.5, null]
             strings: ["foo", "bar", null]
             blobs: ["foo", "bar", null]
-            timestamps: [1609459200, 1609545600, null]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z", null]
             enums: ["Foo", "Bar", null]
             intEnums: [1, 2, null]
         }
@@ -1259,7 +1259,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpResponseTests([
             doubles: [null, 3.5, 4.5]
             strings: [null, "foo", "bar"]
             blobs: [null, "foo", "bar"]
-            timestamps: [null, 1609459200, 1609545600]
+            timestamps: [null, #timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z"]
             enums: [null, "Foo", "Bar"]
             intEnums: [null, 1, 2]
         }
@@ -1296,7 +1296,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpResponseTests([
             doubles: [3.5, null, 4.5]
             strings: ["foo", null, "bar"]
             blobs: ["foo", null, "bar"]
-            timestamps: [1609459200, null, 1609545600]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", null, #timestamp "2021-01-02T00:00:00Z"]
             enums: ["Foo", null, "Bar"]
             intEnums: [1, null, 2]
         }
@@ -1333,7 +1333,7 @@ apply smithy.protocoltests.corpus#SparseListOfScalars @httpResponseTests([
             doubles: [3.5, 4.5, null]
             strings: ["foo", "bar", null]
             blobs: ["foo", "bar", null]
-            timestamps: [1609459200, 1609545600, null]
+            timestamps: [#timestamp "2021-01-01T00:00:00Z", #timestamp "2021-01-02T00:00:00Z", null]
             enums: ["Foo", "Bar", null]
             intEnums: [1, 2, null]
         }
@@ -1375,7 +1375,7 @@ apply smithy.protocoltests.corpus#MapOfScalars @httpRequestTests([
             doubles: { a: 3.5, b: 4.5 }
             strings: { a: "foo", b: "bar" }
             blobs: { a: "foo", b: "bar" }
-            timestamps: { a: 1609459200, b: 1609545600 }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: "Foo", b: "Bar" }
             intEnums: { a: 1, b: 2 }
         }
@@ -1455,7 +1455,7 @@ apply smithy.protocoltests.corpus#MapOfScalars @httpResponseTests([
             doubles: { a: 3.5, b: 4.5 }
             strings: { a: "foo", b: "bar" }
             blobs: { a: "foo", b: "bar" }
-            timestamps: { a: 1609459200, b: 1609545600 }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: "Foo", b: "Bar" }
             intEnums: { a: 1, b: 2 }
         }
@@ -1535,7 +1535,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpRequestTests([
             doubles: { a: null, b: 3.5, c: 4.5 }
             strings: { a: null, b: "foo", c: "bar" }
             blobs: { a: null, b: "foo", c: "bar" }
-            timestamps: { a: null, b: 1609459200, c: 1609545600 }
+            timestamps: { a: null, b: #timestamp "2021-01-01T00:00:00Z", c: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: null, b: "Foo", c: "Bar" }
             intEnums: { a: null, b: 1, c: 2 }
         }
@@ -1574,7 +1574,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpRequestTests([
             doubles: { a: 3.5, b: null, c: 4.5 }
             strings: { a: "foo", b: null, c: "bar" }
             blobs: { a: "foo", b: null, c: "bar" }
-            timestamps: { a: 1609459200, b: null, c: 1609545600 }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: null, c: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: "Foo", b: null, c: "Bar" }
             intEnums: { a: 1, b: null, c: 2 }
         }
@@ -1613,7 +1613,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpRequestTests([
             doubles: { a: 3.5, b: 4.5, c: null }
             strings: { a: "foo", b: "bar", c: null }
             blobs: { a: "foo", b: "bar", c: null }
-            timestamps: { a: 1609459200, b: 1609545600, c: null }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: #timestamp "2021-01-02T00:00:00Z", c: null }
             enums: { a: "Foo", b: "Bar", c: null }
             intEnums: { a: 1, b: 2, c: null }
         }
@@ -1653,7 +1653,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpResponseTests([
             doubles: { a: null, b: 3.5, c: 4.5 }
             strings: { a: null, b: "foo", c: "bar" }
             blobs: { a: null, b: "foo", c: "bar" }
-            timestamps: { a: null, b: 1609459200, c: 1609545600 }
+            timestamps: { a: null, b: #timestamp "2021-01-01T00:00:00Z", c: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: null, b: "Foo", c: "Bar" }
             intEnums: { a: null, b: 1, c: 2 }
         }
@@ -1690,7 +1690,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpResponseTests([
             doubles: { a: 3.5, b: null, c: 4.5 }
             strings: { a: "foo", b: null, c: "bar" }
             blobs: { a: "foo", b: null, c: "bar" }
-            timestamps: { a: 1609459200, b: null, c: 1609545600 }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: null, c: #timestamp "2021-01-02T00:00:00Z" }
             enums: { a: "Foo", b: null, c: "Bar" }
             intEnums: { a: 1, b: null, c: 2 }
         }
@@ -1727,7 +1727,7 @@ apply smithy.protocoltests.corpus#SparseMapOfScalars @httpResponseTests([
             doubles: { a: 3.5, b: 4.5, c: null }
             strings: { a: "foo", b: "bar", c: null }
             blobs: { a: "foo", b: "bar", c: null }
-            timestamps: { a: 1609459200, b: 1609545600, c: null }
+            timestamps: { a: #timestamp "2021-01-01T00:00:00Z", b: #timestamp "2021-01-02T00:00:00Z", c: null }
             enums: { a: "Foo", b: "Bar", c: null }
             intEnums: { a: 1, b: 2, c: null }
         }
@@ -1774,9 +1774,9 @@ apply smithy.protocoltests.corpus#StructOfScalars @httpRequestTests([
                 doubleMember: 2.5
                 stringMember: "hello"
                 blobMember: "foo"
-                dateTimeMember: 1609504496
-                epochSecondsMember: 1612325106
-                httpDateMember: 1614834367
+                dateTimeMember: #timestamp "2021-01-01T12:34:56Z"
+                epochSecondsMember: #timestamp "2021-02-03T04:05:06Z"
+                httpDateMember: #timestamp "2021-03-04T05:06:07Z"
                 stringEnum: "Foo"
                 intEnum: 1
             }
@@ -1822,9 +1822,9 @@ apply smithy.protocoltests.corpus#StructOfScalars @httpResponseTests([
                 doubleMember: 2.5
                 stringMember: "hello"
                 blobMember: "foo"
-                dateTimeMember: 1609504496
-                epochSecondsMember: 1612325106
-                httpDateMember: 1614834367
+                dateTimeMember: #timestamp "2021-01-01T12:34:56Z"
+                epochSecondsMember: #timestamp "2021-02-03T04:05:06Z"
+                httpDateMember: #timestamp "2021-03-04T05:06:07Z"
                 stringEnum: "Foo"
                 intEnum: 1
             }
@@ -2096,7 +2096,7 @@ apply smithy.protocoltests.corpus#UnionOfScalars @httpRequestTests([
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.UnionOfScalars" }
         requireHeaders: ["Content-Length"]
         params: {
-            value: { timestampValue: 1609459200 }
+            value: { timestampValue: #timestamp "2021-01-01T00:00:00Z" }
         }
     }
     {
@@ -2307,7 +2307,7 @@ apply smithy.protocoltests.corpus#UnionOfScalars @httpResponseTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
         params: {
-            value: { timestampValue: 1609459200 }
+            value: { timestampValue: #timestamp "2021-01-01T00:00:00Z" }
         }
     }
     {
@@ -2681,13 +2681,13 @@ apply smithy.protocoltests.corpus#ListOfMaps @httpRequestTests([
             ]
             timestamps: [
                 {
-                    k1: 1609502096
-                    k2: 1609588496
+                    k1: #timestamp "2021-01-01T11:54:56Z"
+                    k2: #timestamp "2021-01-02T11:54:56Z"
                 }
                 {
-                    k3: 1609674896
-                    k4: 1609761296
-                    k5: 1609847696
+                    k3: #timestamp "2021-01-03T11:54:56Z"
+                    k4: #timestamp "2021-01-04T11:54:56Z"
+                    k5: #timestamp "2021-01-05T11:54:56Z"
                 }
             ]
             enums: [
@@ -2781,13 +2781,13 @@ apply smithy.protocoltests.corpus#ListOfMaps @httpResponseTests([
             ]
             timestamps: [
                 {
-                    k1: 1609502096
-                    k2: 1609588496
+                    k1: #timestamp "2021-01-01T11:54:56Z"
+                    k2: #timestamp "2021-01-02T11:54:56Z"
                 }
                 {
-                    k3: 1609674896
-                    k4: 1609761296
-                    k5: 1609847696
+                    k3: #timestamp "2021-01-03T11:54:56Z"
+                    k4: #timestamp "2021-01-04T11:54:56Z"
+                    k5: #timestamp "2021-01-05T11:54:56Z"
                 }
             ]
             enums: [
@@ -2854,8 +2854,8 @@ apply smithy.protocoltests.corpus#ListOfLists @httpRequestTests([
                 ["baz", "qux", "quux"]
             ]
             timestamps: [
-                [1609502096, 1609588496]
-                [1609674896, 1609761296, 1609847696]
+                [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
+                [#timestamp "2021-01-03T11:54:56Z", #timestamp "2021-01-04T11:54:56Z", #timestamp "2021-01-05T11:54:56Z"]
             ]
             enums: [
                 ["Foo", "Bar"]
@@ -2905,8 +2905,8 @@ apply smithy.protocoltests.corpus#ListOfLists @httpResponseTests([
                 ["baz", "qux", "quux"]
             ]
             timestamps: [
-                [1609502096, 1609588496]
-                [1609674896, 1609761296, 1609847696]
+                [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
+                [#timestamp "2021-01-03T11:54:56Z", #timestamp "2021-01-04T11:54:56Z", #timestamp "2021-01-05T11:54:56Z"]
             ]
             enums: [
                 ["Foo", "Bar"]
@@ -3066,8 +3066,8 @@ apply smithy.protocoltests.corpus#MapOfMaps @httpRequestTests([
                 second: { k3: "baz", k4: "qux", k5: "quux" }
             }
             timestamps: {
-                first: { k1: 1609502096, k2: 1609588496 }
-                second: { k3: 1609674896, k4: 1609761296, k5: 1609847696 }
+                first: { k1: #timestamp "2021-01-01T11:54:56Z", k2: #timestamp "2021-01-02T11:54:56Z" }
+                second: { k3: #timestamp "2021-01-03T11:54:56Z", k4: #timestamp "2021-01-04T11:54:56Z", k5: #timestamp "2021-01-05T11:54:56Z" }
             }
             enums: {
                 first: { k1: "Foo", k2: "Bar" }
@@ -3117,8 +3117,8 @@ apply smithy.protocoltests.corpus#MapOfMaps @httpResponseTests([
                 second: { k3: "baz", k4: "qux", k5: "quux" }
             }
             timestamps: {
-                first: { k1: 1609502096, k2: 1609588496 }
-                second: { k3: 1609674896, k4: 1609761296, k5: 1609847696 }
+                first: { k1: #timestamp "2021-01-01T11:54:56Z", k2: #timestamp "2021-01-02T11:54:56Z" }
+                second: { k3: #timestamp "2021-01-03T11:54:56Z", k4: #timestamp "2021-01-04T11:54:56Z", k5: #timestamp "2021-01-05T11:54:56Z" }
             }
             enums: {
                 first: { k1: "Foo", k2: "Bar" }
@@ -3170,8 +3170,8 @@ apply smithy.protocoltests.corpus#MapOfLists @httpRequestTests([
                 second: ["baz", "qux", "quux"]
             }
             timestamps: {
-                first: [1609502096, 1609588496]
-                second: [1609674896, 1609761296, 1609847696]
+                first: [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
+                second: [#timestamp "2021-01-03T11:54:56Z", #timestamp "2021-01-04T11:54:56Z", #timestamp "2021-01-05T11:54:56Z"]
             }
             enums: {
                 first: ["Foo", "Bar"]
@@ -3221,8 +3221,8 @@ apply smithy.protocoltests.corpus#MapOfLists @httpResponseTests([
                 second: ["baz", "qux", "quux"]
             }
             timestamps: {
-                first: [1609502096, 1609588496]
-                second: [1609674896, 1609761296, 1609847696]
+                first: [#timestamp "2021-01-01T11:54:56Z", #timestamp "2021-01-02T11:54:56Z"]
+                second: [#timestamp "2021-01-03T11:54:56Z", #timestamp "2021-01-04T11:54:56Z", #timestamp "2021-01-05T11:54:56Z"]
             }
             enums: {
                 first: ["Foo", "Bar"]

@@ -1,6 +1,6 @@
 // This file defines tests to ensure that implementations support the endpoint
 // trait and other features that modify the host.
-$version: "2.0"
+$version: "2"
 $operationInputSuffix: "Request"
 
 namespace aws.protocoltests.restxml

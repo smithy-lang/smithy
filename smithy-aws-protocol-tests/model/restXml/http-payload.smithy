@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP payload bindings.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httppayload-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restxml
 

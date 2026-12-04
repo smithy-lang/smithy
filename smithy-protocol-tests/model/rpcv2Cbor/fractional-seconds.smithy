@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Cbor
 
@@ -18,9 +18,15 @@ apply FractionalSeconds @httpResponseTests([
         documentation: "Ensures that clients can correctly parse timestamps with fractional seconds"
         protocol: rpcv2Cbor
         code: 200
-        body: "v2hkYXRldGltZcH7Qcw32zgPvnf/"
+        body: #hex """
+            bf                         # map(*)
+               68 6461746574696d65     #   text(8) "datetime"
+               c1                      #   epoch datetime, tag(1)
+                  fb 41cc37db380fbe77  #     float64(946845296.123)
+            ff                         # break
+            """
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        params: { datetime: 946845296.123 }
+        params: { datetime: #timestamp "2000-01-02T20:34:56.123Z" }
         bodyMediaType: "application/cbor"
         appliesTo: "client"
     }

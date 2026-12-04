@@ -1,5 +1,5 @@
 // This file defines tests to ensure that implementations support endpoints with paths
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 

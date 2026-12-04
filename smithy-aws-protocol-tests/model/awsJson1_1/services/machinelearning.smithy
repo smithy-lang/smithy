@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace com.amazonaws.machinelearning
 
@@ -143,7 +143,7 @@ enum DetailsAttributes {
 string DetailsValue
 
 @length(min: 1, max: 64)
-@pattern("^[a-zA-Z0-9_.-]+$")
+@pattern(#re "^[a-zA-Z0-9_.-]+$")
 string EntityId
 
 integer ErrorCode

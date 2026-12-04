@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.corpus
 
@@ -603,7 +603,7 @@ apply smithy.protocoltests.corpus#DefaultTimestamps @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.DefaultTimestamps" }
         requireHeaders: ["Content-Length"]
-        params: { defaultTimestamp: 1609504496, zeroTimestamp: 1614834367 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T12:34:56Z", zeroTimestamp: #timestamp "2021-03-04T05:06:07Z" }
     }
     {
         id: "AwsJson11DefaultTimestampsSerializeExplicitDefaults"
@@ -621,7 +621,7 @@ apply smithy.protocoltests.corpus#DefaultTimestamps @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AwsJson11CorpusTests.DefaultTimestamps" }
         requireHeaders: ["Content-Length"]
-        params: { defaultTimestamp: 1609502096, zeroTimestamp: 0 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T11:54:56Z", zeroTimestamp: 0 }
     }
 ])
 
@@ -637,7 +637,7 @@ apply smithy.protocoltests.corpus#DefaultTimestamps @httpResponseTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
         appliesTo: "client"
-        params: { defaultTimestamp: 1609502096, zeroTimestamp: 0 }
+        params: { defaultTimestamp: #timestamp "2021-01-01T11:54:56Z", zeroTimestamp: 0 }
     }
 ])
 

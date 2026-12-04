@@ -1,5 +1,5 @@
 // This file defines test cases that test list query serialization.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 

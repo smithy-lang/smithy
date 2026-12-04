@@ -2,7 +2,7 @@
 // output shape serialization.
 //
 // TODO: does an operation with no input always send {}? What about no output?
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 

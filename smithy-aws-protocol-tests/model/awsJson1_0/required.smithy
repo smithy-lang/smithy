@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json10
 
@@ -125,7 +125,7 @@ structure RequiredMembersWithDefaultsMixin {
     requiredTimestamp: Timestamp = 1
 
     @required
-    requiredBlob: Blob = "YmxvYg=="
+    requiredBlob: Blob = #b "blob"
 
     @required
     requiredByte: Byte = 1
