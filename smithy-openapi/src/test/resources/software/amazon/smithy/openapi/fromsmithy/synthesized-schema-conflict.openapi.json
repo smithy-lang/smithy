@@ -1,0 +1,51 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "Example",
+        "version": "2026-12-02"
+    },
+    "paths": {
+        "/": {
+            "put": {
+                "operationId": "PutThing",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PutThingRequestContent2"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "PutThing 200 response"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "PutThingRequestContent": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PutThingRequestContent2": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "thing": {
+                        "$ref": "#/components/schemas/PutThingRequestContent"
+                    }
+                }
+            }
+        }
+    }
+}

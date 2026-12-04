@@ -13,6 +13,7 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import software.amazon.smithy.jsonschema.Schema;
 import software.amazon.smithy.model.Model;
 import software.amazon.smithy.model.node.Node;
 import software.amazon.smithy.model.node.ObjectNode;
@@ -523,6 +525,58 @@ public class OpenApiConverterTest {
                 getClass().getResourceAsStream("union-test.openapi.json")));
 
         Node.assertEquals(result, expectedNode);
+    }
+
+    @Test
+    public void synthesizedSchemasDoNotReplaceShapeSchemas() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("synthesized-schema-conflict.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        Node result = OpenApiConverter.create().config(config).convertToNode(model);
+        Node expectedNode = Node.parse(IoUtils.toUtf8String(
+                getClass().getResourceAsStream("synthesized-schema-conflict.openapi.json")));
+
+        Node.assertEquals(result, expectedNode);
+    }
+
+    @Test
+    public void synthesizedSchemaNamesAreUnique() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("synthesized-schema-conflict.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        Schema first = Schema.builder().type("string").build();
+        Schema second = Schema.builder().type("integer").build();
+        List<String> pointers = new ArrayList<>();
+        OpenApiConverter.create()
+                .config(config)
+                .addOpenApiMapper(new OpenApiMapper() {
+                    @Override
+                    public void before(Context<? extends Trait> context, OpenApi.Builder builder) {
+                        pointers.add(context.putSynthesizedSchema("Foo", first));
+                        // An equal schema reuses the existing name.
+                        pointers.add(context.putSynthesizedSchema("Foo", first));
+                        // A different schema gets a unique name.
+                        pointers.add(context.putSynthesizedSchema("Foo", second));
+                        // Names used by the schemas of shapes are not reused.
+                        pointers.add(context.putSynthesizedSchema("PutThingRequestContent", first));
+                    }
+                })
+                .convert(model);
+
+        assertThat(pointers,
+                contains(
+                        "#/components/schemas/Foo",
+                        "#/components/schemas/Foo",
+                        "#/components/schemas/Foo2",
+                        "#/components/schemas/PutThingRequestContent2"));
     }
 
     @Test
