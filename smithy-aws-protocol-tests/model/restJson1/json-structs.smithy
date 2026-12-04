@@ -1,6 +1,6 @@
 // This file defines test cases that serialize synthesized JSON documents
 // in the payload of HTTP requests and responses.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -328,7 +328,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithDateTimeFormat"
@@ -342,7 +342,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithDateTimeOnTargetFormat"
@@ -356,7 +356,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithEpochSecondsFormat"
@@ -370,7 +370,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithEpochSecondsOnTargetFormat"
@@ -384,7 +384,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithHttpDateFormat"
@@ -398,7 +398,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithHttpDateOnTargetFormat"
@@ -412,7 +412,7 @@ apply JsonTimestamps @httpRequestTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 
@@ -428,7 +428,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { normal: 1398796238 }
+        params: { normal: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithDateTimeFormat"
@@ -441,7 +441,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { dateTime: 1398796238 }
+        params: { dateTime: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithDateTimeOnTargetFormat"
@@ -454,7 +454,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { dateTimeOnTarget: 1398796238 }
+        params: { dateTimeOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithEpochSecondsFormat"
@@ -467,7 +467,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { epochSeconds: 1398796238 }
+        params: { epochSeconds: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithEpochSecondsOnTargetFormat"
@@ -480,7 +480,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { epochSecondsOnTarget: 1398796238 }
+        params: { epochSecondsOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithHttpDateFormat"
@@ -493,7 +493,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { httpDate: 1398796238 }
+        params: { httpDate: #timestamp "2014-04-29T18:30:38Z" }
     }
     {
         id: "RestJsonJsonTimestampsWithHttpDateOnTargetFormat"
@@ -506,7 +506,7 @@ apply JsonTimestamps @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/json" }
-        params: { httpDateOnTarget: 1398796238 }
+        params: { httpDateOnTarget: #timestamp "2014-04-29T18:30:38Z" }
     }
 ])
 

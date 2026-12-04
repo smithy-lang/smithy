@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.corpus
 
@@ -267,7 +267,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { epochSecondsMember: 1609502096.123 }
+        params: { epochSecondsMember: #timestamp "2021-01-01T11:54:56.123Z" }
         appliesTo: "client"
         tags: ["timestamp-fractional-seconds"]
     }
@@ -658,7 +658,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { dateTimeMember: 1609504496 }
+        params: { dateTimeMember: #timestamp "2021-01-01T12:34:56Z" }
         appliesTo: "client"
     }
     {
@@ -675,7 +675,7 @@ apply smithy.protocoltests.corpus#ScalarMembers @httpResponseTests([
             }"""
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { dateTimeMember: 1609504496 }
+        params: { dateTimeMember: #timestamp "2021-01-01T12:34:56Z" }
         appliesTo: "client"
     }
 ])

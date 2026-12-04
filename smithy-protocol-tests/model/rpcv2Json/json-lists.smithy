@@ -1,5 +1,5 @@
 // This file defines test cases that serialize lists in JSON documents.
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Json
 
@@ -105,7 +105,7 @@ apply RpcV2JsonLists @httpRequestTests([
             stringSet: ["foo", "bar"]
             integerList: [1, 2]
             booleanList: [true, false]
-            timestampList: [1398796238, 1398796238]
+            timestampList: [#timestamp "2014-04-29T18:30:38Z", #timestamp "2014-04-29T18:30:38Z"]
             enumList: ["Foo", "0"]
             intEnumList: [1, 2]
             nestedStringList: [
@@ -212,7 +212,7 @@ apply RpcV2JsonLists @httpResponseTests([
             stringSet: ["foo", "bar"]
             integerList: [1, 2]
             booleanList: [true, false]
-            timestampList: [1398796238, 1398796238]
+            timestampList: [#timestamp "2014-04-29T18:30:38Z", #timestamp "2014-04-29T18:30:38Z"]
             enumList: ["Foo", "0"]
             intEnumList: [1, 2]
             nestedStringList: [

@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.rpcv2Cbor
 
@@ -19,7 +19,62 @@ apply OperationWithDefaults @httpRequestTests([
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
         bodyMediaType: "application/cbor"
-        body: "v2hkZWZhdWx0c79tZGVmYXVsdFN0cmluZ2JoaW5kZWZhdWx0Qm9vbGVhbvVrZGVmYXVsdExpc3Sf/3BkZWZhdWx0VGltZXN0YW1wwQBrZGVmYXVsdEJsb2JDYWJja2RlZmF1bHRCeXRlAWxkZWZhdWx0U2hvcnQBbmRlZmF1bHRJbnRlZ2VyCmtkZWZhdWx0TG9uZxhkbGRlZmF1bHRGbG9hdPo/gAAAbWRlZmF1bHREb3VibGX6P4AAAGpkZWZhdWx0TWFwv/9rZGVmYXVsdEVudW1jRk9PbmRlZmF1bHRJbnRFbnVtAWtlbXB0eVN0cmluZ2BsZmFsc2VCb29sZWFu9GllbXB0eUJsb2JAaHplcm9CeXRlAGl6ZXJvU2hvcnQAa3plcm9JbnRlZ2VyAGh6ZXJvTG9uZwBpemVyb0Zsb2F0+gAAAABqemVyb0RvdWJsZfoAAAAA//8="
+        body: #hex """
+            bf                                         # map(*)
+               68 64656661756c7473                     #   text(8) "defaults"
+               bf                                      #   map(*)
+                  6d 64656661756c74537472696e67        #     text(13) "defaultString"
+                  62 6869                              #     text(2) "hi"
+                  6e 64656661756c74426f6f6c65616e      #     text(14) "defaultBoolean"
+                  f5                                   #     true
+                  6b 64656661756c744c697374            #     text(11) "defaultList"
+                  9f                                   #     array(*)
+                  ff                                   #     break
+                  70 64656661756c7454696d657374616d70  #     text(16) "defaultTimestamp"
+                  c1                                   #     epoch datetime, tag(1)
+                     00                                #       unsigned(0)
+                  6b 64656661756c74426c6f62            #     text(11) "defaultBlob"
+                  43 616263                            #     bytes(3) "abc"
+                  6b 64656661756c7442797465            #     text(11) "defaultByte"
+                  01                                   #     unsigned(1)
+                  6c 64656661756c7453686f7274          #     text(12) "defaultShort"
+                  01                                   #     unsigned(1)
+                  6e 64656661756c74496e7465676572      #     text(14) "defaultInteger"
+                  0a                                   #     unsigned(10)
+                  6b 64656661756c744c6f6e67            #     text(11) "defaultLong"
+                  18 64                                #     unsigned(100)
+                  6c 64656661756c74466c6f6174          #     text(12) "defaultFloat"
+                  fa 3f800000                          #     float32(1.0)
+                  6d 64656661756c74446f75626c65        #     text(13) "defaultDouble"
+                  fa 3f800000                          #     float32(1.0)
+                  6a 64656661756c744d6170              #     text(10) "defaultMap"
+                  bf                                   #     map(*)
+                  ff                                   #     break
+                  6b 64656661756c74456e756d            #     text(11) "defaultEnum"
+                  63 464f4f                            #     text(3) "FOO"
+                  6e 64656661756c74496e74456e756d      #     text(14) "defaultIntEnum"
+                  01                                   #     unsigned(1)
+                  6b 656d707479537472696e67            #     text(11) "emptyString"
+                  60                                   #     text(0) ""
+                  6c 66616c7365426f6f6c65616e          #     text(12) "falseBoolean"
+                  f4                                   #     false
+                  69 656d707479426c6f62                #     text(9) "emptyBlob"
+                  40                                   #     bytes(0) ""
+                  68 7a65726f42797465                  #     text(8) "zeroByte"
+                  00                                   #     unsigned(0)
+                  69 7a65726f53686f7274                #     text(9) "zeroShort"
+                  00                                   #     unsigned(0)
+                  6b 7a65726f496e7465676572            #     text(11) "zeroInteger"
+                  00                                   #     unsigned(0)
+                  68 7a65726f4c6f6e67                  #     text(8) "zeroLong"
+                  00                                   #     unsigned(0)
+                  69 7a65726f466c6f6174                #     text(9) "zeroFloat"
+                  fa 00000000                          #     float32(0.0)
+                  6a 7a65726f446f75626c65              #     text(10) "zeroDouble"
+                  fa 00000000                          #     float32(0.0)
+               ff                                      #   break
+            ff                                         # break
+            """
         params: {
             defaults: {}
         }
@@ -35,7 +90,7 @@ apply OperationWithDefaults @httpRequestTests([
         uri: "/service/RpcV2Protocol/operation/OperationWithDefaults"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
-        body: "v/8="
+        body: #hex "bf ff"
         params: {}
     }
     {
@@ -49,7 +104,62 @@ apply OperationWithDefaults @httpRequestTests([
         uri: "/service/RpcV2Protocol/operation/OperationWithDefaults"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
-        body: "v2hkZWZhdWx0c7dtZGVmYXVsdFN0cmluZ2NieWVuZGVmYXVsdEJvb2xlYW71a2RlZmF1bHRMaXN0gWFhcGRlZmF1bHRUaW1lc3RhbXDB+z/wAAAAAAAAa2RlZmF1bHRCbG9iQmhpa2RlZmF1bHRCeXRlAmxkZWZhdWx0U2hvcnQCbmRlZmF1bHRJbnRlZ2VyFGtkZWZhdWx0TG9uZxjIbGRlZmF1bHRGbG9hdPpAAAAAbWRlZmF1bHREb3VibGX7QAAAAAAAAABqZGVmYXVsdE1hcKFkbmFtZWRKYWNra2RlZmF1bHRFbnVtY0JBUm5kZWZhdWx0SW50RW51bQJrZW1wdHlTdHJpbmdjZm9vbGZhbHNlQm9vbGVhbvVpZW1wdHlCbG9iQmhpaHplcm9CeXRlAWl6ZXJvU2hvcnQBa3plcm9JbnRlZ2VyAWh6ZXJvTG9uZwFpemVyb0Zsb2F0+j+AAABqemVyb0RvdWJsZfs/8AAAAAAAAP8="
+        body: #hex """
+            bf                                         # map(*)
+               68 64656661756c7473                     #   text(8) "defaults"
+               b7                                      #   map(23)
+                  6d 64656661756c74537472696e67        #     text(13) "defaultString"
+                  63 627965                            #     text(3) "bye"
+                  6e 64656661756c74426f6f6c65616e      #     text(14) "defaultBoolean"
+                  f5                                   #     true
+                  6b 64656661756c744c697374            #     text(11) "defaultList"
+                  81                                   #     array(1)
+                     61 61                             #       text(1) "a"
+                  70 64656661756c7454696d657374616d70  #     text(16) "defaultTimestamp"
+                  c1                                   #     epoch datetime, tag(1)
+                     fb 3ff0000000000000               #       float64(1.0)
+                  6b 64656661756c74426c6f62            #     text(11) "defaultBlob"
+                  42 6869                              #     bytes(2) "hi"
+                  6b 64656661756c7442797465            #     text(11) "defaultByte"
+                  02                                   #     unsigned(2)
+                  6c 64656661756c7453686f7274          #     text(12) "defaultShort"
+                  02                                   #     unsigned(2)
+                  6e 64656661756c74496e7465676572      #     text(14) "defaultInteger"
+                  14                                   #     unsigned(20)
+                  6b 64656661756c744c6f6e67            #     text(11) "defaultLong"
+                  18 c8                                #     unsigned(200)
+                  6c 64656661756c74466c6f6174          #     text(12) "defaultFloat"
+                  fa 40000000                          #     float32(2.0)
+                  6d 64656661756c74446f75626c65        #     text(13) "defaultDouble"
+                  fb 4000000000000000                  #     float64(2.0)
+                  6a 64656661756c744d6170              #     text(10) "defaultMap"
+                  a1                                   #     map(1)
+                     64 6e616d65                       #       text(4) "name"
+                     64 4a61636b                       #       text(4) "Jack"
+                  6b 64656661756c74456e756d            #     text(11) "defaultEnum"
+                  63 424152                            #     text(3) "BAR"
+                  6e 64656661756c74496e74456e756d      #     text(14) "defaultIntEnum"
+                  02                                   #     unsigned(2)
+                  6b 656d707479537472696e67            #     text(11) "emptyString"
+                  63 666f6f                            #     text(3) "foo"
+                  6c 66616c7365426f6f6c65616e          #     text(12) "falseBoolean"
+                  f5                                   #     true
+                  69 656d707479426c6f62                #     text(9) "emptyBlob"
+                  42 6869                              #     bytes(2) "hi"
+                  68 7a65726f42797465                  #     text(8) "zeroByte"
+                  01                                   #     unsigned(1)
+                  69 7a65726f53686f7274                #     text(9) "zeroShort"
+                  01                                   #     unsigned(1)
+                  6b 7a65726f496e7465676572            #     text(11) "zeroInteger"
+                  01                                   #     unsigned(1)
+                  68 7a65726f4c6f6e67                  #     text(8) "zeroLong"
+                  01                                   #     unsigned(1)
+                  69 7a65726f466c6f6174                #     text(9) "zeroFloat"
+                  fa 3f800000                          #     float32(1.0)
+                  6a 7a65726f446f75626c65              #     text(10) "zeroDouble"
+                  fb 3ff0000000000000                  #     float64(1.0)
+            ff                                         # break
+            """
         params: {
             defaults: {
                 defaultString: "bye"
@@ -89,7 +199,12 @@ apply OperationWithDefaults @httpRequestTests([
         uri: "/service/RpcV2Protocol/operation/OperationWithDefaults"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
-        body: "v2hkZWZhdWx0c6D/"
+        body: #hex """
+            bf                      # map(*)
+               68 64656661756c7473  #   text(8) "defaults"
+               a0                   #   map(0)
+            ff                      # break
+            """
         params: {
             defaults: {
                 defaultString: "hi"
@@ -131,7 +246,14 @@ apply OperationWithDefaults @httpRequestTests([
         uri: "/service/RpcV2Protocol/operation/OperationWithDefaults"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
-        body: "v290b3BMZXZlbERlZmF1bHRiaGl0b3RoZXJUb3BMZXZlbERlZmF1bHQA/w=="
+        body: #hex """
+            bf                                              # map(*)
+               6f 746f704c6576656c44656661756c74            #   text(15) "topLevelDefault"
+               62 6869                                      #   text(2) "hi"
+               74 6f74686572546f704c6576656c44656661756c74  #   text(20) "otherTopLevelDefault"
+               00                                           #   unsigned(0)
+            ff                                              # break
+            """
         params: { topLevelDefault: "hi", otherTopLevelDefault: 0 }
     }
     {
@@ -145,7 +267,12 @@ apply OperationWithDefaults @httpRequestTests([
         uri: "/service/RpcV2Protocol/operation/OperationWithDefaults"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor", Accept: "application/cbor" }
         requireHeaders: ["Content-Length"]
-        body: "v3ZjbGllbnRPcHRpb25hbERlZmF1bHRzoP8="
+        body: #hex """
+            bf                                                  # map(*)
+               76 636c69656e744f7074696f6e616c44656661756c7473  #   text(22) "clientOptionalDefaults"
+               a0                                               #   map(0)
+            ff                                                  # break
+            """
         params: {
             clientOptionalDefaults: {}
         }
@@ -162,7 +289,7 @@ apply OperationWithDefaults @httpResponseTests([
         code: 200
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        body: "v/8="
+        body: #hex "bf ff"
         params: {
             defaultString: "hi"
             defaultBoolean: true
@@ -198,7 +325,60 @@ apply OperationWithDefaults @httpResponseTests([
         code: 200
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        body: "v21kZWZhdWx0U3RyaW5nY2J5ZW5kZWZhdWx0Qm9vbGVhbvRrZGVmYXVsdExpc3SBYWFwZGVmYXVsdFRpbWVzdGFtcMH7QAAAAAAAAABrZGVmYXVsdEJsb2JCaGlrZGVmYXVsdEJ5dGUCbGRlZmF1bHRTaG9ydAJuZGVmYXVsdEludGVnZXIUa2RlZmF1bHRMb25nGMhsZGVmYXVsdEZsb2F0+kAAAABtZGVmYXVsdERvdWJsZftAAAAAAAAAAGpkZWZhdWx0TWFwoWRuYW1lZEphY2trZGVmYXVsdEVudW1jQkFSbmRlZmF1bHRJbnRFbnVtAmtlbXB0eVN0cmluZ2Nmb29sZmFsc2VCb29sZWFu9WllbXB0eUJsb2JCaGloemVyb0J5dGUBaXplcm9TaG9ydAFremVyb0ludGVnZXIBaHplcm9Mb25nAWl6ZXJvRmxvYXT6P4AAAGp6ZXJvRG91Ymxl+z/wAAAAAAAA/w=="
+        body: #hex """
+            bf                                      # map(*)
+               6d 64656661756c74537472696e67        #   text(13) "defaultString"
+               63 627965                            #   text(3) "bye"
+               6e 64656661756c74426f6f6c65616e      #   text(14) "defaultBoolean"
+               f4                                   #   false
+               6b 64656661756c744c697374            #   text(11) "defaultList"
+               81                                   #   array(1)
+                  61 61                             #     text(1) "a"
+               70 64656661756c7454696d657374616d70  #   text(16) "defaultTimestamp"
+               c1                                   #   epoch datetime, tag(1)
+                  fb 4000000000000000               #     float64(2.0)
+               6b 64656661756c74426c6f62            #   text(11) "defaultBlob"
+               42 6869                              #   bytes(2) "hi"
+               6b 64656661756c7442797465            #   text(11) "defaultByte"
+               02                                   #   unsigned(2)
+               6c 64656661756c7453686f7274          #   text(12) "defaultShort"
+               02                                   #   unsigned(2)
+               6e 64656661756c74496e7465676572      #   text(14) "defaultInteger"
+               14                                   #   unsigned(20)
+               6b 64656661756c744c6f6e67            #   text(11) "defaultLong"
+               18 c8                                #   unsigned(200)
+               6c 64656661756c74466c6f6174          #   text(12) "defaultFloat"
+               fa 40000000                          #   float32(2.0)
+               6d 64656661756c74446f75626c65        #   text(13) "defaultDouble"
+               fb 4000000000000000                  #   float64(2.0)
+               6a 64656661756c744d6170              #   text(10) "defaultMap"
+               a1                                   #   map(1)
+                  64 6e616d65                       #     text(4) "name"
+                  64 4a61636b                       #     text(4) "Jack"
+               6b 64656661756c74456e756d            #   text(11) "defaultEnum"
+               63 424152                            #   text(3) "BAR"
+               6e 64656661756c74496e74456e756d      #   text(14) "defaultIntEnum"
+               02                                   #   unsigned(2)
+               6b 656d707479537472696e67            #   text(11) "emptyString"
+               63 666f6f                            #   text(3) "foo"
+               6c 66616c7365426f6f6c65616e          #   text(12) "falseBoolean"
+               f5                                   #   true
+               69 656d707479426c6f62                #   text(9) "emptyBlob"
+               42 6869                              #   bytes(2) "hi"
+               68 7a65726f42797465                  #   text(8) "zeroByte"
+               01                                   #   unsigned(1)
+               69 7a65726f53686f7274                #   text(9) "zeroShort"
+               01                                   #   unsigned(1)
+               6b 7a65726f496e7465676572            #   text(11) "zeroInteger"
+               01                                   #   unsigned(1)
+               68 7a65726f4c6f6e67                  #   text(8) "zeroLong"
+               01                                   #   unsigned(1)
+               69 7a65726f466c6f6174                #   text(9) "zeroFloat"
+               fa 3f800000                          #   float32(1.0)
+               6a 7a65726f446f75626c65              #   text(10) "zeroDouble"
+               fb 3ff0000000000000                  #   float64(1.0)
+            ff                                      # break
+            """
         params: {
             defaultString: "bye"
             defaultBoolean: false
@@ -234,7 +414,57 @@ apply OperationWithDefaults @httpResponseTests([
         code: 200
         bodyMediaType: "application/cbor"
         headers: { "smithy-protocol": "rpc-v2-cbor", "Content-Type": "application/cbor" }
-        body: "v21kZWZhdWx0U3RyaW5nYmhpbmRlZmF1bHRCb29sZWFu9WtkZWZhdWx0TGlzdIBwZGVmYXVsdFRpbWVzdGFtcMH7AAAAAAAAAABrZGVmYXVsdEJsb2JDYWJja2RlZmF1bHRCeXRlAWxkZWZhdWx0U2hvcnQBbmRlZmF1bHRJbnRlZ2VyCmtkZWZhdWx0TG9uZxhkbGRlZmF1bHRGbG9hdPo/gAAAbWRlZmF1bHREb3VibGX7P/AAAAAAAABqZGVmYXVsdE1hcKBrZGVmYXVsdEVudW1jRk9PbmRlZmF1bHRJbnRFbnVtAWtlbXB0eVN0cmluZ2BsZmFsc2VCb29sZWFu9GllbXB0eUJsb2JAaHplcm9CeXRlAGl6ZXJvU2hvcnQAa3plcm9JbnRlZ2VyAGh6ZXJvTG9uZwBpemVyb0Zsb2F0+gAAAABqemVyb0RvdWJsZfsAAAAAAAAAAP8="
+        body: #hex """
+            bf                                      # map(*)
+               6d 64656661756c74537472696e67        #   text(13) "defaultString"
+               62 6869                              #   text(2) "hi"
+               6e 64656661756c74426f6f6c65616e      #   text(14) "defaultBoolean"
+               f5                                   #   true
+               6b 64656661756c744c697374            #   text(11) "defaultList"
+               80                                   #   array(0)
+               70 64656661756c7454696d657374616d70  #   text(16) "defaultTimestamp"
+               c1                                   #   epoch datetime, tag(1)
+                  fb 0000000000000000               #     float64(0.0)
+               6b 64656661756c74426c6f62            #   text(11) "defaultBlob"
+               43 616263                            #   bytes(3) "abc"
+               6b 64656661756c7442797465            #   text(11) "defaultByte"
+               01                                   #   unsigned(1)
+               6c 64656661756c7453686f7274          #   text(12) "defaultShort"
+               01                                   #   unsigned(1)
+               6e 64656661756c74496e7465676572      #   text(14) "defaultInteger"
+               0a                                   #   unsigned(10)
+               6b 64656661756c744c6f6e67            #   text(11) "defaultLong"
+               18 64                                #   unsigned(100)
+               6c 64656661756c74466c6f6174          #   text(12) "defaultFloat"
+               fa 3f800000                          #   float32(1.0)
+               6d 64656661756c74446f75626c65        #   text(13) "defaultDouble"
+               fb 3ff0000000000000                  #   float64(1.0)
+               6a 64656661756c744d6170              #   text(10) "defaultMap"
+               a0                                   #   map(0)
+               6b 64656661756c74456e756d            #   text(11) "defaultEnum"
+               63 464f4f                            #   text(3) "FOO"
+               6e 64656661756c74496e74456e756d      #   text(14) "defaultIntEnum"
+               01                                   #   unsigned(1)
+               6b 656d707479537472696e67            #   text(11) "emptyString"
+               60                                   #   text(0) ""
+               6c 66616c7365426f6f6c65616e          #   text(12) "falseBoolean"
+               f4                                   #   false
+               69 656d707479426c6f62                #   text(9) "emptyBlob"
+               40                                   #   bytes(0) ""
+               68 7a65726f42797465                  #   text(8) "zeroByte"
+               00                                   #   unsigned(0)
+               69 7a65726f53686f7274                #   text(9) "zeroShort"
+               00                                   #   unsigned(0)
+               6b 7a65726f496e7465676572            #   text(11) "zeroInteger"
+               00                                   #   unsigned(0)
+               68 7a65726f4c6f6e67                  #   text(8) "zeroLong"
+               00                                   #   unsigned(0)
+               69 7a65726f466c6f6174                #   text(9) "zeroFloat"
+               fa 00000000                          #   float32(0.0)
+               6a 7a65726f446f75626c65              #   text(10) "zeroDouble"
+               fb 0000000000000000                  #   float64(0.0)
+            ff                                      # break
+            """
         params: {}
     }
 ])
@@ -265,7 +495,7 @@ structure DefaultsMixin {
     defaultBoolean: Boolean = true
     defaultList: TestStringList = []
     defaultTimestamp: Timestamp = 0
-    defaultBlob: Blob = "YWJj"
+    defaultBlob: Blob = #b "abc"
     defaultByte: Byte = 1
     defaultShort: Short = 1
     defaultInteger: Integer = 10
@@ -277,7 +507,7 @@ structure DefaultsMixin {
     defaultIntEnum: TestIntEnum = 1
     emptyString: String = ""
     falseBoolean: Boolean = false
-    emptyBlob: Blob = ""
+    emptyBlob: Blob = #b ""
     zeroByte: Byte = 0
     zeroShort: Short = 0
     zeroInteger: Integer = 0

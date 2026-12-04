@@ -22,7 +22,7 @@
 // be used to identify the request that caused the failure.
 //
 // See: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-api-responses.html#sqs-api-error-response-structure
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.query
 

@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP streaming bindings.
 // See: https://smithy.io/2.0/spec/streaming.html
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -71,7 +71,7 @@ structure StreamingTraitsInputOutput {
     foo: String
 
     @httpPayload
-    blob: StreamingBlob = ""
+    blob: StreamingBlob = #b ""
 }
 
 @streaming
@@ -119,7 +119,7 @@ structure StreamingTraitsRequireLengthInput {
     foo: String
 
     @httpPayload
-    blob: FiniteStreamingBlob = ""
+    blob: FiniteStreamingBlob = #b ""
 }
 
 @streaming
@@ -168,7 +168,7 @@ structure StreamingTraitsWithMediaTypeInputOutput {
     foo: String
 
     @httpPayload
-    blob: StreamingTextPlainBlob = ""
+    blob: StreamingTextPlainBlob = #b ""
 }
 
 @streaming

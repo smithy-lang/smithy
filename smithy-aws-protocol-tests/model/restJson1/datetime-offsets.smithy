@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -26,7 +26,7 @@ apply DatetimeOffsets @httpResponseTests([
                       "datetime": "2019-12-16T22:48:18-01:00"
                   }
             """
-        params: { datetime: 1576540098 }
+        params: { datetime: #timestamp "2019-12-16T23:48:18Z" }
         bodyMediaType: "application/json"
         appliesTo: "client"
     }
@@ -41,7 +41,7 @@ apply DatetimeOffsets @httpResponseTests([
                       "datetime": "2019-12-17T00:48:18+01:00"
                   }
             """
-        params: { datetime: 1576540098 }
+        params: { datetime: #timestamp "2019-12-16T23:48:18Z" }
         bodyMediaType: "application/json"
         appliesTo: "client"
     }

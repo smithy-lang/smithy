@@ -1,7 +1,7 @@
 // This file defines test cases that serialize structures. Over time this
 // will take over much of what is in kitchen-sink as it gets refactored
 // to not put everything into such a small number of tests.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json
 

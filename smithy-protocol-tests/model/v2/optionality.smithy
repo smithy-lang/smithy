@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace smithy.protocoltests.corpus
 
@@ -36,7 +36,7 @@ structure DefaultScalarsMixin {
     defaultFloat: Float = 1.25
     defaultDouble: Double = 2.25
     defaultString: String = "default"
-    defaultBlob: Blob = "ZGVmYXVsdA=="
+    defaultBlob: Blob = #b "default"
     defaultEnum: CorpusStringEnum = "Foo"
     defaultIntEnum: CorpusIntEnum = 1
     zeroBoolean: Boolean = false
@@ -47,7 +47,7 @@ structure DefaultScalarsMixin {
     zeroFloat: Float = 0
     zeroDouble: Double = 0
     emptyString: String = ""
-    emptyBlob: Blob = ""
+    emptyBlob: Blob = #b ""
 }
 
 operation DefaultTimestamps {
@@ -61,7 +61,7 @@ structure DefaultTimestampsOutput with [DefaultTimestampsMixin] {}
 
 @mixin
 structure DefaultTimestampsMixin {
-    defaultTimestamp: NoFormatTimestamp = 1609502096
+    defaultTimestamp: NoFormatTimestamp = #timestamp "2021-01-01T11:54:56Z"
     zeroTimestamp: NoFormatTimestamp = 0
 }
 

@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson.validation
 
@@ -60,7 +60,7 @@ apply MalformedLength @httpMalformedRequestTests([
             }
         }
         testParameters: {
-            value: ["YQ==", "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXo="]
+            value: [#b "a", #b "abcdefghijklmnopqrstuvwxyz"]
             inputLength: ["1", "26"]
         }
     }
@@ -344,7 +344,7 @@ apply MalformedLengthOverride @httpMalformedRequestTests([
             }
         }
         testParameters: {
-            value: ["YWJj", "YWJjZGVmZw=="]
+            value: [#b "abc", #b "abcdefg"]
             inputLength: ["3", "7"]
         }
     }

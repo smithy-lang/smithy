@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson.validation
 
@@ -49,5 +49,5 @@ structure SensitiveValidationInput {
 }
 
 @sensitive
-@pattern("^[a-m]+$")
+@pattern(#re "^[a-m]+$")
 string SensitivePatternString

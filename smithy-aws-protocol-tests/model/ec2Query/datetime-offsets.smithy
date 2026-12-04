@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 
@@ -28,7 +28,7 @@ apply DatetimeOffsets @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { datetime: 1576540098 }
+        params: { datetime: #timestamp "2019-12-16T23:48:18Z" }
     }
     {
         id: "Ec2QueryDateTimeWithPositiveOffset"
@@ -44,7 +44,7 @@ apply DatetimeOffsets @httpResponseTests([
             """
         bodyMediaType: "application/xml"
         headers: { "Content-Type": "text/xml;charset=UTF-8" }
-        params: { datetime: 1576540098 }
+        params: { datetime: #timestamp "2019-12-16T23:48:18Z" }
     }
 ])
 

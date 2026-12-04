@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -25,7 +25,7 @@ apply FractionalSeconds @httpResponseTests([
                       "datetime": "2000-01-02T20:34:56.123Z"
                   }
             """
-        params: { datetime: 946845296.123 }
+        params: { datetime: #timestamp "2000-01-02T20:34:56.123Z" }
         bodyMediaType: "application/json"
         appliesTo: "client"
     }

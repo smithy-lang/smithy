@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json
 
@@ -125,7 +125,7 @@ use smithy.test#httpResponseTests
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "JsonProtocol.KitchenSinkOperation" }
         requireHeaders: ["Content-Length"]
-        params: { Timestamp: 946845296 }
+        params: { Timestamp: #timestamp "2000-01-02T20:34:56Z" }
         method: "POST"
         uri: "/"
     }
@@ -137,7 +137,7 @@ use smithy.test#httpResponseTests
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "JsonProtocol.KitchenSinkOperation" }
         requireHeaders: ["Content-Length"]
-        params: { Iso8601Timestamp: 946845296 }
+        params: { Iso8601Timestamp: #timestamp "2000-01-02T20:34:56Z" }
         method: "POST"
         uri: "/"
     }
@@ -149,7 +149,7 @@ use smithy.test#httpResponseTests
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "JsonProtocol.KitchenSinkOperation" }
         requireHeaders: ["Content-Length"]
-        params: { HttpdateTimestamp: 946845296 }
+        params: { HttpdateTimestamp: #timestamp "2000-01-02T20:34:56Z" }
         method: "POST"
         uri: "/"
     }
@@ -161,7 +161,7 @@ use smithy.test#httpResponseTests
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "JsonProtocol.KitchenSinkOperation" }
         requireHeaders: ["Content-Length"]
-        params: { UnixTimestamp: 946845296 }
+        params: { UnixTimestamp: #timestamp "2000-01-02T20:34:56Z" }
         method: "POST"
         uri: "/"
     }
@@ -536,7 +536,7 @@ use smithy.test#httpResponseTests
         body: "{\"Timestamp\":946845296}"
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { Timestamp: 946845296 }
+        params: { Timestamp: #timestamp "2000-01-02T20:34:56Z" }
         code: 200
     }
     {
@@ -546,7 +546,7 @@ use smithy.test#httpResponseTests
         body: "{\"Iso8601Timestamp\":\"2000-01-02T20:34:56Z\"}"
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { Iso8601Timestamp: 946845296 }
+        params: { Iso8601Timestamp: #timestamp "2000-01-02T20:34:56Z" }
         code: 200
     }
     {
@@ -556,7 +556,7 @@ use smithy.test#httpResponseTests
         body: "{\"HttpdateTimestamp\":\"Sun, 02 Jan 2000 20:34:56 GMT\"}"
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.1" }
-        params: { HttpdateTimestamp: 946845296 }
+        params: { HttpdateTimestamp: #timestamp "2000-01-02T20:34:56Z" }
         code: 200
     }
     {

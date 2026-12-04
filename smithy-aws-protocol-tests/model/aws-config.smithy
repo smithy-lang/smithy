@@ -2,7 +2,7 @@
 // testing certain behaviors. This isn't an exhaustive listing of all possible
 // configuration settings. See the following for a more comprehensive overview:
 // https://docs.aws.amazon.com/credref/latest/refdocs/overview.html
-$version: "2.0"
+$version: "2"
 
 metadata suppressions = [
     {

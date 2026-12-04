@@ -1,5 +1,5 @@
 // This file defines test cases that serialize structures.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json10
 

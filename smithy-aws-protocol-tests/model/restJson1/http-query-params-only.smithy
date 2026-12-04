@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP query params behavior when no other query parameters exist.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httpqueryparams-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 

@@ -1,5 +1,5 @@
 // This file defines test cases that serialize unions.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json10
 
@@ -131,7 +131,7 @@ apply JsonUnions @httpRequestTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "JsonRpc10.JsonUnions" }
         params: {
-            contents: { timestampValue: 1398796238 }
+            contents: { timestampValue: #timestamp "2014-04-29T18:30:38Z" }
         }
     }
     {
@@ -320,7 +320,7 @@ apply JsonUnions @httpResponseTests([
         bodyMediaType: "application/json"
         headers: { "Content-Type": "application/x-amz-json-1.0" }
         params: {
-            contents: { timestampValue: 1398796238 }
+            contents: { timestampValue: #timestamp "2014-04-29T18:30:38Z" }
         }
     }
     {

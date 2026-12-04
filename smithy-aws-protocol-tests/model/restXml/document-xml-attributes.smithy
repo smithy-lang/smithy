@@ -1,5 +1,5 @@
 // This file defines test cases that serialize XML attributes.
-$version: "2.0"
+$version: "2"
 $operationInputSuffix: "Request"
 $operationOutputSuffix: "Response"
 

@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson.validation
 
@@ -355,7 +355,7 @@ structure MalformedPatternInput {
 }
 
 structure MalformedPatternOverrideInput {
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     string: PatternString
 
     list: PatternListOverride
@@ -365,10 +365,10 @@ structure MalformedPatternOverrideInput {
     union: PatternUnionOverride
 }
 
-@pattern("^[a-m]+$")
+@pattern(#re "^[a-m]+$")
 string PatternString
 
-@pattern("^([0-9]+)+$")
+@pattern(#re "^([0-9]+)+$")
 string EvilString
 
 list PatternList {
@@ -376,7 +376,7 @@ list PatternList {
 }
 
 list PatternListOverride {
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     member: PatternString
 }
 
@@ -386,10 +386,10 @@ map PatternMap {
 }
 
 map PatternMapOverride {
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     key: PatternString
 
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     value: PatternString
 }
 
@@ -399,9 +399,9 @@ union PatternUnion {
 }
 
 union PatternUnionOverride {
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     first: PatternString
 
-    @pattern("^[g-m]+$")
+    @pattern(#re "^[g-m]+$")
     second: PatternString
 }

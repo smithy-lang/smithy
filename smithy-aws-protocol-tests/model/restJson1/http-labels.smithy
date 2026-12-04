@@ -1,6 +1,6 @@
 // This file defines test cases that test HTTP URI label bindings.
 // See: https://smithy.io/2.0/spec/http-bindings.html#httplabel-trait
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.restjson
 
@@ -29,7 +29,16 @@ apply HttpRequestWithLabels @httpRequestTests([
         method: "GET"
         uri: "/HttpRequestWithLabels/string/1/2/3/4.1/5.1/true/2019-12-16T23%3A48%3A18Z"
         body: ""
-        params: { string: "string", short: 1, integer: 2, long: 3, float: 4.1, double: 5.1, boolean: true, timestamp: 1576540098 }
+        params: {
+            string: "string"
+            short: 1
+            integer: 2
+            long: 3
+            float: 4.1
+            double: 5.1
+            boolean: true
+            timestamp: #timestamp "2019-12-16T23:48:18Z"
+        }
     }
     {
         id: "RestJsonHttpRequestLabelEscaping"
@@ -46,7 +55,7 @@ apply HttpRequestWithLabels @httpRequestTests([
             float: 4.1
             double: 5.1
             boolean: true
-            timestamp: 1576540098
+            timestamp: #timestamp "2019-12-16T23:48:18Z"
         }
     }
 ])
@@ -115,13 +124,13 @@ apply HttpRequestWithLabelsAndTimestampFormat @httpRequestTests([
             /2019-12-16T23%3A48%3A18Z"""
         body: ""
         params: {
-            memberEpochSeconds: 1576540098
-            memberHttpDate: 1576540098
-            memberDateTime: 1576540098
-            defaultFormat: 1576540098
-            targetEpochSeconds: 1576540098
-            targetHttpDate: 1576540098
-            targetDateTime: 1576540098
+            memberEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            memberHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            memberDateTime: #timestamp "2019-12-16T23:48:18Z"
+            defaultFormat: #timestamp "2019-12-16T23:48:18Z"
+            targetEpochSeconds: #timestamp "2019-12-16T23:48:18Z"
+            targetHttpDate: #timestamp "2019-12-16T23:48:18Z"
+            targetDateTime: #timestamp "2019-12-16T23:48:18Z"
         }
     }
 ])

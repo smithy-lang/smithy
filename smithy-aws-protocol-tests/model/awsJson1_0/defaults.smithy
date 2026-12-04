@@ -1,4 +1,4 @@
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.json10
 
@@ -412,7 +412,7 @@ structure DefaultsMixin {
     defaultDocumentList: Document = []
     defaultNullDocument: Document = null
     defaultTimestamp: Timestamp = 0
-    defaultBlob: Blob = "YWJj"
+    defaultBlob: Blob = #b "abc"
     defaultByte: Byte = 1
     defaultShort: Short = 1
     defaultInteger: Integer = 10
@@ -424,7 +424,7 @@ structure DefaultsMixin {
     defaultIntEnum: TestIntEnum = 1
     emptyString: String = ""
     falseBoolean: Boolean = false
-    emptyBlob: Blob = ""
+    emptyBlob: Blob = #b ""
     zeroByte: Byte = 0
     zeroShort: Short = 0
     zeroInteger: Integer = 0

@@ -23,7 +23,7 @@
 //
 // EC2 errors have an additional level of nesting. See xml-errors.smithy
 // for details.
-$version: "2.0"
+$version: "2"
 
 namespace aws.protocoltests.ec2
 
