@@ -1,0 +1,7 @@
+{
+  "type": "bugfix",
+  "description": "Lowered the Maven request timeout in the CLI from 30 minutes to 30 seconds, so dependency resolution fails and retries instead of waiting when a repository stops sending data.",
+  "pull_requests": [
+    "[#3407](https://github.com/smithy-lang/smithy/pull/3407)"
+  ]
+}
