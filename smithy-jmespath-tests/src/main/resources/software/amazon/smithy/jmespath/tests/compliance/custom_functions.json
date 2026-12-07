@@ -130,6 +130,11 @@
       "result": true
     },
     {
+      "comment": "requires does not evaluate the predicate on a failed call",
+      "expression": "requires(failCall, &(length(output.items) > `0`))",
+      "result": true
+    },
+    {
       "comment": "requires requires exactly two arguments",
       "expression": "requires(successCall)",
       "error": "invalid-arity"
