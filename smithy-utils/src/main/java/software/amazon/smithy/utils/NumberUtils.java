@@ -82,16 +82,38 @@ public final class NumberUtils {
             return extremeValue;
         }
         Double doubleValue = Double.valueOf(lexeme);
-        if (doubleValue.isInfinite()) {
-            // Doubles parse values outside their range as infinity.
-            // Literal infinity is handled by the `I` test, so parse the real value.
-            return new BigDecimal(lexeme);
-        }
-        BigDecimal bigDecimalValue = new BigDecimal(lexeme);
-        if (isDoublePrecisionCompatible(bigDecimalValue, doubleValue)) {
+        BigDecimal bigDecimalValue = parseBigDecimal(lexeme);
+        if (!doubleValue.isInfinite() && isDoublePrecisionCompatible(bigDecimalValue, doubleValue)) {
             return doubleValue;
         }
         return bigDecimalValue;
+    }
+
+    private static BigDecimal parseBigDecimal(String lexeme) {
+        try {
+            return new BigDecimal(lexeme);
+        } catch (NumberFormatException e) {
+            // Older versions of the JDK have a bug where they are perfectly capable of storing
+            // and producing some values for BigDecimal that they are unable to parse. For example,
+            // BigDecimal.valueOf(1, Integer.MIN_VALUE).toString() produces "1E+2147483648" just
+            // fine and stores the value internally just fine. But new BigDecimal("1E+2147483648")
+            // fails to parse because the exponent exceeds Integer.MAX_VALUE due to there being no
+            // fractional digits. This bug was fixed in JDK 19: https://bugs.openjdk.org/browse/JDK-8287376
+            int separator = Math.max(lexeme.indexOf('E'), lexeme.indexOf('e'));
+            if (separator < 0) {
+                throw e;
+            }
+            long exponent = Long.parseLong(lexeme.substring(separator + 1));
+            if (exponent <= Integer.MAX_VALUE) {
+                throw e;
+            }
+            BigDecimal significand = new BigDecimal(lexeme.substring(0, separator));
+            long scale = significand.scale() - exponent;
+            if (scale < Integer.MIN_VALUE) {
+                throw e;
+            }
+            return new BigDecimal(significand.unscaledValue(), (int) scale);
+        }
     }
 
     /**

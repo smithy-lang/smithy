@@ -1,0 +1,5 @@
+{
+  "type": "bugfix",
+  "description": "Fix parsing decimal model values at the minimum BigDecimal scale on older JDKs.",
+  "pull_requests": []
+}
