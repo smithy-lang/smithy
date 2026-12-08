@@ -8,6 +8,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -72,6 +73,21 @@ public class NumberUtilsTest {
         Number result = NumberUtils.parseDecimalNumber("1e309");
         assertThat(result, instanceOf(BigDecimal.class));
         assertThat(result, equalTo(new BigDecimal("1e309")));
+    }
+
+    @Test
+    public void parseDecimalNumberAcceptsMinimumScale() {
+        assertThat(NumberUtils.parseNumber("1E+2147483648"),
+                equalTo(new BigDecimal(BigInteger.ONE, Integer.MIN_VALUE)));
+        assertThat(NumberUtils.parseNumber("-1.20e+2147483650"),
+                equalTo(new BigDecimal(BigInteger.valueOf(-120), Integer.MIN_VALUE)));
+    }
+
+    @Test
+    public void parseDecimalNumberRejectsUnrepresentableScales() {
+        assertThrows(NumberFormatException.class, () -> NumberUtils.parseNumber("1E+2147483649"));
+        assertThrows(NumberFormatException.class, () -> NumberUtils.parseNumber("1E-2147483648"));
+        assertThrows(NumberFormatException.class, () -> NumberUtils.parseNumber("1E+9223372036854775808"));
     }
 
     @Test
