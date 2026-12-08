@@ -1,0 +1,7 @@
+{
+  "type": "documentation",
+  "description": "Added retry hint sources to the client retry guide: clients read retry hints through pluggable sources, such as a `Retry-After` source, cap the hint, and treat a valid hint as a sign that an error is safe to retry.",
+  "pull_requests": [
+    "[#3412](https://github.com/smithy-lang/smithy/pull/3412)"
+  ]
+}

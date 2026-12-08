@@ -214,12 +214,26 @@ In particular, exceptions should indicate:
 * Whether they are a timeout error. That is, whether the error is a result of
   the service not responding within the transport client's defined timeout
   limit. For HTTP protocols, a `504` status code could also indicate this.
-* A minimum time to wait until the next request, if that information is
-  available. For HTTP protocols, for example, this could be indicated by the
-  [`Retry-After`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)
-  header. A retry strategy may choose a delay that is longer than this, but
-  should not choose a delay that is shorter than this since it is information
-  directly from the service.
+* A minimum time to wait until the next request, if the service sent one. This
+  is called a retry hint, and it is read by
+  [retry hint sources](#client-guidance-retry-hint-sources).
+  A retry strategy may choose a delay that is longer than this, but should not
+  choose a delay that is shorter than this since it is information directly
+  from the service. A retry strategy should also cap a retry hint, so that one
+  response can't make the client wait an unbounded amount of time. If the
+  client supports a timeout for the whole operation, and the delay would end
+  after that timeout expires, the retry strategy should not sleep and should
+  return the last error instead.
+
+A valid retry hint on an error that might be retryable means the retry is
+safe: the service is telling the client to send the request again, and when.
+This matches the [idempotency rules](project:../../spec/behavior-traits.rst),
+which treat a `Retry-After` header as a sign that an operation is safe to
+retry, even if it isn't idempotent. A retry hint does not make an error
+retryable that would otherwise not be retried, such as a client error for
+invalid input. A retry hint should not change whether an error is a
+throttling error, and the retry is still subject to the strategy's maximum
+attempts and token bucket. A value a source can't parse is not a hint.
 
 ```java
 /**
@@ -353,8 +367,8 @@ public class RetryAfterException extends RuntimeException implements ErrorInfo, 
     }
 
     // This value is code generated based on the retryable trait. If that trait
-    // is not present, this should be NO for "client" errors or MAYBE for
-    // "server" errors.
+    // is not present, this should be NO for "client" errors, and YES for
+    // "server" errors when a retry hint was found or MAYBE otherwise.
     public RetrySafety isRetrySafe() {
         return RetrySafety.YES;
     }
@@ -368,9 +382,8 @@ public class RetryAfterException extends RuntimeException implements ErrorInfo, 
         return this.retryAfter;
     }
 
-    // This would be called by the deserializer. For HTTP protocols, for
-    // instance, it would be called if a `retry-after` header is present in the
-    // response.
+    // This would be called by the deserializer when one of the client's retry
+    // hint sources finds a valid hint in the response.
     public void setRetryAfter(Duration duration) {
         this.retryAfter = duration;
     }
@@ -381,6 +394,102 @@ public class RetryAfterException extends RuntimeException implements ErrorInfo, 
     }
 }
 ```
+
+(client-guidance-retry-hint-sources)=
+### Retry hint sources
+
+A retry hint source reads a retry hint from a response. Different services
+send retry hints in different headers, so clients should not hard-code one
+header. Instead, a client should let its configuration or
+[plugins](plugins.md) add and remove retry hint sources, and use the
+first source that finds a valid value.
+
+```java
+/**
+ * Reads a retry hint from a transport response.
+ */
+@FunctionalInterface
+public interface RetryHintSource {
+    /**
+     * Read the retry hint from the response.
+     *
+     * @param response the response that failed.
+     * @return the time to wait before retrying, or null if the response has no
+     *     valid hint for this source.
+     */
+    Duration retryHint(HttpResponse response);
+}
+```
+
+A source must treat a value it can't parse as no hint. A bad value from the
+service must never make the request fail.
+
+For HTTP protocols, clients should offer a source for the standard
+[`Retry-After`](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3)
+header. It accepts either a number of seconds or an HTTP date, and a date in
+the past means no wait. An HTTP date is a time on the service's clock, so a
+client should correct it for clock skew, for example by measuring it against
+the response's `Date` header or applying the clock offset the client already
+tracks for signing, instead of comparing it to the local clock as is.
+
+```java
+public final class RetryAfterHintSource implements RetryHintSource {
+    @Override
+    public Duration retryHint(HttpResponse response) {
+        String value = response.headers().firstValue("retry-after");
+        if (value == null) {
+            return null;
+        }
+        value = value.strip();
+
+        // delay-seconds is a non-negative integer. A negative number or any
+        // other malformed value doesn't match and falls through to the date
+        // parse below, which also fails, so the header is ignored.
+        if (value.matches("[0-9]+")) {
+            try {
+                return Duration.ofSeconds(Long.parseLong(value));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+
+        // An HTTP-date. A date that has already passed is valid and means
+        // the client can retry now, so it becomes a zero wait. For brevity,
+        // this compares to the local clock; a real client should correct
+        // for clock skew.
+        try {
+            Instant when = ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+            Duration wait = Duration.between(Instant.now(), when);
+            return wait.isNegative() ? Duration.ZERO : wait;
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+}
+```
+
+A plugin can then register the source on the client's configuration:
+
+```java
+public final class RetryAfterPlugin implements ClientPlugin {
+    @Override
+    public ClientConfig configureClient(ClientConfig config) {
+        return config.withRetryHintSource(new RetryAfterHintSource());
+    }
+}
+```
+
+Whether a source is on by default is up to the client. A generic Smithy client
+may turn on the `Retry-After` source by default. A client for a family of
+services that sends its own retry hint header can ship a source for that header
+instead, and leave `Retry-After` for users to opt in to. For example, AWS SDKs
+read `x-amz-retry-after` (in milliseconds) by default, and don't read
+`Retry-After` unless the user turns it on.
+
+Retry hints must reach the retry strategy no matter which component decided
+that an error is retryable. For example, if a client classifies errors with a
+chain of [interceptors](interceptors.md), a component that decides early that an
+error is retryable must not stop retry hint sources from running.
 
 ## Retry behaviors
 
@@ -461,6 +570,7 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
 
     private static final int MAX_ATTEMPTS = 5;
     private static final int MAX_BACKOFF = 20;
+    private static final Duration MAX_RETRY_HINT = Duration.ofSeconds(60);
     private static final int MAX_CAPACITY = 500;
 
     // The token bucket is integrated into this retry strategy in this example,
@@ -580,15 +690,15 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
      * @param token the previous token.
      * @param isThrottle whether the triggering error was a throttle.
      * @param suggested the delay suggested by the service, which will serve as
-     *     the minimum delay.
+     *     the minimum delay, capped at MAX_RETRY_HINT.
      */
     private AwsStandardRetryToken backoff(AwsStandardRetryToken token, Duration suggested, boolean isThrottle) {
         // Compute the backoff as normal. If it is longer than the suggested
         // backoff from the service, use it. Otherwise, use the suggested
-        // backoff.
+        // backoff, capped so one response can't stall the client.
         Duration finalDelay = computeDelay(token.attempts, isThrottle);
         if (suggested != null && finalDelay.toMillis() < suggested.toMillis()) {
-            finalDelay = suggested;
+            finalDelay = suggested.compareTo(MAX_RETRY_HINT) > 0 ? MAX_RETRY_HINT : suggested;
         }
         return new AwsStandardRetryToken(token.attempts + 1, finalDelay, token.isLongPoll);
     }
