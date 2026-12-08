@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -51,6 +52,7 @@ import org.eclipse.aether.transfer.ArtifactTransferException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -158,6 +160,41 @@ public class MavenDependencyResolverTest {
             Assertions.assertEquals(2, delays.size());
             // Each retry makes the same requests as the first attempt.
             Assertions.assertEquals(3 * connectionsPerAttempt, connections.get());
+        }
+    }
+
+    @Test
+    @Timeout(60)
+    public void retriesStalledRequests(@TempDir Path cache) throws Exception {
+        // Accepts each connection and never responds.
+        AtomicInteger connections = new AtomicInteger();
+        List<Socket> sockets = new CopyOnWriteArrayList<>();
+        try (ServerSocket server = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            Thread acceptor = new Thread(() -> {
+                while (!server.isClosed()) {
+                    try {
+                        sockets.add(server.accept());
+                        connections.incrementAndGet();
+                    } catch (IOException e) {
+                        return;
+                    }
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
+
+            String url = "http://127.0.0.1:" + server.getLocalPort() + "/";
+            resolveAndFail(cache, url, 1, 500);
+            int connectionsPerAttempt = connections.getAndSet(0);
+            List<Long> delays = resolveAndFail(cache, url, 3, 500);
+
+            Assertions.assertEquals(2, delays.size());
+            // Each retry makes the same requests as the first attempt.
+            Assertions.assertEquals(3 * connectionsPerAttempt, connections.get());
+        } finally {
+            for (Socket socket : sockets) {
+                socket.close();
+            }
         }
     }
 
@@ -323,8 +360,16 @@ public class MavenDependencyResolverTest {
     }
 
     private static List<Long> resolveAndFail(Path cache, String repositoryUrl, int maxAttempts) {
+        return resolveAndFail(cache, repositoryUrl, maxAttempts, MavenDependencyResolver.REQUEST_TIMEOUT_MILLIS);
+    }
+
+    private static List<Long> resolveAndFail(Path cache, String repositoryUrl, int maxAttempts, int timeoutMillis) {
         List<Long> delays = new ArrayList<>();
-        DependencyResolver resolver = new MavenDependencyResolver(cache.toString(), maxAttempts, delays::add);
+        DependencyResolver resolver = new MavenDependencyResolver(
+                cache.toString(),
+                maxAttempts,
+                delays::add,
+                timeoutMillis);
         resolver.addRepository(MavenRepository.builder().url(repositoryUrl).build());
         resolver.addDependency("com.example:missing:1.0.0");
 

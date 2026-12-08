@@ -54,6 +54,9 @@ public final class MavenDependencyResolver implements DependencyResolver {
     private static final long MAX_BACKOFF_MILLIS = 20000;
     // The HTTP transport retries these responses itself. maven-resolver's default is 429 and 503.
     private static final String RETRYABLE_HTTP_STATUS_CODES = "429,500,502,503,504";
+    // The longest time to wait for data from a repository before failing the request. It bounds the time between
+    // reads, not the whole download. maven-resolver's default is 30 minutes.
+    static final int REQUEST_TIMEOUT_MILLIS = 30_000;
 
     private final List<RemoteRepository> remoteRepositories = new ArrayList<>();
     private final List<Dependency> dependencies = new ArrayList<>();
@@ -64,6 +67,7 @@ public final class MavenDependencyResolver implements DependencyResolver {
     private final Proxy commonProxy;
     private final int maxAttempts;
     private final LongConsumer sleeper;
+    private final int requestTimeoutMillis;
 
     public MavenDependencyResolver() {
         this(null);
@@ -77,8 +81,13 @@ public final class MavenDependencyResolver implements DependencyResolver {
     }
 
     MavenDependencyResolver(String cacheLocation, int maxAttempts, LongConsumer sleeper) {
+        this(cacheLocation, maxAttempts, sleeper, REQUEST_TIMEOUT_MILLIS);
+    }
+
+    MavenDependencyResolver(String cacheLocation, int maxAttempts, LongConsumer sleeper, int requestTimeoutMillis) {
         this.maxAttempts = maxAttempts;
         this.sleeper = sleeper;
+        this.requestTimeoutMillis = requestTimeoutMillis;
         commonProxy = getProxy(EnvironmentVariable.SMITHY_PROXY_HOST.get(),
                 EnvironmentVariable.SMITHY_PROXY_CREDENTIALS.get());
 
@@ -116,6 +125,7 @@ public final class MavenDependencyResolver implements DependencyResolver {
                     .withLocalRepositories(new LocalRepository(cacheLocation))
                     .setConfigProperty(ConfigurationProperties.HTTP_RETRY_HANDLER_SERVICE_UNAVAILABLE,
                             RETRYABLE_HTTP_STATUS_CODES)
+                    .setConfigProperty(ConfigurationProperties.REQUEST_TIMEOUT, requestTimeoutMillis)
                     .build();
         } catch (RuntimeException e) {
             throw new DependencyResolverException(e);
