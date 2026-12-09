@@ -1,0 +1,1 @@
+[ERROR] smithy.example#Encrypt: Example `Two instances of one service`.before.smithy.example#Crypto: A world snapshot may hold at most one instance of service `smithy.example#Crypto`, but found 2. | ExamplesTrait
