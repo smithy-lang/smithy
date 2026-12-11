@@ -568,6 +568,34 @@ public class OpenApiConverterTest {
     }
 
     @Test
+    public void stripsNonAlphanumericCharsFromDiscriminatedUnionSchemaNames() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setAlphanumericOnlyRefs(true);
+        OpenApi result = OpenApiConverter.create().config(config).convert(model);
+        Map<String, Schema> schemas = result.getComponents().getSchemas();
+        String pointer = "#/components/schemas/ShapeRoundedrectangle";
+
+        assertThat(schemas.containsKey("ShapeRoundedrectangle"), equalTo(true));
+        assertThat(schemas.containsKey("ShapeRounded_rectangle"), equalTo(false));
+
+        Schema union = schemas.get("Shape");
+        assertThat(union.getOneOf().get(2).getRef(), equalTo(Optional.of(pointer)));
+
+        // The mapping key is the serialized discriminator value, so it isn't changed.
+        ObjectNode mapping = union.toNode()
+                .expectObjectNode()
+                .expectObjectMember("discriminator")
+                .expectObjectMember("mapping");
+        assertThat(mapping.expectStringMember("rounded_rectangle").getValue(), equalTo(pointer));
+    }
+
+    @Test
     public void synthesizedSchemasDoNotReplaceShapeSchemas() {
         Model model = Model.assembler()
                 .addImport(getClass().getResource("synthesized-schema-conflict.smithy"))

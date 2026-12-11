@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import software.amazon.smithy.jsonschema.Schema;
 import software.amazon.smithy.model.node.Node;
 import software.amazon.smithy.model.node.ObjectNode;
@@ -42,6 +43,8 @@ import software.amazon.smithy.utils.StringUtils;
  */
 @SmithyInternalApi
 public final class DiscriminatedUnions implements OpenApiMapper {
+    private static final Pattern NON_ALPHA_NUMERIC = Pattern.compile("[^A-Za-z0-9]");
+
     // The discriminator of each union, keyed by the name of the union schema.
     // A new mapper is created for each conversion, so this is only shared by
     // the before and after methods of a single conversion.
@@ -80,6 +83,12 @@ public final class DiscriminatedUnions implements OpenApiMapper {
             for (int i = 0; i < members.size(); i++) {
                 MemberShape member = members.get(i);
                 String name = unionName + StringUtils.capitalize(member.getMemberName());
+                if (context.getConfig().getAlphanumericOnlyRefs()) {
+                    // The union name is already alphanumeric (it comes from the ref strategy),
+                    // but member names can contain underscores.
+                    name = NON_ALPHA_NUMERIC.matcher(name).replaceAll("");
+                }
+
                 mapping.withMember(member.getMemberName(), context.putSynthesizedSchema(name, variants.get(i)));
             }
 
