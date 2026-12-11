@@ -838,7 +838,7 @@ is converted to a schema component named after the union and the member (for
 example, ``ShapeCircle`` for the ``circle`` member of ``Shape``). That
 component combines the structure targeted by the member with the
 discriminator property using "allOf". If the name is already used, a number
-is appended to it.
+is appended to it. When `alphanumericOnlyRefs` is enabled, non-alphanumeric characters are removed from the name.
 
 .. code-block:: json
     :caption: smithy-build.json
