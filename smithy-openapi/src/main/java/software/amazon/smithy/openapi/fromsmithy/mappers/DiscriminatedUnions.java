@@ -66,7 +66,13 @@ public final class DiscriminatedUnions implements OpenApiMapper {
             List<MemberShape> members = new ArrayList<>(union.getAllMembers().values());
             List<Schema> variants = unionSchema.getOneOf();
             if (variants.size() != members.size()) {
-                continue;
+                throw new OpenApiException(String.format(
+                        "Unable to add an OpenAPI discriminator to the `%s` union: expected its JSON schema to have "
+                                + "a `oneOf` entry for each of its %d members, but found %d. Check whether a custom "
+                                + "`JsonSchemaMapper` or the `disableFeatures` setting changed the `oneOf` of this schema.",
+                        union.getId(),
+                        members.size(),
+                        variants.size()));
             }
 
             String unionName = pointer.substring(schemaPointerPrefix.length());

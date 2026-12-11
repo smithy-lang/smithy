@@ -548,6 +548,26 @@ public class OpenApiConverterTest {
     }
 
     @Test
+    public void failsWhenDiscriminatedUnionSchemaDoesNotMatchMembers() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setDisableFeatures(Collections.singleton("oneOf"));
+
+        Exception thrown = assertThrows(OpenApiException.class,
+                () -> OpenApiConverter.create().config(config).convert(model));
+
+        assertThat(thrown.getMessage(),
+                containsString("Unable to add an OpenAPI discriminator to the "
+                        + "`smithy.example#DefaultDiscriminator` union"));
+        assertThat(thrown.getMessage(), containsString("each of its 1 members, but found 0"));
+    }
+
+    @Test
     public void synthesizedSchemasDoNotReplaceShapeSchemas() {
         Model model = Model.assembler()
                 .addImport(getClass().getResource("synthesized-schema-conflict.smithy"))
