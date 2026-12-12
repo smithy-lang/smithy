@@ -21,6 +21,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import software.amazon.smithy.jsonschema.Schema;
 import software.amazon.smithy.model.Model;
 import software.amazon.smithy.model.node.Node;
@@ -525,6 +527,72 @@ public class OpenApiConverterTest {
                 getClass().getResourceAsStream("union-test.openapi.json")));
 
         Node.assertEquals(result, expectedNode);
+    }
+
+    @ParameterizedTest
+    @EnumSource(OpenApiVersion.class)
+    public void convertsDiscriminatedUnions(OpenApiVersion version) {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setVersion(version);
+        Node result = OpenApiConverter.create().config(config).convertToNode(model);
+        String expected = "discriminated-union-test.openapi-" + version.toString().replace('.', '-') + ".json";
+        Node expectedNode = Node.parse(IoUtils.toUtf8String(getClass().getResourceAsStream(expected)));
+
+        Node.assertEquals(result, expectedNode);
+    }
+
+    @Test
+    public void failsWhenDiscriminatedUnionSchemaDoesNotMatchMembers() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setDisableFeatures(Collections.singleton("oneOf"));
+
+        Exception thrown = assertThrows(OpenApiException.class,
+                () -> OpenApiConverter.create().config(config).convert(model));
+
+        assertThat(thrown.getMessage(),
+                containsString("Unable to add an OpenAPI discriminator to the "
+                        + "`smithy.example#DefaultDiscriminator` union"));
+        assertThat(thrown.getMessage(), containsString("each of its 1 members, but found 0"));
+    }
+
+    @Test
+    public void stripsNonAlphanumericCharsFromDiscriminatedUnionSchemaNames() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setAlphanumericOnlyRefs(true);
+        OpenApi result = OpenApiConverter.create().config(config).convert(model);
+        Map<String, Schema> schemas = result.getComponents().getSchemas();
+        String pointer = "#/components/schemas/ShapeRoundedrectangle";
+
+        assertThat(schemas.containsKey("ShapeRoundedrectangle"), equalTo(true));
+        assertThat(schemas.containsKey("ShapeRounded_rectangle"), equalTo(false));
+
+        Schema union = schemas.get("Shape");
+        assertThat(union.getOneOf().get(2).getRef(), equalTo(Optional.of(pointer)));
+
+        // The mapping key is the serialized discriminator value, so it isn't changed.
+        ObjectNode mapping = union.toNode()
+                .expectObjectNode()
+                .expectObjectMember("discriminator")
+                .expectObjectMember("mapping");
+        assertThat(mapping.expectStringMember("rounded_rectangle").getValue(), equalTo(pointer));
     }
 
     @Test

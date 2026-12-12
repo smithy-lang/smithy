@@ -1,0 +1,184 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "Example",
+        "version": "2026-12-01"
+    },
+    "paths": {
+        "/": {
+            "put": {
+                "operationId": "PutShape",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PutShapeRequestContent"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "PutShape 200 response"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CircleData": {
+                "type": "object",
+                "properties": {
+                    "radius": {
+                        "type": "number"
+                    }
+                }
+            },
+            "DefaultDiscriminator": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/DefaultDiscriminatorCircle"
+                    }
+                ],
+                "discriminator": {
+                    "propertyName": "__type",
+                    "mapping": {
+                        "circle": "#/components/schemas/DefaultDiscriminatorCircle"
+                    }
+                }
+            },
+            "DefaultDiscriminatorCircle": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CircleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "__type": {
+                                "type": "string",
+                                "enum": ["circle"]
+                            }
+                        },
+                        "required": [
+                            "__type"
+                        ]
+                    }
+                ]
+            },
+            "PutShapeRequestContent": {
+                "type": "object",
+                "properties": {
+                    "shape": {
+                        "$ref": "#/components/schemas/Shape"
+                    },
+                    "defaulted": {
+                        "$ref": "#/components/schemas/DefaultDiscriminator"
+                    },
+                    "conflict": {
+                        "$ref": "#/components/schemas/ShapeCircle"
+                    }
+                }
+            },
+            "RectangleData": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "number"
+                    },
+                    "height": {
+                        "type": "number"
+                    }
+                }
+            },
+            "Shape": {
+                "description": "A shape.",
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/ShapeCircle2"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ShapeRectangle"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ShapeRounded_rectangle"
+                    }
+                ],
+                "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                        "circle": "#/components/schemas/ShapeCircle2",
+                        "rectangle": "#/components/schemas/ShapeRectangle",
+                        "rounded_rectangle": "#/components/schemas/ShapeRounded_rectangle"
+                    }
+                }
+            },
+            "ShapeCircle": {
+                "type": "object",
+                "properties": {
+                    "foo": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ShapeCircle2": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CircleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": ["circle"]
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    }
+                ]
+            },
+            "ShapeRectangle": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/RectangleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": ["rectangle"]
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    }
+                ]
+            },
+            "ShapeRounded_rectangle": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/RectangleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": ["rounded_rectangle"]
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    }
+                ]
+            }
+        }
+    }
+}

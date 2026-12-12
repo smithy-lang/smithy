@@ -1,0 +1,100 @@
+{
+    "definitions": {
+        "CircleData": {
+            "type": "object",
+            "properties": {
+                "radius": {
+                    "type": "number"
+                }
+            }
+        },
+        "Container": {
+            "type": "object",
+            "properties": {
+                "defaulted": {
+                    "$ref": "#/definitions/DefaultDiscriminator"
+                },
+                "shape": {
+                    "$ref": "#/definitions/Shape"
+                }
+            }
+        },
+        "DefaultDiscriminator": {
+            "oneOf": [
+                {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CircleData"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "__type"
+                            ],
+                            "properties": {
+                                "__type": {
+                                    "type": "string",
+                                    "enum": ["circle"]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "RectangleData": {
+            "type": "object",
+            "properties": {
+                "height": {
+                    "type": "number"
+                },
+                "width": {
+                    "type": "number"
+                }
+            }
+        },
+        "Shape": {
+            "oneOf": [
+                {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/CircleData"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "type"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "enum": ["circle"]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/RectangleData"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "type"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "enum": ["rectangle"]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "description": "A shape."
+        }
+    }
+}

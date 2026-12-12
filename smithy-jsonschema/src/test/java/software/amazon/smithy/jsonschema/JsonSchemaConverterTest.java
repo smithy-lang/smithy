@@ -802,6 +802,29 @@ public class JsonSchemaConverterTest {
     }
 
     @Test
+    public void convertsDiscriminatedUnions() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union.smithy"))
+                .assemble()
+                .unwrap();
+
+        // The union strategy doesn't apply to discriminated unions.
+        for (JsonSchemaConfig.UnionStrategy strategy : JsonSchemaConfig.UnionStrategy.values()) {
+            JsonSchemaConfig config = new JsonSchemaConfig();
+            config.setUnionStrategy(strategy);
+            SchemaDocument document = JsonSchemaConverter.builder()
+                    .config(config)
+                    .model(model)
+                    .build()
+                    .convert();
+
+            Node expected = Node.parse(
+                    IoUtils.toUtf8String(getClass().getResourceAsStream("discriminated-union.jsonschema.v07.json")));
+            Node.assertEquals(document.toNode(), expected);
+        }
+    }
+
+    @Test
     public void supportsIntEnumsByDefault() {
         Model model = Model.assembler()
                 .addImport(getClass().getResource("int-enums.smithy"))
