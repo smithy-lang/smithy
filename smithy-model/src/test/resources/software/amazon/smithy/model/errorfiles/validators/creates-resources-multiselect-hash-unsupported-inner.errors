@@ -1,0 +1,2 @@
+[ERROR] smithy.test.divergentshape#CreateSseConnect: JMESPath expression `sseRegions[].{regionName: length(@)}` for property `sseRegions` in `@createsResources` contains unsupported expressions: '`length` function' | ResourceLifecycleTrait
+[ERROR] smithy.test.divergentshape#SseConnect: Resource property `sseRegions` is not used in the input or output of create, an instance operation, or the list element of a collection operation, and is not located by a resource lifecycle trait binding. | ResourceOperationInputOutput
