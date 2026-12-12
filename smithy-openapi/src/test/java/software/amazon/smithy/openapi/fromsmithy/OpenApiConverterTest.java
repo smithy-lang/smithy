@@ -38,6 +38,7 @@ import software.amazon.smithy.openapi.model.PathItem;
 import software.amazon.smithy.utils.IoUtils;
 import software.amazon.smithy.utils.ListUtils;
 import software.amazon.smithy.utils.MapUtils;
+import software.amazon.smithy.utils.SetUtils;
 
 public class OpenApiConverterTest {
 
@@ -593,6 +594,43 @@ public class OpenApiConverterTest {
                 .expectObjectMember("discriminator")
                 .expectObjectMember("mapping");
         assertThat(mapping.expectStringMember("rounded_rectangle").getValue(), equalTo(pointer));
+    }
+
+    @Test
+    public void canDisableDiscriminatorOfDiscriminatedUnions() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("discriminated-union-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#Example"));
+        config.setDisableFeatures(SetUtils.of("discriminator"));
+        OpenApi result = OpenApiConverter.create().config(config).convert(model);
+        Map<String, Schema> schemas = result.getComponents().getSchemas();
+
+        for (String name : ListUtils.of("Shape", "DefaultDiscriminator")) {
+            ObjectNode union = schemas.get(name).toNode().expectObjectNode();
+            assertFalse(union.containsMember("discriminator"), name);
+        }
+
+        // The members are still moved to schema components that require the
+        // discriminator value, so the oneOf alone still describes the union.
+        Schema union = schemas.get("Shape");
+        List<Optional<String>> refs = new ArrayList<>();
+        for (Schema variant : union.getOneOf()) {
+            refs.add(variant.getRef());
+        }
+        assertThat(refs,
+                contains(
+                        Optional.of("#/components/schemas/ShapeCircle2"),
+                        Optional.of("#/components/schemas/ShapeRectangle"),
+                        Optional.of("#/components/schemas/ShapeRounded_rectangle")));
+        Node expectedVariant = Node.parse(
+                "{\"allOf\":[{\"$ref\":\"#/components/schemas/CircleData\"},{\"type\":\"object\","
+                        + "\"properties\":{\"type\":{\"type\":\"string\",\"enum\":[\"circle\"]}},"
+                        + "\"required\":[\"type\"]}]}");
+        Node.assertEquals(schemas.get("ShapeCircle2").toNode(), expectedVariant);
     }
 
     @Test
