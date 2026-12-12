@@ -15,7 +15,9 @@ public enum ApiGatewayDefaults {
             config.setAlphanumericOnlyRefs(true);
             config.setDisableDefaultValues(true);
             config.setDisableIntegerFormat(true);
-            config.setDisableFeatures(SetUtils.of("default"));
+            // API Gateway doesn't support the default keyword or the OpenAPI
+            // discriminator, which is added for discriminated unions.
+            config.setDisableFeatures(SetUtils.of("default", "discriminator"));
         }
     },
     DISABLED("DISABLED") {

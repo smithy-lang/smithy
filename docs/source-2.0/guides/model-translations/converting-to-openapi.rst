@@ -838,7 +838,11 @@ is converted to a schema component named after the union and the member (for
 example, ``ShapeCircle`` for the ``circle`` member of ``Shape``). That
 component combines the structure targeted by the member with the
 discriminator property using "allOf". If the name is already used, a number
-is appended to it. When `alphanumericOnlyRefs` is enabled, non-alphanumeric characters are removed from the name.
+is appended to it. When :ref:`alphanumericOnlyRefs <generate-openapi-jsonschema-setting-alphanumericOnlyRefs>`
+is enabled, non-alphanumeric characters are removed from the name. When
+:ref:`disableFeatures <generate-openapi-jsonschema-setting-disableFeatures>`
+contains ``discriminator``, the ``discriminator`` is omitted, and the union is
+described by the "oneOf" alone.
 
 .. code-block:: json
     :caption: smithy-build.json
@@ -1660,7 +1664,7 @@ The ``2023-08-11`` version sets the following configuration settings:
 * :ref:`alphanumericOnlyRefs <generate-openapi-jsonschema-setting-alphanumericOnlyRefs>`: ``true``
 * :ref:`disableDefaultValues <generate-openapi-setting-disableDefaultValues>`: ``true``
 * :ref:`disableIntegerFormat <generate-openapi-setting-disableIntegerFormat>`: ``true``
-* :ref:`disableFeatures <generate-openapi-jsonschema-setting-disableFeatures>`: ``["default"]``
+* :ref:`disableFeatures <generate-openapi-jsonschema-setting-disableFeatures>`: ``["default", "discriminator"]``
 
 .. important::
 

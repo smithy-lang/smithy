@@ -1,0 +1,111 @@
+{
+    "openapi": "3.0.2",
+    "info": {
+        "title": "MyService",
+        "version": "2026-12-11"
+    },
+    "paths": {
+        "/shape": {
+            "put": {
+                "operationId": "PutShape",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PutShapeRequestContent"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "PutShape 200 response"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CircleData": {
+                "type": "object",
+                "properties": {
+                    "radius": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PutShapeRequestContent": {
+                "type": "object",
+                "properties": {
+                    "shape": {
+                        "$ref": "#/components/schemas/Shape"
+                    }
+                }
+            },
+            "RectangleData": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "number"
+                    },
+                    "height": {
+                        "type": "number"
+                    }
+                }
+            },
+            "Shape": {
+                "oneOf": [
+                    {
+                        "$ref": "#/components/schemas/ShapeCircle"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ShapeRoundedrectangle"
+                    }
+                ]
+            },
+            "ShapeCircle": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CircleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "circle"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    }
+                ]
+            },
+            "ShapeRoundedrectangle": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/RectangleData"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "rounded_rectangle"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    }
+                ]
+            }
+        }
+    }
+}
