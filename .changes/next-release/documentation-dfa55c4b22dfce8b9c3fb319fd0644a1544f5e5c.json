@@ -1,0 +1,5 @@
+{
+  "type": "documentation",
+  "description": "Added the standard and adaptive retry strategy specifications, the AWS retries page, and AWS customization pages for DynamoDB, DynamoDB Streams, SQS, SFN, SWF, Kinesis and STS, and reconciled the client retry guide with them.",
+  "pull_requests": []
+}
