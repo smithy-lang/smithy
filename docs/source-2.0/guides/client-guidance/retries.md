@@ -62,14 +62,15 @@ public interface RetryStrategy {
     /**
      * Invoked before the first request attempt.
      *
-     * <p>An initial request will be made even if a token cannot be acquired.
-     * It is recommended to always return a token so that the retry strategy
-     * may continue to track each request and be informed when they succeed or
-     * fail.
+     * <p>A strategy that limits the client's sending rate may refuse the
+     * request by throwing, in which case no attempt is made. Otherwise it is
+     * recommended to always return a token so that the retry strategy can
+     * track each request and be informed when it succeeds or fails.
      *
      * @param operation information about the operation that is being invoked.
      *
-     * @throws TokenAcquisitionFailedException if a token cannot be acquired.
+     * @throws TokenAcquisitionFailedException if the strategy refuses the
+     *     request.
      */
     RetryToken acquireInitialToken(ApiOperation<?, ?> operation);
 
@@ -118,10 +119,14 @@ should contain the operation's ID.
 #### Using retry strategies
 
 An initial retry token should be acquired at the beginning of a request, before
-the first attempt is made. If an initial token cannot be acquired, the client
-should still make an attempt. This initial attempt is always made because the
-purpose of the retry strategy is to manage retries, not to gate access to a
-service entirely.
+the first attempt is made. A retry quota limits only retries, so a strategy
+should return an initial token even when its quota is empty. A strategy that
+limits the client's sending rate, such as the adaptive strategy of the
+[retry strategies specification](#retry-strategies), may delay the first
+attempt with the initial token's delay, or refuse the request by throwing when
+it is configured to fail fast. If an initial token cannot be acquired, the
+request fails without an attempt, so the retry strategy sees every attempt the
+client sends.
 
 If an attempt fails, the retry strategy is passed the retry token for the
 attempt and given the exception raised by the attempt. If the retry strategy
@@ -146,14 +151,10 @@ The following is a simplified example of what it looks like to use the
  * @return a successful result.
  */
 public Result request(ApiOperation<?, ?> operation, SerializedRequest serializedRequest) {
-    // First acquire the initial retry token. If a token cannot be acquired,
-    // make only one attempt without retries.
-    RetryToken retryToken;
-    try {
-        retryToken = this.retryStrategy.acquireInitialToken(operation);
-    } catch (TokenAcquisitionFailedException e) {
-        return send(serializedRequest);
-    }
+    // First acquire the initial retry token. A strategy that limits the
+    // sending rate can refuse the request here, in which case the exception
+    // propagates and no attempt is made.
+    RetryToken retryToken = this.retryStrategy.acquireInitialToken(operation);
 
     // Make attempts until the request succeeds or the retry strategy throws
     // an exception. Notably, each retry strategy is responsible for controlling
@@ -210,7 +211,7 @@ In particular, exceptions should indicate:
 * Whether they are a throttling error. That is, whether they are an error
   returned by a service specifically to indicate that too many requests have
   been made recently. For HTTP protocols, for example, a `429` status code
-  indicates this.
+  indicates this when the error isn't a modeled error of the operation.
 * Whether they are a timeout error. That is, whether the error is a result of
   the service not responding within the transport client's defined timeout
   limit. For HTTP protocols, a `504` status code could also indicate this.
@@ -483,8 +484,8 @@ Whether a source is on by default is up to the client. A generic Smithy client
 may turn on the `Retry-After` source by default. A client for a family of
 services that sends its own retry hint header can ship a source for that header
 instead, and leave `Retry-After` for users to opt in to. For example, AWS SDKs
-read `x-amz-retry-after` (in milliseconds) by default, and don't read
-`Retry-After` unless the user turns it on.
+read `x-amz-retry-after` (in milliseconds) and ignore `Retry-After`, as the
+[AWS retries](#aws-client-customizations-retries) page specifies.
 
 Retry hints must reach the retry strategy no matter which component decided
 that an error is retryable. For example, if a client classifies errors with a
@@ -524,13 +525,15 @@ More advanced retry behavior may be implemented by using a
 backoff with jitter to dynamically adjust retry behavior in response to changing
 service conditions.
 
-In short: if an attempt fails, a retry is only performed if a whole token can be
-removed from the bucket. If an attempt succeeds, a fraction of a token is put
-into the bucket. When the bucket is empty, no retries will be performed. This
+In short: if an attempt fails, a retry is only performed if the retry's cost
+can be removed from the bucket. A successful retry puts its cost back, and a
+request that succeeds on its first attempt adds a small amount. When the bucket
+is empty, no retries will be performed. This
 means that the total number of requests to a service will drop significantly as
 the service degrades, improving its ability to recover. The bucket fills back up
 as the service failure rate goes down, once again allowing retries to be
-performed. In AWS SDKs, this is how the `standard` retry mode works.
+performed. The standard strategy of the
+[retry strategies specification](#retry-strategies) works this way.
 
 These are only a few possible retry behaviors a client may have, but they
 demonstrate some of the potential needs of a retry system.
@@ -538,15 +541,21 @@ demonstrate some of the potential needs of a retry system.
 ### Example retry strategy
 
 The following is an example retry strategy that implements exponential backoff
-with jitter alongside a token bucket. This strategy has a reduced cost for
-throttling errors as they indicate that the service is actively managing
-retries.
+with jitter alongside a token bucket, with the default values of the standard
+strategy of the [retry strategies specification](#retry-strategies). This
+strategy has a reduced cost for throttling errors as they indicate that the
+service is actively managing retries.
 
 Aside from delay, the retry token also tracks the number of attempts that have
-been made as well as if the operation is a long-polling operation. The attempt
-count is necessary because this strategy imposes a maximum attempt count, and
-also because the delay is calculated in part based on how many attempts have
-been made.
+been made, whether the operation is a long-polling operation, and the cost paid
+for the last retry. The attempt count is necessary because this strategy
+imposes a maximum attempt count, and also because the delay is calculated in
+part based on how many attempts have been made. The cost is returned to the
+bucket when a retry succeeds.
+
+The client classifies errors as the specification defines, and reports the
+result through `RetryInfo`. Connection errors and other errors the client
+classifies as retryable carry `RetryInfo`. Any other error is not retried.
 
 For long-polling operations, the strategy will sleep if the bucket is found
 to be empty.
@@ -555,22 +564,24 @@ to be empty.
 public record AwsStandardRetryToken(
         int attempts,
         Duration delay,
-        boolean isLongPoll
+        boolean isLongPoll,
+        int retryCost
 ) implements RetryToken {
 }
 ```
 
 ```java
 public final class AwsStandardRetryStrategy implements RetryStrategy {
-    // These values are not prescriptive. They are static in this example for the
-    // sake of simplicity, but making them configurable is ideal.
+    // These are the defaults of the standard retry strategy. They are static in
+    // this example for the sake of simplicity, but making them configurable is
+    // ideal.
     private static final int RETRY_COST = 14;
     private static final int THROTTLING_RETRY_COST = 5;
-    private static final int SUCCESS_REFUND = 1;
+    private static final int NO_RETRY_INCREMENT = 1;
 
-    private static final int MAX_ATTEMPTS = 5;
+    private static final int MAX_ATTEMPTS = 3;
     private static final int MAX_BACKOFF = 20;
-    private static final Duration MAX_RETRY_HINT = Duration.ofSeconds(60);
+    private static final Duration MAX_RETRY_HINT_EXTRA = Duration.ofSeconds(5);
     private static final int MAX_CAPACITY = 500;
 
     // The token bucket is integrated into this retry strategy in this example,
@@ -585,13 +596,12 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
 
     @Override
     public RetryToken acquireInitialToken(ApiOperation<?, ?> operation) {
-        // This returns successfully even if the token bucket is empty. This is
-        // because an initial attempt will always be performed anyway, and
-        // returning successfully here will ensure that the retry strategy is
-        // checked if that initial attempt fails. By that point, the token bucket
-        // may no longer be empty.
+        // This returns successfully even if the token bucket is empty, because
+        // the bucket limits retries, not the first attempt. Returning a token
+        // here ensures that the retry strategy is checked if that initial
+        // attempt fails. By that point, the token bucket may no longer be empty.
         boolean isLongPoll = operation.schema().hasTrait(TraitKey.get(LongPollTrait.class));
-        return new AwsStandardRetryToken(0, null, isLongPoll);
+        return new AwsStandardRetryToken(1, null, isLongPoll, 0);
     }
 
     @Override
@@ -602,7 +612,7 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
         }
 
         // Next, check to see if the maximum number of attempts has already
-        // been exceeded.
+        // been reached. The count includes the attempt that just failed.
         if (standardToken.attempts >= MAX_ATTEMPTS) {
             throw new TokenAcquisitionFailedException("Max attempts exhausted.");
         }
@@ -610,22 +620,10 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
         // Examine the exception thrown by the operation to determine an
         // appropriate delay, if any.
         return switch (failure) {
-            // If the exception thrown by the operation includes retryability
-            // information, use that to inform retry behavior.
+            // Retry an error that the client classified as retryable.
             case RetryInfo retryInfo when retryInfo.isRetrySafe() != RetrySafety.NO -> {
                 var resultToken = backoff(standardToken, retryInfo.retryAfter(), retryInfo.isThrottle());
-                payForRetry(retryInfo.isThrottle(), resultToken);
-                yield resultToken;
-            }
-
-            // If the exception does not have retry info, but does have more
-            // general error info, that can also be used. This assumes that
-            // a server error is likely retryable and that a client error
-            // likely is not.
-            case ErrorInfo errorInfo when errorInfo.fault() == ErrorFault.SERVER -> {
-                var resultToken = backoff(standardToken);
-                payForRetry(false, resultToken);
-                yield resultToken;
+                yield payForRetry(retryInfo.isThrottle(), resultToken);
             }
             default -> throw new TokenAcquisitionFailedException("Exception not retryable.");
         };
@@ -637,11 +635,12 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
      * @param isThrottle whether the retry is in response to a throttling error,
      *     which will require fewer tokens.
      * @param resultCandidate The candidate RetryToken that needs to be paid for.
+     * @return the token for the retry, which records what the retry cost.
      *
      * @throws TokenAcquisitionFailedException if there are not enough tokens
      *     in the bucket to pay for the retry.
      */
-    private void payForRetry(boolean isThrottle, AwsStandardRetryToken resultCandidate) {
+    private AwsStandardRetryToken payForRetry(boolean isThrottle, AwsStandardRetryToken resultCandidate) {
         int cost = isThrottle ? THROTTLING_RETRY_COST : RETRY_COST;
         if (!consumeTokens(cost)) {
             if (resultCandidate.isLongPoll) {
@@ -655,6 +654,8 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
             }
             throw new TokenAcquisitionFailedException("Token bucket exhausted.");
         }
+        return new AwsStandardRetryToken(
+            resultCandidate.attempts, resultCandidate.delay, resultCandidate.isLongPoll, cost);
     }
 
     /**
@@ -678,41 +679,34 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
      * Computes a backoff with exponential backoff and jitter, capped at 20 seconds.
      *
      * @param token the previous token.
-     */
-    private AwsStandardRetryToken backoff(AwsStandardRetryToken token) {
-        return new AwsStandardRetryToken(
-            token.attempts + 1, computeDelay(token.attempts, false), token.isLongPoll);
-    }
-
-    /**
-     * Computes a backoff with exponential backoff and jitter, capped at 20 seconds.
-     *
-     * @param token the previous token.
      * @param isThrottle whether the triggering error was a throttle.
-     * @param suggested the delay suggested by the service, which will serve as
-     *     the minimum delay, capped at MAX_RETRY_HINT.
+     * @param suggested the delay suggested by the service. The computed
+     *     backoff is the minimum delay, and the backoff plus
+     *     MAX_RETRY_HINT_EXTRA is the maximum.
      */
     private AwsStandardRetryToken backoff(AwsStandardRetryToken token, Duration suggested, boolean isThrottle) {
-        // Compute the backoff as normal. If it is longer than the suggested
-        // backoff from the service, use it. Otherwise, use the suggested
-        // backoff, capped so one response can't stall the client.
-        Duration finalDelay = computeDelay(token.attempts, isThrottle);
-        if (suggested != null && finalDelay.toMillis() < suggested.toMillis()) {
-            finalDelay = suggested.compareTo(MAX_RETRY_HINT) > 0 ? MAX_RETRY_HINT : suggested;
+        // Compute the backoff as normal. A suggested backoff from the service
+        // replaces it if it is longer, capped so one response can't stall the
+        // client.
+        Duration computed = computeDelay(token.attempts - 1, isThrottle);
+        Duration finalDelay = computed;
+        if (suggested != null && suggested.compareTo(computed) > 0) {
+            Duration max = computed.plus(MAX_RETRY_HINT_EXTRA);
+            finalDelay = suggested.compareTo(max) > 0 ? max : suggested;
         }
-        return new AwsStandardRetryToken(token.attempts + 1, finalDelay, token.isLongPoll);
+        return new AwsStandardRetryToken(token.attempts + 1, finalDelay, token.isLongPoll, 0);
     }
 
     /**
      * Computes the delay with exponential backoff and jitter, capped at 20 seconds.
      *
-     * @param attempts the number of attempts made so far.
+     * @param retryIndex the 0-based index of the retry: 0 for the first retry.
      * @param isThrottle whether the triggering error was a throttle.
      * @return the computed delay duration.
      */
-    private Duration computeDelay(int attempts, boolean isThrottle) {
+    private Duration computeDelay(int retryIndex, boolean isThrottle) {
         // First compute the exponential backoff.
-        double backoff = Math.pow(2, attempts);
+        double backoff = Math.pow(2, retryIndex);
 
         // Try to recover faster from non-throttling errors.
         if (!isThrottle) {
@@ -729,12 +723,16 @@ public final class AwsStandardRetryStrategy implements RetryStrategy {
 
     @Override
     public void recordSuccess(RetryToken token) {
+        if (!(token instanceof AwsStandardRetryToken standardToken)) {
+            throw new IllegalArgumentException("Invalid token provided for success.");
+        }
+
+        // A successful retry returns what it cost. A request that succeeds on
+        // its first attempt adds NO_RETRY_INCREMENT. The bucket never holds
+        // more than its capacity.
+        int refund = standardToken.retryCost > 0 ? standardToken.retryCost : NO_RETRY_INCREMENT;
         synchronized (tokensLock) {
-            // When a successful request is made, refill the token bucket unless it
-            // is already at maximum capacity.
-            if (this.tokens <= MAX_CAPACITY - SUCCESS_REFUND) {
-                this.tokens += SUCCESS_REFUND;
-            }
+            this.tokens = Math.min(MAX_CAPACITY, this.tokens + refund);
         }
     }
 }
