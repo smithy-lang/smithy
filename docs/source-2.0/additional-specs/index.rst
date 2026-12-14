@@ -20,6 +20,7 @@ start with ``smithy.*`` where "*" is anything other than ``api``.
     mqtt
     rules-engine/index
     protocols/index
+    retry-strategies/index
 
 
 .. seealso::

@@ -21,6 +21,14 @@ AWS Protocols
 
     protocols/index
 
+AWS Client Customizations
+=========================
+
+.. toctree::
+    :maxdepth: 2
+
+    client-customizations/index
+
 AWS Service Customizations
 ==========================
 
