@@ -38,6 +38,7 @@ import software.amazon.smithy.openapi.model.PathItem;
 import software.amazon.smithy.utils.IoUtils;
 import software.amazon.smithy.utils.ListUtils;
 import software.amazon.smithy.utils.MapUtils;
+import software.amazon.smithy.utils.SetUtils;
 
 public class OpenApiConverterTest {
 
@@ -677,6 +678,27 @@ public class OpenApiConverterTest {
                 getClass().getResourceAsStream("externaldocs-test.openapi.json")));
 
         Node.assertEquals(result, expectedNode);
+    }
+
+    @Test
+    public void disablesOpenApiSchemaExtensionsAndJsonSchemaKeywords() {
+        Model model = Model.assembler()
+                .addImport(getClass().getResource("externaldocs-test.smithy"))
+                .discoverModels()
+                .assemble()
+                .unwrap();
+        OpenApiConfig config = new OpenApiConfig();
+        config.setService(ShapeId.from("smithy.example#MyDocs"));
+        config.setDisableFeatures(SetUtils.of("externalDocs", "properties"));
+        ObjectNode result = OpenApiConverter.create().config(config).convertToNode(model);
+        ObjectNode schema = result.expectObjectMember("components")
+                .expectObjectMember("schemas")
+                .expectObjectMember("MyDocsOperationResponseContent");
+
+        assertFalse(schema.containsMember("externalDocs"), schema.toString());
+        assertFalse(schema.containsMember("properties"), schema.toString());
+        result.expectObjectMember("paths").expectObjectMember("/").expectObjectMember("get")
+                .expectObjectMember("externalDocs");
     }
 
     @Test

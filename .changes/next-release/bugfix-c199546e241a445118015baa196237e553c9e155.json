@@ -1,0 +1,5 @@
+{
+  "type": "bugfix",
+  "description": "Honor disableFeatures for extensions on generated JSON Schema and OpenAPI schemas.",
+  "pull_requests": []
+}
