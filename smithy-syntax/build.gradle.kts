@@ -16,6 +16,15 @@ configurePublishing {
     customComponent = components["shadow"]
 }
 
+// Make project dependencies on smithy-syntax, including from composite builds, resolve to the shaded JAR.
+listOf("apiElements", "runtimeElements").forEach { name ->
+    configurations.named(name) {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.shadowJar)
+    }
+}
+
 dependencies {
     api(project(":smithy-utils"))
     api(project(":smithy-model"))
@@ -44,7 +53,8 @@ tasks {
         }
     }
 
+    // Give the unshaded JAR its own file name so it doesn't collide with the shaded JAR, which has no classifier.
     jar {
-        finalizedBy(shadowJar)
+        archiveClassifier.set("plain")
     }
 }

@@ -26,6 +26,15 @@ configurePublishing {
     customComponent = components["shadow"]
 }
 
+// Make project dependencies on smithy-cli, including from composite builds, resolve to the shaded JAR.
+listOf("apiElements", "runtimeElements").forEach { name ->
+    configurations.named(name) {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.shadowJar)
+    }
+}
+
 // JDK 25 is required for the Leyden AOT cache (JEP 483/514: ahead-of-time class loading & linking),
 // which the runtime image uses in place of the older AppCDS archive to speed up CLI startup.
 val imageJreVersion = "25"
@@ -276,9 +285,9 @@ tasks {
         dependsOn(runtime)
     }
 
-    // Always shadow the JAR and replace the JAR by the shadowed JAR.
+    // Give the unshaded JAR its own file name so it doesn't collide with the shaded JAR, which has no classifier.
     jar {
-        finalizedBy(shadowJar)
+        archiveClassifier.set("plain")
     }
 
     // Prevent https://docs.gradle.org/7.3.3/userguide/validation_problems.html#implicit_dependency issues between
