@@ -227,6 +227,27 @@ public class ModelAssemblerTest {
     }
 
     @Test
+    public void invalidTraitAppliedToUnknownShapeDoesNotThrow() {
+        String document = "$version: \"2\"\n"
+                + "namespace smithy.example\n"
+                + "apply smithy.example#Unknown @deprecated(\"nope\")\n";
+        ValidatedResult<Model> result = new ModelAssembler()
+                .addUnparsedModel("test.smithy", document)
+                .assemble();
+
+        assertTrue(result.getValidationEvents()
+                .stream()
+                .anyMatch(e -> e.getMessage().contains("Error creating trait `deprecated`")));
+        ValidationEvent unknownShapeEvent = result.getValidationEvents()
+                .stream()
+                .filter(e -> e.getMessage().contains("applied to unknown shape `smithy.example#Unknown`"))
+                .findFirst()
+                .get();
+        assertThat(unknownShapeEvent.getSourceLocation().getFilename(), equalTo("test.smithy"));
+        assertThat(unknownShapeEvent.getSourceLocation().getLine(), equalTo(3));
+    }
+
+    @Test
     public void detectsInvalidShapeTypes() {
         ValidatedResult<Model> result = new ModelAssembler()
                 .addImport(getClass().getResource("invalid-shape-types.json"))
