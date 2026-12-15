@@ -16,12 +16,14 @@ configurePublishing {
     customComponent = components["shadow"]
 }
 
-// Make project dependencies on smithy-syntax, including from composite builds, resolve to the shaded JAR.
+// Make project dependencies on smithy-syntax, including from composite builds, resolve to the shaded JAR and
+// only the dependencies it doesn't shade, like the published artifact.
 listOf("apiElements", "runtimeElements").forEach { name ->
     configurations.named(name) {
         outgoing.artifacts.clear()
         outgoing.variants.clear()
         outgoing.artifact(tasks.shadowJar)
+        setExtendsFrom(setOf(configurations.shadow.get()))
     }
 }
 
