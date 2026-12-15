@@ -697,7 +697,9 @@ public class OpenApiConverterTest {
 
         assertFalse(schema.containsMember("externalDocs"), schema.toString());
         assertFalse(schema.containsMember("properties"), schema.toString());
-        result.expectObjectMember("paths").expectObjectMember("/").expectObjectMember("get")
+        result.expectObjectMember("paths")
+                .expectObjectMember("/")
+                .expectObjectMember("get")
                 .expectObjectMember("externalDocs");
     }
 
