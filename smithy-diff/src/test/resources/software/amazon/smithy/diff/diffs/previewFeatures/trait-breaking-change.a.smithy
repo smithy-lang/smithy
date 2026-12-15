@@ -9,7 +9,6 @@ namespace smithy.example
 // GuardBareOp gains a bare @unstable (allowed) and GuardNewOp is brand new (allowed).
 @unstableFeatures(
     EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW" }
-    EXAMPLE_PREVIEW_TWO: { message: "preview2", reason: "PREVIEW" }
 )
 service Example {
     version: "2020-01-01"

@@ -1,0 +1,5 @@
+{
+  "type": "feature",
+  "description": "Change `UnstableFeatures.UnreferencedFeature` from WARNING to ERROR, so every featureId defined in `@unstableFeatures` must be referenced by an `@unstable` shape of that service.",
+  "pull_requests": []
+}
