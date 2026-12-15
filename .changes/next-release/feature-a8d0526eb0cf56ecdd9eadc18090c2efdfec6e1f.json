@@ -1,0 +1,5 @@
+{
+  "type": "feature",
+  "description": "Added support for disabling the OpenAPI `discriminator` of discriminated unions with the `disableFeatures` setting, and disabled it by default for API Gateway, which doesn't support it.",
+  "pull_requests": ["[#3417](https://github.com/smithy-lang/smithy/pull/3417)"]
+}

@@ -40,10 +40,16 @@ import software.amazon.smithy.utils.StringUtils;
  * <p>The member schemas are added as synthesized schemas before the
  * conversion, so that their names don't conflict with other schemas, and
  * the union schemas are updated to refer to them after the conversion.
+ *
+ * <p>When the {@code disableFeatures} setting contains {@code discriminator},
+ * the member schemas are still moved to schema components, but no
+ * {@code discriminator} is added. Each member schema still requires its
+ * discriminator value, so the {@code oneOf} alone describes the union.
  */
 @SmithyInternalApi
 public final class DiscriminatedUnions implements OpenApiMapper {
     private static final Pattern NON_ALPHA_NUMERIC = Pattern.compile("[^A-Za-z0-9]");
+    private static final String DISCRIMINATOR = "discriminator";
 
     // The discriminator of each union, keyed by the name of the union schema.
     // A new mapper is created for each conversion, so this is only shared by
@@ -106,6 +112,9 @@ public final class DiscriminatedUnions implements OpenApiMapper {
             return openapi;
         }
 
+        // The discriminator is added after the JSON schema conversion, so the
+        // DisableMapper that applies the disableFeatures setting never sees it.
+        boolean addDiscriminator = !context.getConfig().getDisableFeatures().contains(DISCRIMINATOR);
         Map<String, Schema> schemas = openapi.getComponents().getSchemas();
         ComponentsObject.Builder components = openapi.getComponents().toBuilder();
         discriminators.forEach((unionName, discriminator) -> {
@@ -115,11 +124,11 @@ public final class DiscriminatedUnions implements OpenApiMapper {
                 for (Node pointer : discriminator.expectObjectMember("mapping").getMembers().values()) {
                     refs.add(Schema.builder().ref(pointer.expectStringNode().getValue()).build());
                 }
-                components.putSchema(unionName,
-                        unionSchema.toBuilder()
-                                .oneOf(refs)
-                                .putExtension("discriminator", discriminator)
-                                .build());
+                Schema.Builder updated = unionSchema.toBuilder().oneOf(refs);
+                if (addDiscriminator) {
+                    updated.putExtension(DISCRIMINATOR, discriminator);
+                }
+                components.putSchema(unionName, updated.build());
             }
         });
         return openapi.toBuilder().components(components.build()).build();
