@@ -114,6 +114,10 @@ public final class UnstableFeaturesTrait extends AbstractTrait implements ToSmit
             return new UnstableFeatureInfo(message, reason, since);
         }
 
+        /**
+         * @deprecated The {@code since} member is required. Use {@link #of(String, UnstableReason, String)}.
+         */
+        @Deprecated
         public static UnstableFeatureInfo of(String message, UnstableReason reason) {
             return of(message, reason, null);
         }

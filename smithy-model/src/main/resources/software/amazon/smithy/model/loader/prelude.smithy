@@ -1150,7 +1150,7 @@ structure unstable {
         {
             path: "/value/since"
             change: "update"
-            message: "The `since` date of an `@unstableFeatures` entry cannot be changed after setting."
+            message: "The `since` date of an `@unstableFeatures` entry cannot be updated after setting."
         }
     ]
 )
@@ -1173,6 +1173,7 @@ structure UnstableFeatureInfo {
     reason: UnstableReason
 
     /// The date the feature became unstable, in `YYYY-MM-DD` format.
+    @required
     @pattern("^\\d{4}-\\d{2}-\\d{2}$")
     since: String
 }

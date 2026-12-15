@@ -6,8 +6,8 @@ namespace smithy.example
 // DIFFERENT preview features (EXAMPLE_PREVIEW and EXAMPLE_PREVIEW_TWO). No GA operation exposes InputStruct,
 // so every path that reaches it is a preview opt-in and the change is downgraded.
 @unstableFeatures(
-    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW" }
-    EXAMPLE_PREVIEW_TWO: { message: "preview2", reason: "PREVIEW" }
+    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW", since: "2026-01-01" }
+    EXAMPLE_PREVIEW_TWO: { message: "preview2", reason: "PREVIEW", since: "2026-01-01" }
 )
 service Example {
     version: "2020-01-01"

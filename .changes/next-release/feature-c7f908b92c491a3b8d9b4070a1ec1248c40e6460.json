@@ -1,0 +1,5 @@
+{
+  "type": "feature",
+  "description": "Make the `since` member of `@unstableFeatures` entries required, so an entry cannot drop its `since` date and every preview feature has a start date for expiry tracking.",
+  "pull_requests": []
+}

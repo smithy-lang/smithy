@@ -3,7 +3,7 @@ $version: "2.0"
 namespace smithy.example
 
 @unstableFeatures(
-    MYSERVICE_FIRST_PREVIEW: { message: "This is my preview operation and is subject to change!", reason: "PREVIEW" }
+    MYSERVICE_FIRST_PREVIEW: { message: "This is my preview operation and is subject to change!", reason: "PREVIEW", since: "2026-01-01" }
 )
 service MyService {
     version: "2020-01-01"
@@ -31,8 +31,8 @@ service MySecondService {
 }
 
 @unstableFeatures(
-    MYSERVICE_FIRST_PREVIEW: { reason: "PREVIEW" }
-    OTHERSERVICE_PREVIEW: { reason: "PREVIEW" }
+    MYSERVICE_FIRST_PREVIEW: { reason: "PREVIEW", since: "2026-01-01" }
+    OTHERSERVICE_PREVIEW: { reason: "PREVIEW", since: "2026-01-01" }
 )
 service MyOtherService {
     version: "2020-01-01"
@@ -42,7 +42,7 @@ service MyOtherService {
 }
 
 @unstableFeatures(
-    BADSERVICE_PREVIEW: { reason: "PREVIEW" }
+    BADSERVICE_PREVIEW: { reason: "PREVIEW", since: "2026-01-01" }
 )
 @unstable(featureId: "BADSERVICE_UNKNOWN")
 service BadPreviewService { version: "2020-01-01" }

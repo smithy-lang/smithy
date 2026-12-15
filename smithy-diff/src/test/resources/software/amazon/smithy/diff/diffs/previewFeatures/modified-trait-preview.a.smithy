@@ -6,7 +6,7 @@ namespace smithy.example
 // (diff.error.update). Changing the trait value emits a ModifiedTrait.Update ERROR on the member, which is in
 // the preview closure and is therefore expected to be downgraded to WARNING.
 @unstableFeatures(
-    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW" }
+    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW", since: "2026-01-01" }
 )
 service Example {
     version: "2020-01-01"

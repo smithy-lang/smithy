@@ -4,7 +4,7 @@ namespace smithy.example
 
 // See changed-member-target-preview-service-a.smithy. The member target changes String -> Integer.
 @unstableFeatures(
-    PREVIEWSVC: { message: "preview service", reason: "PREVIEW" }
+    PREVIEWSVC: { message: "preview service", reason: "PREVIEW", since: "2026-01-01" }
 )
 @unstable(featureId: "PREVIEWSVC")
 service PreviewSvc {

@@ -5,7 +5,7 @@ namespace smithy.example
 // GA service hosting an operation-level preview, a member-level preview, and a resource-level preview. All
 // three reference one featureId; they stay independent owners because each carries its own @unstable trait.
 @unstableFeatures(
-    FOO_PREVIEW: { message: "Preview feature.", reason: "PREVIEW" }
+    FOO_PREVIEW: { message: "Preview feature.", reason: "PREVIEW", since: "2026-01-01" }
 )
 service Service {
     version: "2020-01-01"
@@ -20,7 +20,7 @@ service Service {
 
 // Service-level preview: its own service, so the whole closure is owned without affecting the GA service.
 @unstableFeatures(
-    SVC_PREVIEW: { message: "Preview service.", reason: "PREVIEW" }
+    SVC_PREVIEW: { message: "Preview service.", reason: "PREVIEW", since: "2026-01-01" }
 )
 @unstable(featureId: "SVC_PREVIEW")
 service PreviewService {
@@ -33,7 +33,7 @@ service PreviewService {
 // Two services define the same featureId. A feature resolves from the service that encloses the shape, so
 // MultiWrongService's entry (different message, no reason) must be ignored for shapes it does not enclose.
 @unstableFeatures(
-    MULTI_PREVIEW: { message: "Wrong service." }
+    MULTI_PREVIEW: { message: "Wrong service.", since: "2026-01-01" }
 )
 service MultiWrongService {
     version: "2020-01-01"
@@ -44,7 +44,7 @@ service MultiWrongService {
 }
 
 @unstableFeatures(
-    MULTI_PREVIEW: { message: "Enclosing service.", reason: "PREVIEW" }
+    MULTI_PREVIEW: { message: "Enclosing service.", reason: "PREVIEW", since: "2026-01-01" }
 )
 service MultiRightService {
     version: "2020-01-01"

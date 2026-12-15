@@ -4,7 +4,7 @@ namespace smithy.example
 
 // See changed-length-trait-shared-ga-removed-a.smithy. GaAsymOp is gone and the min is tightened.
 @unstableFeatures(
-    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW" }
+    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW", since: "2026-01-01" }
 )
 service Example {
     version: "2020-01-01"

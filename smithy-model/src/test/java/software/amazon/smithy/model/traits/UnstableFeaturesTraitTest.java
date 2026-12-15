@@ -72,7 +72,7 @@ public class UnstableFeaturesTraitTest {
     public void convertsToBuilder() {
         UnstableFeaturesTrait trait = UnstableFeaturesTrait.builder()
                 .putFeature("MYSERVICE_FIRST_PREVIEW",
-                        UnstableFeatureInfo.of("Preview message.", UnstableReason.PREVIEW))
+                        UnstableFeatureInfo.of("Preview message.", UnstableReason.PREVIEW, "2026-10-08"))
                 .build();
 
         assertThat(trait.toBuilder().build(), equalTo(trait));
