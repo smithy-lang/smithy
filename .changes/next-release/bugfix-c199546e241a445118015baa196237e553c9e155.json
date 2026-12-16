@@ -1,5 +1,7 @@
 {
   "type": "bugfix",
   "description": "Honor disableFeatures for extensions on generated JSON Schema and OpenAPI schemas.",
-  "pull_requests": []
+  "pull_requests": [
+    "[#3425](https://github.com/smithy-lang/smithy/pull/3425)"
+  ]
 }
