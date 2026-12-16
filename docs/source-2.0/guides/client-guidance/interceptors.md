@@ -142,8 +142,9 @@ protocols, these are HTTP requests and HTTP responses.
       response before deserialization.
    9. **readBeforeDeserialization** *(immutable)* — Called immediately before
       deserialization.
-   10. **readAfterDeserialization** *(immutable)* — Called immediately after
-       deserialization.
+   10. **readAfterDeserialization** *(immutable)* — Called after deserialization
+       produces an output or an error. A failure that skips deserialization
+       also skips this hook.
    11. **modifyBeforeAttemptCompletion** *(mutable)* — Can modify the output or
        error before the attempt ends.
    12. **readAfterAttempt** *(immutable)* — The last thing called inside the
@@ -160,21 +161,36 @@ whether or not the hook is mutable.
 
 #### Error accumulation
 
-When an immutable hook is being executed, all interceptors are always invoked
-and any errors thrown by those interceptors are accumulated before any further
-action is taken. The last error thrown by an interceptor is re-thrown. If the
-language supports suppressed errors, the other errors should be suppressed. If
-not, the other errors should be logged and dropped. The may also be attached to
-the raised error as metadata.
+Invoke every registered interceptor for an immutable hook, even if one throws
+an error. After the hook chain finishes, use the last error thrown as the
+current error. Retain earlier errors as suppressed errors or attach them as
+diagnostic metadata when the language supports it. Otherwise, log and drop
+them.
 
-When a mutable hook is being executed, the first error thrown is immediately
-forwarded on and no other interceptors are invoked.
+For a mutable hook, pass each returned value to the next interceptor in
+registration order. If an interceptor throws, stop the hook chain and use
+that error.
 
 #### Control flow
 
-When an error is raised in a hook outside the retry loop, execution immediately
-jumps to `modifyBeforeCompletion`. When an error is raised outside the retry
-loop, execution immediately jumps to `modifyBeforeAttemptCompletion`.
+Once execution starts, a failure before the first attempt enters execution
+completion at `modifyBeforeCompletion`. During an attempt, a failure enters
+attempt completion at `modifyBeforeAttemptCompletion`. If deserialization
+produces an error, run `readAfterDeserialization` with that error first.
+
+A failure in `modifyBeforeAttemptCompletion` or `modifyBeforeCompletion`
+becomes the current result passed to `readAfterAttempt` or
+`readAfterExecution`, respectively. A failure in either read hook becomes the
+current result after its interceptor chain finishes. Each completion hook runs
+once for the attempt or execution it completes.
+
+The retry decision uses the result after both attempt-completion hooks run.
+A result recovered to a successful output ends the retry loop. A failure while
+preparing or waiting for a retry also ends the loop. When the client stops
+retrying, it runs execution completion and returns its final output or
+propagates its final error. See the
+{ref}`retry strategy guidance <client-guidance-retries>` for retry policy,
+including what to do when an initial retry token cannot be acquired.
 
 ## Interfaces
 
@@ -185,6 +201,12 @@ that stage of the pipeline, along with a [context object](#typed-context). Using
 typed inputs prevents interceptors from accidentally accessing data that doesn't
 exist yet (for example, trying to read the transport response before a request
 has been sent).
+
+Completion hooks receive the current result, which is either an output or an
+error. They can also inspect the current transport request and response when
+those values are available. For example, execution completion after a
+serialization failure may have neither, and attempt completion after a
+transport failure may have only a request.
 
 ```java
 // Available to modifyBeforeCall.
@@ -214,13 +236,12 @@ public class ResponseHook<I, O, RequestT, ResponseT> extends RequestHook<I, O, R
     public ResponseT response() { ... }
 }
 
-// Available from readAfterDeserialization and modifyBeforeAttemptCompletion onward.
-// Adds the deserialized output (may be null if the attempt failed).
-public class OutputHook<I, O, RequestT, ResponseT> extends ResponseHook<I, O, RequestT, ResponseT> {
+// Used after deserialization and during attempt and execution completion.
+public class OutputHook<I, O, RequestT, ResponseT> extends InputHook<I, O> {
+    public Optional<RequestT> request() { ... }
+    public Optional<ResponseT> response() { ... }
     public Optional<O> output() { ... }
 
-    public Optional<RuntimeException> error() { ... }
-    
     /**
      * If an exception {@code e} is provided, throw it, otherwise return the output value.
      *
@@ -231,7 +252,7 @@ public class OutputHook<I, O, RequestT, ResponseT> extends ResponseHook<I, O, Re
         if (e != null) {
             throw e;
         }
-        return output;
+        return output().orElseThrow();
     }
 }
 ```
@@ -247,9 +268,10 @@ implementations only need to override the hooks they care about. In Java, this
 means providing default no-op implementations for every method. Clients in other
 languages may prefer to use abstract classes or similar features.
 
-Mutable hooks should always return the value they receive, whether or not it was
-modified. If no modification is needed, they return the original value
-unchanged.
+Mutable hooks return the value to pass to the next stage. If no modification is
+needed, return the original value. A mutable completion hook can keep or replace
+the current result, including returning an output to recover from an error or
+raising an error to replace the current result.
 
 ```java
 public interface Interceptor {
@@ -334,7 +356,7 @@ instances when errors are thrown.
 
 In languages that have a native union type (such as Python) or a native `Result`
 type (such as Rust), the usability benefits of integrating the error into the
-`OutputHook` may be preferrable.
+`OutputHook` may be preferable.
 
 :::
 
@@ -432,3 +454,36 @@ order. `interceptCall` is a narrowly scoped exception at the operation call
 boundary. It may choose whether or how many times to delegate the entire
 execution, but once delegated, the serialization, retry, signing, transmission,
 and deserialization stages retain their defined ordering.
+
+## Appendix
+
+The Lean reference model defines hook ordering, error accumulation, wrapper
+composition, and attempt and execution completion. It uses abstract values and
+accepts retry admission as input, so SDKs can apply the same rules to their own
+protocols and retry strategies. The proofs check properties of the model, such
+as one ordered pair of completion hooks for each terminating execution.
+The model's doc comments point to the guide sections that define each rule.
+The `readBeforeTransmit` example names the interceptor replies as input and
+uses the model to compute which interceptors run and which error wins.
+The shared execution cases also check failure before the first attempt,
+retry approval and denial, and error replacement during execution completion.
+
+To check the model, install the Lean toolchain manager Elan and run
+`lake build` from `docs/lean` in a Smithy checkout. Local builds and CI use
+the version pinned in `docs/lean/lean-toolchain`.
+See the [Lean installation guide](https://lean-lang.org/install/).
+
+Download the {download}`Lean source <../../../lean/Smithy/Interceptors.lean>`.
+
+```{raw} html
+<details>
+<summary>Lean reference model</summary>
+```
+
+```{literalinclude} ../../../lean/Smithy/Interceptors.lean
+:language: lean4
+```
+
+```{raw} html
+</details>
+```

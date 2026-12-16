@@ -1,0 +1,8 @@
+name = "smithy-docs"
+defaultTargets = ["Smithy"]
+
+[[lean_lib]]
+name = "Smithy"
+globs = ["Smithy.+"]
+leanOptions = { warningAsError = true }
+moreLeanArgs = ["--trust=0"]
