@@ -130,7 +130,7 @@ public final class UnstableFeaturesValidator extends AbstractValidator {
             Set<String> referenced = referencedFeatures.getOrDefault(service.getId(), Collections.emptySet());
             for (String featureId : trait.getFeatures().keySet()) {
                 if (!referenced.contains(featureId)) {
-                    events.add(warning(service,
+                    events.add(error(service,
                             trait,
                             String.format(
                                     "The `@unstableFeatures` trait defines featureId `%s`, but no shape of this "

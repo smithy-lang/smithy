@@ -576,7 +576,9 @@ A shape becomes part of a preview feature by applying the :ref:`unstable trait
 service's ``unstableFeatures`` trait. A single ``featureId`` MAY be referenced
 by multiple shapes that release together as one preview feature. Every
 ``featureId`` referenced by an ``unstable`` trait MUST be defined in the
-enclosing service's ``unstableFeatures`` trait.
+enclosing service's ``unstableFeatures`` trait, and every ``featureId``
+defined in a service's ``unstableFeatures`` trait MUST be referenced by at
+least one ``unstable`` trait on a shape in the closure of that service.
 
 .. code-block:: smithy
 
