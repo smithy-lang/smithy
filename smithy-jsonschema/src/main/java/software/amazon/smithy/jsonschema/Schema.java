@@ -923,12 +923,16 @@ public final class Schema implements ToNode, ToSmithyBuilder<Schema> {
         }
 
         /**
-         * Disables a specific JSON schema property by name.
+         * Disables a JSON Schema keyword or extension by name.
          *
          * @param propertyName Property name to remove (e.g., "propertyNames").
          * @return Returns the builder.
          */
         public Builder disableProperty(String propertyName) {
+            if (extensions.peek().containsKey(propertyName)) {
+                removeExtension(propertyName);
+            }
+
             switch (propertyName) {
                 case "const":
                     return this.constValue(null);
@@ -1001,7 +1005,6 @@ public final class Schema implements ToNode, ToSmithyBuilder<Schema> {
                 case "deprecated":
                     return this.deprecated(false);
                 default:
-                    LOGGER.warning("Unknown JSON Schema config 'disable' property: " + propertyName);
                     return this;
             }
         }
