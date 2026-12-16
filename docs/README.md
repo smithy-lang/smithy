@@ -26,3 +26,14 @@ To view the output, run:
 ```
 make serve
 ```
+
+## Lean reference models
+
+The reference models share the Lake project in `docs/lean`. Run `lake build`
+there with Elan installed. CI uses the same build and the toolchain pinned in
+`docs/lean/lean-toolchain`. See the
+[Lean installation guide](https://lean-lang.org/install/).
+
+Add new modules under `docs/lean/Smithy/` with a matching `Smithy` namespace.
+Lake discovers and checks those modules automatically. A guide can render a
+model's source with Sphinx's `literalinclude` directive.

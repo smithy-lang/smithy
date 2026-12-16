@@ -1,0 +1,30 @@
+name: lean-ci
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lean-ci.yml'
+      - 'docs/lean/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lean-ci.yml'
+      - 'docs/lean/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Lean models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: docs/lean
+          auto-config: 'false'
+          build: 'true'
+          use-github-cache: 'false'
