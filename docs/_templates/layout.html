@@ -3,6 +3,9 @@
 {%- block extrahead -%}
 {{ super() }}
 <script src="https://a0.awsstatic.com/s_code/js/3.0/awshome_s_code.js"></script>
+<!-- Adobe Web SDK analytics (successor to s_code above). -->
+<script id="awsm-csa" data-awsm-csa-meta='{"env":{"stage":"prod"}}'></script>
+<script type="module" src="https://d0.m.awsstatic.com/awsm-acslibs/1.0/bundle/full/wsdk.js"></script>
 <script src="https://d2c.aws.amazon.com/client/loader/v1/d2c-load.js"></script>
 <!-- Match the landing page typography: Schibsted Grotesk + JetBrains Mono. -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
