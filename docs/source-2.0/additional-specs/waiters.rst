@@ -134,23 +134,25 @@ waiter implementations perform the following steps:
 1. Call the operation the :ref:`smithy.waiters#waitable-trait` is attached
    to using user-provided input for the operation. Any errors that can be
    encountered by the operation must be caught so that they can be inspected.
-2. If the total time of the waiter exceeds the allowed time, the waiter
-   SHOULD attempt to cancel any in-progress requests and MUST transition to a
-   to a terminal ``failure`` state.
-3. For every :ref:`acceptor <waiter-acceptor>` in the waiter:
+   If the allowed time elapses while the request is in progress, the waiter
+   SHOULD attempt to cancel the request and MUST transition to a terminal
+   ``failure`` state.
+2. For every :ref:`acceptor <waiter-acceptor>` in the waiter:
 
    1. If the acceptor :ref:`matcher <waiter-matcher>` is a match, transition
       to the :ref:`state <waiter-acceptor-state>` of the acceptor.
    2. If the acceptor transitions the waiter to the ``retry`` state, then
-      continue to step 5.
+      continue to step 4.
    3. Stop waiting if the acceptor transitions the waiter to the ``success``
       or ``failure`` state.
 
-4. If none of the acceptors are matched *and* an error was encountered while
+3. If none of the acceptors are matched *and* an error was encountered while
    calling the operation, then transition to the ``failure`` state and stop
    waiting.
-5. Transition the waiter to the ``retry`` state, follow the process
-   described in :ref:`waiter-retries`, and continue to step 1.
+4. Transition the waiter to the ``retry`` state. If the total time of the
+   waiter exceeds the allowed time, the waiter MUST transition to a terminal
+   ``failure`` state. Otherwise, follow the process described in
+   :ref:`waiter-retries` and continue to step 1.
 
 
 .. _waiter-retries:
