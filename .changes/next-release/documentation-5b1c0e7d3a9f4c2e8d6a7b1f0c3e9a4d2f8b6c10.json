@@ -1,0 +1,5 @@
+{
+  "type": "documentation",
+  "description": "Check the waiter deadline after acceptors, so a final poll that matches a success acceptor ends in success.",
+  "pull_requests": []
+}
