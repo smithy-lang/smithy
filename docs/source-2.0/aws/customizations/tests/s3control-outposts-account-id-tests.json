@@ -1,0 +1,213 @@
+{
+    "$schema": "s3control-outposts-account-id-tests.schema.json",
+    "suite": "s3control-outposts-account-id",
+    "version": 1,
+    "documentation": "S3 Control calls on Outposts buckets and access points that give the account ID only in the ARN, or give an AccountId that differs from the ARN's. Specified by aws/customizations/s3control-customizations.",
+    "tests": [
+        {
+            "id": "bucket-arn-without-account-id",
+            "documentation": "AccountId is taken from an Outposts bucket ARN in Bucket and sent once in x-amz-account-id.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetBucket",
+                "params": {
+                    "Bucket": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:bucket:mybucket"
+                }
+            },
+            "expected": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": "123456789012"
+                }
+            },
+            "alsoAllowed": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": null
+                }
+            }
+        },
+        {
+            "id": "access-point-arn-without-account-id",
+            "documentation": "AccountId is taken from an Outposts access point ARN in Name.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetAccessPoint",
+                "params": {
+                    "Name": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:accesspoint:myaccesspoint"
+                }
+            },
+            "expected": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": "123456789012"
+                }
+            },
+            "alsoAllowed": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": null
+                }
+            }
+        },
+        {
+            "id": "bucket-arn-with-plain-name",
+            "documentation": "AccountId is taken from the Outposts bucket ARN in Bucket when Name is a plain access point name.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "CreateAccessPoint",
+                "params": {
+                    "Bucket": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:bucket:mybucket",
+                    "Name": "apname"
+                }
+            },
+            "expected": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": "123456789012"
+                }
+            },
+            "alsoAllowed": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": null
+                }
+            }
+        },
+        {
+            "id": "matching-account-id",
+            "documentation": "An AccountId that matches the ARN is sent once.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetAccessPoint",
+                "params": {
+                    "Name": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:accesspoint:myaccesspoint",
+                    "AccountId": "123456789012"
+                }
+            },
+            "expected": {
+                "url": "https://s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": [
+                        "123456789012"
+                    ],
+                    "x-amz-outpost-id": [
+                        "op-01234567890123456"
+                    ]
+                },
+                "endpointParams": {
+                    "AccountId": "123456789012"
+                }
+            }
+        },
+        {
+            "id": "mismatched-account-id-access-point",
+            "documentation": "An AccountId that differs from the access point ARN's fails with the rule set's error.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetAccessPoint",
+                "params": {
+                    "Name": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:accesspoint:myaccesspoint",
+                    "AccountId": "999999999999"
+                }
+            },
+            "expected": {
+                "error": "Invalid ARN: the accountId specified in the ARN (`123456789012`) does not match the parameter (`999999999999`)"
+            }
+        },
+        {
+            "id": "mismatched-account-id-bucket",
+            "documentation": "An AccountId that differs from the bucket ARN's fails with the rule set's error.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetBucket",
+                "params": {
+                    "Bucket": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:bucket:mybucket",
+                    "AccountId": "999999999999"
+                }
+            },
+            "expected": {
+                "error": "Invalid ARN: the accountId specified in the ARN (`123456789012`) does not match the parameter (`999999999999`)"
+            }
+        },
+        {
+            "id": "plain-name-without-account-id",
+            "documentation": "Without an ARN there is no account ID to take, so a call without AccountId fails.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetAccessPoint",
+                "params": {
+                    "Name": "myaccesspoint"
+                }
+            },
+            "expected": {
+                "missingRequired": "AccountId"
+            },
+            "alsoAllowed": {
+                "error": "AccountId is required but not set"
+            }
+        }
+    ]
+}

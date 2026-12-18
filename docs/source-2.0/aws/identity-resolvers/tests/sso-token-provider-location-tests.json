@@ -1,0 +1,28 @@
+{
+  "$schema": "sso-token-provider-location-tests.schema.json",
+  "suite": "sso-token-provider-location",
+  "version": 1,
+  "documentation": "The file name of the cached token of an sso-session. Specified by `aws/identity-resolvers/sso`.",
+  "tests": [
+    {
+      "id": "basic-name",
+      "documentation": "The file name is the SHA1 hex digest of the sso-session name, with .json appended.",
+      "given": {
+        "sso_session_name": "admin"
+      },
+      "expected": {
+        "file_name": "d033e22ae348aeb5660fc2140aec35850c4da997.json"
+      }
+    },
+    {
+      "id": "name-with-dash",
+      "documentation": "A dash in the sso-session name is part of the hashed name.",
+      "given": {
+        "sso_session_name": "dev-scopes"
+      },
+      "expected": {
+        "file_name": "75e4d41276d8bd17f85986fc6cccef29fd725ce3.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aws.amazon.com/sdks-and-tools/seps/schemas/imds-client-endpoint-tests.schema.json",
+  "title": "IMDS client endpoint test suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "documentation",
+          "given",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "description": "The unique ID of the test case",
+            "type": "string"
+          },
+          "documentation": {
+            "description": "One sentence that says what the test case verifies",
+            "type": "string"
+          },
+          "given": {
+            "description": "The configuration that is set. A source that is absent is unspecified.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "clientConfig": {
+                "description": "Options passed to the client",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "endpointMode": {
+                    "description": "The endpoint_mode client option",
+                    "enum": [
+                      "IPv4",
+                      "IPv6"
+                    ]
+                  }
+                }
+              },
+              "environment": {
+                "description": "Environment variables that are set",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE": {
+                    "type": "string"
+                  },
+                  "AWS_EC2_METADATA_SERVICE_ENDPOINT": {
+                    "type": "string"
+                  }
+                }
+              },
+              "sharedConfig": {
+                "description": "Settings of the active profile of the shared configuration file",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ec2_metadata_service_endpoint_mode": {
+                    "type": "string"
+                  },
+                  "ec2_metadata_service_endpoint": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "expected": {
+            "description": "The value the client resolves. A test asserts one of the two fields.",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "maxProperties": 1,
+            "properties": {
+              "endpointMode": {
+                "description": "The endpoint_mode value",
+                "enum": [
+                  "IPv4",
+                  "IPv6"
+                ]
+              },
+              "endpoint": {
+                "description": "The endpoint URL",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+    "$schema": "cloudsearchdomain-search-post-tests.schema.json",
+    "suite": "cloudsearchdomain-search-post",
+    "version": 1,
+    "documentation": "How a client sends CloudSearch Domain Search and Suggest requests. Specified by aws/customizations/cloudsearchdomain-customizations.",
+    "tests": [
+        {
+            "id": "search-as-post",
+            "documentation": "Search is sent as a POST with its parameters in a form-encoded body.",
+            "given": {
+                "endpoint": "https://search-movies-abc123.us-east-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "Lord of the Rings"
+                }
+            },
+            "expected": {
+                "method": "POST",
+                "path": "/2013-01-01/search",
+                "headers": {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                "formFields": {
+                    "format": "sdk",
+                    "pretty": "true",
+                    "q": "Lord of the Rings"
+                }
+            }
+        },
+        {
+            "id": "search-all-parameters",
+            "documentation": "Every query parameter of Search moves to the body.",
+            "given": {
+                "endpoint": "https://search-movies-abc123.us-east-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "cursor": "__Cursor__",
+                    "expr": "__Expr__",
+                    "facet": "__Facet__",
+                    "filterQuery": "__FilterQuery__",
+                    "highlight": "__Highlight__",
+                    "partial": true,
+                    "query": "__Query__",
+                    "queryOptions": "__QueryOptions__",
+                    "queryParser": "simple",
+                    "return": "__Return__",
+                    "size": 1,
+                    "sort": "__Sort__",
+                    "start": 1,
+                    "stats": "__Stats__"
+                }
+            },
+            "expected": {
+                "method": "POST",
+                "path": "/2013-01-01/search",
+                "headers": {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                "formFields": {
+                    "cursor": "__Cursor__",
+                    "expr": "__Expr__",
+                    "facet": "__Facet__",
+                    "format": "sdk",
+                    "fq": "__FilterQuery__",
+                    "highlight": "__Highlight__",
+                    "partial": "true",
+                    "pretty": "true",
+                    "q": "__Query__",
+                    "q.options": "__QueryOptions__",
+                    "q.parser": "simple",
+                    "return": "__Return__",
+                    "size": "1",
+                    "sort": "__Sort__",
+                    "start": "1",
+                    "stats": "__Stats__"
+                }
+            }
+        },
+        {
+            "id": "suggest-unchanged",
+            "documentation": "Suggest is sent as modeled, a GET with query parameters.",
+            "given": {
+                "endpoint": "https://search-movies-abc123.us-east-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Suggest",
+                "params": {
+                    "query": "__Query__",
+                    "suggester": "__Suggester__",
+                    "size": 1
+                }
+            },
+            "expected": {
+                "method": "GET",
+                "path": "/2013-01-01/suggest",
+                "query": {
+                    "format": "sdk",
+                    "pretty": "true",
+                    "q": "__Query__",
+                    "size": "1",
+                    "suggester": "__Suggester__"
+                }
+            }
+        }
+    ]
+}

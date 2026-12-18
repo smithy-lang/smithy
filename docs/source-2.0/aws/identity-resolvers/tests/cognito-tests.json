@@ -1,0 +1,340 @@
+{
+  "$schema": "cognito-tests.schema.json",
+  "suite": "cognito-provider",
+  "version": 1,
+  "documentation": "The Cognito credentials provider: how it resolves the identity ID, requests credentials, and refreshes them when they expire or when the logins change. Specified by aws/identity-resolvers/cognito-identity.",
+  "tests": [
+    {
+      "id": "minimum-config-with-identity-pool-id",
+      "documentation": "Minimum required configuration with IdentityPoolId provides valid credentials.",
+      "config": {
+        "identityPoolId": "us-west-2:test-pool",
+        "identityId": null,
+        "cognitoPoolRegion": "us-west-2",
+        "logins": null
+      },
+      "envVars": {},
+      "expectations": [
+        {
+          "operation": "GetId",
+          "request": {
+            "IdentityPoolId": "us-west-2:test-pool"
+          },
+          "response": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        }
+      ]
+    },
+    {
+      "id": "minimum-config-with-identity-id",
+      "documentation": "Minimum required configuration with IdentityId provides valid credentials.",
+      "config": {
+        "identityPoolId": null,
+        "identityId": "us-west-2:example-id",
+        "cognitoPoolRegion": "us-west-2",
+        "logins": null
+      },
+      "envVars": {},
+      "expectations": [
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:example-id"
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:example-id"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:example-id"
+        }
+      ]
+    },
+    {
+      "id": "neither-identity-pool-id-nor-identity-id-is-an-error",
+      "documentation": "Neither IdentityPoolId nor IdentityId provided results in error.",
+      "config": {
+        "identityPoolId": null,
+        "identityId": null,
+        "cognitoPoolRegion": "us-west-2",
+        "logins": null
+      },
+      "envVars": {},
+      "expectations": [],
+      "outcomes": [
+        {
+          "result": "error",
+          "errorType": "missingIdentityPoolId"
+        }
+      ]
+    },
+    {
+      "id": "expired-credentials-are-refreshed-with-existing-identity-id",
+      "documentation": "Expired credentials are refreshed using existing IdentityId.",
+      "config": {
+        "identityPoolId": "us-west-2:test-pool",
+        "identityId": "us-west-2:12345678-1234-1234-1234-123456789012",
+        "cognitoPoolRegion": "us-west-2",
+        "logins": null,
+        "initialCredentialsExpired": true
+      },
+      "envVars": {},
+      "expectations": [
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 2735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        }
+      ]
+    },
+    {
+      "id": "identity-is-refreshed-when-logins-are-updated",
+      "documentation": "Identity is refreshed when logins are updated.",
+      "config": {
+        "identityPoolId": "us-west-2:test-pool",
+        "identityId": null,
+        "cognitoPoolRegion": "us-west-2",
+        "logins": null
+      },
+      "envVars": {},
+      "expectations": [
+        {
+          "operation": "GetId",
+          "request": {
+            "IdentityPoolId": "us-west-2:test-pool"
+          },
+          "response": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetId",
+          "request": {
+            "IdentityPoolId": "us-west-2:test-pool",
+            "Logins": {
+              "accounts.google.com": "new-google-token"
+            }
+          },
+          "response": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-333333333333"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-333333333333",
+            "Logins": {
+              "accounts.google.com": "new-google-token"
+            }
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-333333333333"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        },
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-333333333333"
+        }
+      ],
+      "loginUpdates": [
+        {
+          "logins": {
+            "accounts.google.com": "new-google-token"
+          }
+        }
+      ]
+    },
+    {
+      "id": "identity-is-not-refreshed-when-logins-are-unchanged",
+      "documentation": "Identity is NOT refreshed when logins remain unchanged.",
+      "config": {
+        "identityPoolId": "us-west-2:test-pool",
+        "identityId": null,
+        "cognitoPoolRegion": "us-west-2",
+        "logins": {
+          "accounts.google.com": "google-token"
+        }
+      },
+      "envVars": {},
+      "expectations": [
+        {
+          "operation": "GetId",
+          "request": {
+            "IdentityPoolId": "us-west-2:test-pool",
+            "Logins": {
+              "accounts.google.com": "google-token"
+            }
+          },
+          "response": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012",
+            "Logins": {
+              "accounts.google.com": "google-token"
+            }
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012",
+            "Logins": {
+              "accounts.google.com": "google-token"
+            }
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        },
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        }
+      ]
+    },
+    {
+      "id": "falls-back-to-aws-region-when-pool-region-is-not-provided",
+      "documentation": "Fall back to AWS_REGION when a Cognito pool region is not explicitly provided.",
+      "config": {
+        "identityPoolId": "us-west-2:test-pool",
+        "identityId": null,
+        "cognitoPoolRegion": null,
+        "logins": null
+      },
+      "envVars": {
+        "AWS_REGION": "us-west-2"
+      },
+      "expectations": [
+        {
+          "operation": "GetId",
+          "request": {
+            "IdentityPoolId": "us-west-2:test-pool"
+          },
+          "response": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        },
+        {
+          "operation": "GetCredentialsForIdentity",
+          "request": {
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          },
+          "response": {
+            "Credentials": {
+              "AccessKeyId": "ASIAEXAMPLEKEY",
+              "SecretKey": "exampleSecretKey123456789",
+              "SessionToken": "exampleSessionToken...",
+              "Expiration": 1735689600
+            },
+            "IdentityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "identityId": "us-west-2:12345678-1234-1234-1234-123456789012"
+        }
+      ]
+    }
+  ]
+}

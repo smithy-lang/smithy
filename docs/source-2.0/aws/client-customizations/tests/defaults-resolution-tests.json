@@ -1,0 +1,316 @@
+{
+    "$schema": "defaults-resolution-tests.schema.json",
+    "suite": "defaults-resolution",
+    "version": 1,
+    "documentation": "The defaults each mode resolves for a test sdk-default-configuration.json. Specified by aws/client-customizations/defaults-modes.",
+    "tests": [
+        {
+            "id": "standard",
+            "documentation": "The defaults of the standard mode.",
+            "given": {
+                "defaultsMode": "standard",
+                "defaultConfiguration": {
+                    "version": 1,
+                    "base": {
+                        "retryMode": "standard",
+                        "stsRegionalEndpoints": "regional",
+                        "s3UsEast1RegionalEndpoints": "regional",
+                        "connectTimeoutInMillis": 1000,
+                        "tlsNegotiationTimeoutInMillis": 1000
+                    },
+                    "modes": {
+                        "standard": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2
+                            }
+                        },
+                        "in-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 1
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 1
+                            }
+                        },
+                        "cross-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2.8
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2.8
+                            }
+                        },
+                        "mobile": {
+                            "connectTimeoutInMillis": {
+                                "override": 10000
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "add": 10000
+                            },
+                            "retryMode": {
+                                "override": "adaptive"
+                            }
+                        }
+                    },
+                    "documentation": {
+                        "modes": {
+                            "standard": "PLACEHOLDER",
+                            "in-region": "PLACEHOLDER",
+                            "cross-region": "PLACEHOLDER",
+                            "mobile": "PLACEHOLDER",
+                            "auto": "PLACEHOLDER"
+                        },
+                        "configuration": {
+                            "retryMode": "PLACEHOLDER",
+                            "stsRegionalEndpoints": "PLACEHOLDER",
+                            "s3UsEast1RegionalEndpoints": "PLACEHOLDER",
+                            "connectTimeoutInMillis": "PLACEHOLDER",
+                            "tlsNegotiationTimeoutInMillis": "PLACEHOLDER"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "connectTimeoutInMillis": 2000,
+                "tlsNegotiationTimeoutInMillis": 2000,
+                "stsRegionalEndpoints": "regional",
+                "s3UsEast1RegionalEndpoints": "regional",
+                "retryMode": "standard"
+            }
+        },
+        {
+            "id": "in-region",
+            "documentation": "The defaults of the in-region mode.",
+            "given": {
+                "defaultsMode": "in-region",
+                "defaultConfiguration": {
+                    "version": 1,
+                    "base": {
+                        "retryMode": "standard",
+                        "stsRegionalEndpoints": "regional",
+                        "s3UsEast1RegionalEndpoints": "regional",
+                        "connectTimeoutInMillis": 1000,
+                        "tlsNegotiationTimeoutInMillis": 1000
+                    },
+                    "modes": {
+                        "standard": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2
+                            }
+                        },
+                        "in-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 1
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 1
+                            }
+                        },
+                        "cross-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2.8
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2.8
+                            }
+                        },
+                        "mobile": {
+                            "connectTimeoutInMillis": {
+                                "override": 10000
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "add": 10000
+                            },
+                            "retryMode": {
+                                "override": "adaptive"
+                            }
+                        }
+                    },
+                    "documentation": {
+                        "modes": {
+                            "standard": "PLACEHOLDER",
+                            "in-region": "PLACEHOLDER",
+                            "cross-region": "PLACEHOLDER",
+                            "mobile": "PLACEHOLDER",
+                            "auto": "PLACEHOLDER"
+                        },
+                        "configuration": {
+                            "retryMode": "PLACEHOLDER",
+                            "stsRegionalEndpoints": "PLACEHOLDER",
+                            "s3UsEast1RegionalEndpoints": "PLACEHOLDER",
+                            "connectTimeoutInMillis": "PLACEHOLDER",
+                            "tlsNegotiationTimeoutInMillis": "PLACEHOLDER"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "connectTimeoutInMillis": 1000,
+                "tlsNegotiationTimeoutInMillis": 1000,
+                "stsRegionalEndpoints": "regional",
+                "s3UsEast1RegionalEndpoints": "regional",
+                "retryMode": "standard"
+            }
+        },
+        {
+            "id": "cross-region",
+            "documentation": "The defaults of the cross-region mode.",
+            "given": {
+                "defaultsMode": "cross-region",
+                "defaultConfiguration": {
+                    "version": 1,
+                    "base": {
+                        "retryMode": "standard",
+                        "stsRegionalEndpoints": "regional",
+                        "s3UsEast1RegionalEndpoints": "regional",
+                        "connectTimeoutInMillis": 1000,
+                        "tlsNegotiationTimeoutInMillis": 1000
+                    },
+                    "modes": {
+                        "standard": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2
+                            }
+                        },
+                        "in-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 1
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 1
+                            }
+                        },
+                        "cross-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2.8
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2.8
+                            }
+                        },
+                        "mobile": {
+                            "connectTimeoutInMillis": {
+                                "override": 10000
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "add": 10000
+                            },
+                            "retryMode": {
+                                "override": "adaptive"
+                            }
+                        }
+                    },
+                    "documentation": {
+                        "modes": {
+                            "standard": "PLACEHOLDER",
+                            "in-region": "PLACEHOLDER",
+                            "cross-region": "PLACEHOLDER",
+                            "mobile": "PLACEHOLDER",
+                            "auto": "PLACEHOLDER"
+                        },
+                        "configuration": {
+                            "retryMode": "PLACEHOLDER",
+                            "stsRegionalEndpoints": "PLACEHOLDER",
+                            "s3UsEast1RegionalEndpoints": "PLACEHOLDER",
+                            "connectTimeoutInMillis": "PLACEHOLDER",
+                            "tlsNegotiationTimeoutInMillis": "PLACEHOLDER"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "connectTimeoutInMillis": 2800,
+                "tlsNegotiationTimeoutInMillis": 2800,
+                "stsRegionalEndpoints": "regional",
+                "s3UsEast1RegionalEndpoints": "regional",
+                "retryMode": "standard"
+            }
+        },
+        {
+            "id": "mobile",
+            "documentation": "The defaults of the mobile mode.",
+            "given": {
+                "defaultsMode": "mobile",
+                "defaultConfiguration": {
+                    "version": 1,
+                    "base": {
+                        "retryMode": "standard",
+                        "stsRegionalEndpoints": "regional",
+                        "s3UsEast1RegionalEndpoints": "regional",
+                        "connectTimeoutInMillis": 1000,
+                        "tlsNegotiationTimeoutInMillis": 1000
+                    },
+                    "modes": {
+                        "standard": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2
+                            }
+                        },
+                        "in-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 1
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 1
+                            }
+                        },
+                        "cross-region": {
+                            "connectTimeoutInMillis": {
+                                "multiply": 2.8
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "multiply": 2.8
+                            }
+                        },
+                        "mobile": {
+                            "connectTimeoutInMillis": {
+                                "override": 10000
+                            },
+                            "tlsNegotiationTimeoutInMillis": {
+                                "add": 10000
+                            },
+                            "retryMode": {
+                                "override": "adaptive"
+                            }
+                        }
+                    },
+                    "documentation": {
+                        "modes": {
+                            "standard": "PLACEHOLDER",
+                            "in-region": "PLACEHOLDER",
+                            "cross-region": "PLACEHOLDER",
+                            "mobile": "PLACEHOLDER",
+                            "auto": "PLACEHOLDER"
+                        },
+                        "configuration": {
+                            "retryMode": "PLACEHOLDER",
+                            "stsRegionalEndpoints": "PLACEHOLDER",
+                            "s3UsEast1RegionalEndpoints": "PLACEHOLDER",
+                            "connectTimeoutInMillis": "PLACEHOLDER",
+                            "tlsNegotiationTimeoutInMillis": "PLACEHOLDER"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "connectTimeoutInMillis": 10000,
+                "tlsNegotiationTimeoutInMillis": 11000,
+                "stsRegionalEndpoints": "regional",
+                "s3UsEast1RegionalEndpoints": "regional",
+                "retryMode": "adaptive"
+            }
+        }
+    ]
+}

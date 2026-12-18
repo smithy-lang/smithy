@@ -1,0 +1,154 @@
+{
+    "$schema": "ssooidc-oauth2-error-message-tests.schema.json",
+    "suite": "ssooidc-oauth2-error-message",
+    "version": 1,
+    "documentation": "The message of SSO OIDC errors, whose OAuth 2.0 bodies carry error and error_description members and no message member. Specified by aws/customizations/ssooidc-customizations.",
+    "tests": [
+        {
+            "id": "authorization-pending",
+            "documentation": "The error_description of an AuthorizationPendingException is its message.",
+            "given": {
+                "operation": "CreateToken"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "AuthorizationPendingException"
+                    },
+                    "body": "{\"error\":\"authorization_pending\",\"error_description\":\"Authorization is still pending\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "AuthorizationPendingException",
+                "message": "Authorization is still pending"
+            }
+        },
+        {
+            "id": "slow-down-without-description",
+            "documentation": "A SlowDownException without error_description has no message from this customization.",
+            "given": {
+                "operation": "CreateToken"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "SlowDownException"
+                    },
+                    "body": "{\"error\":\"slow_down\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "SlowDownException"
+            }
+        },
+        {
+            "id": "expired-token",
+            "documentation": "The error_description of an ExpiredTokenException is its message.",
+            "given": {
+                "operation": "CreateToken"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "ExpiredTokenException"
+                    },
+                    "body": "{\"error\":\"expired_token\",\"error_description\":\"Device code has expired\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "ExpiredTokenException",
+                "message": "Device code has expired"
+            }
+        },
+        {
+            "id": "invalid-client-401",
+            "documentation": "The error_description of a 401 InvalidClientException from StartDeviceAuthorization is its message.",
+            "given": {
+                "operation": "StartDeviceAuthorization"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 401,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "InvalidClientException"
+                    },
+                    "body": "{\"error\":\"invalid_client\",\"error_description\":\"Client authentication failed\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "InvalidClientException",
+                "message": "Client authentication failed"
+            }
+        },
+        {
+            "id": "access-denied-with-reason",
+            "documentation": "An AccessDeniedException with a reason member still takes its message from error_description.",
+            "given": {
+                "operation": "CreateToken"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "AccessDeniedException"
+                    },
+                    "body": "{\"error\":\"access_denied\",\"reason\":\"KMS_AccessDeniedException\",\"error_description\":\"Access to the KMS key was denied\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "AccessDeniedException",
+                "message": "Access to the KMS key was denied"
+            }
+        },
+        {
+            "id": "internal-server-500",
+            "documentation": "The error_description of a 500 InternalServerException from RegisterClient is its message.",
+            "given": {
+                "operation": "RegisterClient"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 500,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "InternalServerException"
+                    },
+                    "body": "{\"error\":\"server_error\",\"error_description\":\"An internal error occurred\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "InternalServerException",
+                "message": "An internal error occurred"
+            }
+        },
+        {
+            "id": "invalid-request-region",
+            "documentation": "An InvalidRequestRegionException from CreateTokenWithIAM takes its message from error_description.",
+            "given": {
+                "operation": "CreateTokenWithIAM"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "x-amzn-ErrorType": "InvalidRequestRegionException"
+                    },
+                    "body": "{\"error\":\"invalid_request\",\"error_description\":\"The request was sent to the wrong Region\",\"endpoint\":\"https://oidc.us-west-2.amazonaws.com\",\"region\":\"us-west-2\"}"
+                }
+            },
+            "expected": {
+                "errorCode": "InvalidRequestRegionException",
+                "message": "The request was sent to the wrong Region"
+            }
+        }
+    ]
+}

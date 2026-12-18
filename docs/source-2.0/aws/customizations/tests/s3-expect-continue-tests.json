@@ -1,0 +1,150 @@
+{
+    "$schema": "s3-expect-continue-tests.schema.json",
+    "suite": "s3-expect-continue",
+    "version": 1,
+    "documentation": "When a client sends Expect: 100-continue on S3 uploads. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "below-threshold",
+            "documentation": "A 1-byte payload does not get the header.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 1
+            },
+            "expected": {
+                "expectContinue": false
+            }
+        },
+        {
+            "id": "at-threshold",
+            "documentation": "A payload of exactly 2 MiB gets the header.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 2097152
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "above-threshold",
+            "documentation": "A 3 MiB payload gets the header.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 3145728
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "upload-part",
+            "documentation": "UploadPart gets the header like PutObject.",
+            "given": {},
+            "input": {
+                "operation": "UploadPart",
+                "payloadLength": 3145728
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "unknown-length",
+            "documentation": "A payload of unknown length gets the header.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": null
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "unknown-length-custom-threshold",
+            "documentation": "A payload of unknown length gets the header whatever the threshold.",
+            "given": {
+                "thresholdBytes": 10485760
+            },
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": null
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "below-custom-threshold",
+            "documentation": "A payload below a threshold that the caller set does not get the header.",
+            "given": {
+                "thresholdBytes": 3145728
+            },
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 2097152
+            },
+            "expected": {
+                "expectContinue": false
+            }
+        },
+        {
+            "id": "above-custom-threshold",
+            "documentation": "A payload above a threshold that the caller set gets the header.",
+            "given": {
+                "thresholdBytes": 3145728
+            },
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 4194304
+            },
+            "expected": {
+                "expectContinue": true
+            }
+        },
+        {
+            "id": "empty-payload",
+            "documentation": "A payload known to be empty never gets the header.",
+            "given": {
+                "thresholdBytes": 0
+            },
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 0
+            },
+            "expected": {
+                "expectContinue": false
+            }
+        },
+        {
+            "id": "disabled",
+            "documentation": "With the header turned off, no payload gets it.",
+            "given": {
+                "disabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "payloadLength": 3145728
+            },
+            "expected": {
+                "expectContinue": false
+            }
+        },
+        {
+            "id": "other-operation",
+            "documentation": "Operations other than PutObject and UploadPart do not get the header.",
+            "given": {},
+            "input": {
+                "operation": "GetObject",
+                "payloadLength": 0
+            },
+            "expected": {
+                "expectContinue": false
+            }
+        }
+    ]
+}

@@ -1,0 +1,255 @@
+{
+    "$schema": "dynamodbstreams-crc32-tests.schema.json",
+    "suite": "dynamodbstreams-crc32",
+    "version": 1,
+    "documentation": "How a client that validates the x-amz-crc32 header of DynamoDB Streams responses does it. A client that does not validate the header skips the tests marked optional. Specified by aws/customizations/dynamodbstreams-customizations.",
+    "tests": [
+        {
+            "id": "matching-crc32",
+            "documentation": "A ListStreams response whose CRC32 matches the header is accepted.",
+            "given": {
+                "operation": "ListStreams"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "x-amzn-RequestId": "2MN1ICJ034UPAVIP1LOTRJ8V77VV4KQNSO5AEMVJF66Q9ASUAAJG",
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "1490112021"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "mismatch-until-attempts-run-out",
+            "documentation": "A mismatch is retried, and the error is returned when no attempts remain.",
+            "optional": true,
+            "given": {
+                "operation": "ListStreams",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 3,
+                "outcome": "checksum-mismatch"
+            }
+        },
+        {
+            "id": "mismatch-then-match",
+            "documentation": "A response that fails the CRC32 check is retried, and the next attempt succeeds.",
+            "optional": true,
+            "given": {
+                "operation": "ListStreams",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "1490112021"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 2,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "no-crc32-header",
+            "documentation": "A response without x-amz-crc32 is not validated.",
+            "given": {
+                "operation": "ListStreams"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "unparsable-crc32-header",
+            "documentation": "A header value that is not an unsigned 32-bit integer is not validated.",
+            "given": {
+                "operation": "ListStreams"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "4294967296"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "crc32-of-compressed-body",
+            "documentation": "The CRC32 of a gzip-encoded body is computed over the bytes as received.",
+            "given": {
+                "operation": "ListStreams",
+                "compressedResponses": true
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "Content-Encoding": "gzip",
+                            "x-amz-crc32": "2610547038"
+                        },
+                        "bodyBase64": "H4sIAAAAAAAA/6tWCi4pSk3MLVayio6tBQAVTtFYDgAAAA=="
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "crc32-of-decoded-body-is-a-mismatch",
+            "documentation": "The CRC32 of the decoded body does not match a gzip-encoded response.",
+            "optional": true,
+            "given": {
+                "operation": "ListStreams",
+                "compressedResponses": true,
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "Content-Encoding": "gzip",
+                            "x-amz-crc32": "1490112021"
+                        },
+                        "bodyBase64": "H4sIAAAAAAAA/6tWCi4pSk3MLVayio6tBQAVTtFYDgAAAA=="
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch"
+            }
+        },
+        {
+            "id": "validation-disabled",
+            "documentation": "With validation disabled, a mismatch is not an error.",
+            "optional": true,
+            "given": {
+                "operation": "ListStreams",
+                "validationDisabled": true
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "identity-accept-encoding",
+            "documentation": "A client that validates the header sends Accept-Encoding: identity when compressed responses are not enabled.",
+            "optional": true,
+            "given": {
+                "operation": "ListStreams"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "1490112021"
+                        },
+                        "body": "{\"Streams\":[]}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success",
+                "requestHeaders": {
+                    "Accept-Encoding": "identity"
+                }
+            }
+        }
+    ]
+}

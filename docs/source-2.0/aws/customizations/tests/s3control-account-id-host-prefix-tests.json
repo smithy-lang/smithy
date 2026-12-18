@@ -1,0 +1,105 @@
+{
+    "$schema": "s3control-account-id-host-prefix-tests.schema.json",
+    "suite": "s3control-account-id-host-prefix",
+    "version": 1,
+    "documentation": "S3 Control request hosts, which the endpoint rule set builds without the {AccountId}. host prefix. Specified by aws/customizations/s3control-customizations.",
+    "tests": [
+        {
+            "id": "account-id-from-rule-set",
+            "documentation": "The account ID is in the host once, from the rule set.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "ListRegionalBuckets",
+                "params": {
+                    "AccountId": "123456789012"
+                }
+            },
+            "expected": {
+                "host": "123456789012.s3-control.us-east-1.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": "123456789012"
+                }
+            }
+        },
+        {
+            "id": "outposts-access-point",
+            "documentation": "An Outposts access point host has no account ID, although GetAccessPoint has the host prefix.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetAccessPoint",
+                "params": {
+                    "Name": "arn:aws:s3-outposts:us-west-2:123456789012:outpost:op-01234567890123456:accesspoint:myaccesspoint",
+                    "AccountId": "123456789012"
+                }
+            },
+            "expected": {
+                "host": "s3-outposts.us-west-2.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": "123456789012",
+                    "x-amz-outpost-id": "op-01234567890123456"
+                }
+            }
+        },
+        {
+            "id": "s3-express-control",
+            "documentation": "An S3 Express control host has no account ID, although TagResource has the host prefix.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "TagResource",
+                "params": {
+                    "ResourceArn": "arn:aws:s3express:us-east-1:123456789012:bucket/mybucket--use1-az4--x-s3",
+                    "AccountId": "123456789012",
+                    "Tags": []
+                }
+            },
+            "expected": {
+                "host": "s3express-control.us-east-1.amazonaws.com",
+                "headers": {
+                    "x-amz-account-id": "123456789012"
+                }
+            }
+        },
+        {
+            "id": "custom-endpoint",
+            "documentation": "With a custom endpoint, the rule set adds the account ID to its host once.",
+            "given": {
+                "region": "us-east-1",
+                "endpoint": "https://example.com"
+            },
+            "input": {
+                "operation": "ListRegionalBuckets",
+                "params": {
+                    "AccountId": "123456789012"
+                }
+            },
+            "expected": {
+                "host": "123456789012.example.com",
+                "headers": {
+                    "x-amz-account-id": "123456789012"
+                }
+            }
+        },
+        {
+            "id": "invalid-account-id",
+            "documentation": "The rule set rejects an account ID that is not a host label.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "ListRegionalBuckets",
+                "params": {
+                    "AccountId": "/?invalid&not-host*label"
+                }
+            },
+            "expected": {
+                "error": "AccountId must only contain a-z, A-Z, 0-9 and `-`."
+            }
+        }
+    ]
+}

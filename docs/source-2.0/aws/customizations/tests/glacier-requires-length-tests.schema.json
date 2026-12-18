@@ -1,0 +1,179 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Glacier payload length test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {}
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params",
+                        "payload"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The Glacier operation."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name, other than body."
+                        },
+                        "payload": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "The payload of the request.",
+                            "required": [
+                                "length",
+                                "lengthKnown",
+                                "readableBeforeSend"
+                            ],
+                            "properties": {
+                                "length": {
+                                    "type": "integer",
+                                    "description": "The length of the payload."
+                                },
+                                "lengthKnown": {
+                                    "type": "boolean",
+                                    "description": "Whether the client is given the length without reading the payload, for example by a stream that reports its size."
+                                },
+                                "readableBeforeSend": {
+                                    "type": "boolean",
+                                    "description": "Whether the client can read the whole payload before it sends the request, by seeking or buffering, as it does to compute the tree hash. false for a stream that can be read only once and that the client does not buffer."
+                                }
+                            }
+                        }
+                    }
+                },
+                "expected": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "outcome",
+                                "headers",
+                                "absentHeaders"
+                            ],
+                            "properties": {
+                                "outcome": {
+                                    "const": "sent",
+                                    "description": "The client sends the request."
+                                },
+                                "headers": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "description": "Headers the request has, with their values. Headers not listed are not checked."
+                                },
+                                "absentHeaders": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "description": "Headers the request does not have."
+                                }
+                            }
+                        },
+                        {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "outcome"
+                            ],
+                            "properties": {
+                                "outcome": {
+                                    "const": "client-error",
+                                    "description": "The operation fails with a client-side error before the client sends a request."
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

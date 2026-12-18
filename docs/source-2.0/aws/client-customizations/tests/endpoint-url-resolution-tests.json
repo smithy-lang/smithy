@@ -1,0 +1,439 @@
+{
+    "$schema": "endpoint-url-resolution-tests.schema.json",
+    "suite": "endpoint-url-resolution",
+    "version": 1,
+    "documentation": "Which source the endpoint URL of a service client comes from when several sources set one. Each source that is set holds a different non-empty endpoint URL. Specified by aws/client-customizations/endpoint-urls.",
+    "tests": [
+        {
+            "id": "none",
+            "documentation": "With no endpoint URL configured, the endpoint URL is the SDK-resolved value.",
+            "given": {
+                "set": []
+            },
+            "expected": {
+                "source": "default"
+            }
+        },
+        {
+            "id": "global-config",
+            "documentation": "With the global configuration file parameter set, the endpoint URL is the global configuration file parameter.",
+            "given": {
+                "set": [
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "globalConfigFile"
+            }
+        },
+        {
+            "id": "service-config",
+            "documentation": "With the service-specific configuration file parameter set, the endpoint URL is the service-specific configuration file parameter.",
+            "given": {
+                "set": [
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceConfigFile"
+            }
+        },
+        {
+            "id": "service-config-global-config",
+            "documentation": "With the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is the service-specific configuration file parameter.",
+            "given": {
+                "set": [
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceConfigFile"
+            }
+        },
+        {
+            "id": "global-env",
+            "documentation": "With the global environment variable set, the endpoint URL is the global environment variable.",
+            "given": {
+                "set": [
+                    "globalEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "globalEnvironmentVariable"
+            }
+        },
+        {
+            "id": "global-env-global-config",
+            "documentation": "With the global environment variable, the global configuration file parameter set, the endpoint URL is the global environment variable.",
+            "given": {
+                "set": [
+                    "globalEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "globalEnvironmentVariable"
+            }
+        },
+        {
+            "id": "global-env-service-config",
+            "documentation": "With the global environment variable, the service-specific configuration file parameter set, the endpoint URL is the global environment variable.",
+            "given": {
+                "set": [
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "globalEnvironmentVariable"
+            }
+        },
+        {
+            "id": "global-env-service-config-global-config",
+            "documentation": "With the global environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is the global environment variable.",
+            "given": {
+                "set": [
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "globalEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env",
+            "documentation": "With the service-specific environment variable set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-global-config",
+            "documentation": "With the service-specific environment variable, the global configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-service-config",
+            "documentation": "With the service-specific environment variable, the service-specific configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-service-config-global-config",
+            "documentation": "With the service-specific environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-global-env",
+            "documentation": "With the service-specific environment variable, the global environment variable set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-global-env-global-config",
+            "documentation": "With the service-specific environment variable, the global environment variable, the global configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-global-env-service-config",
+            "documentation": "With the service-specific environment variable, the global environment variable, the service-specific configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "service-env-global-env-service-config-global-config",
+            "documentation": "With the service-specific environment variable, the global environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is the service-specific environment variable.",
+            "given": {
+                "set": [
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "serviceEnvironmentVariable"
+            }
+        },
+        {
+            "id": "client",
+            "documentation": "With client configuration set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-global-config",
+            "documentation": "With client configuration, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-config",
+            "documentation": "With client configuration, the service-specific configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-config-global-config",
+            "documentation": "With client configuration, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-global-env",
+            "documentation": "With client configuration, the global environment variable set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "globalEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-global-env-global-config",
+            "documentation": "With client configuration, the global environment variable, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "globalEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-global-env-service-config",
+            "documentation": "With client configuration, the global environment variable, the service-specific configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-global-env-service-config-global-config",
+            "documentation": "With client configuration, the global environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env",
+            "documentation": "With client configuration, the service-specific environment variable set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-global-config",
+            "documentation": "With client configuration, the service-specific environment variable, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-service-config",
+            "documentation": "With client configuration, the service-specific environment variable, the service-specific configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-service-config-global-config",
+            "documentation": "With client configuration, the service-specific environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-global-env",
+            "documentation": "With client configuration, the service-specific environment variable, the global environment variable set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-global-env-global-config",
+            "documentation": "With client configuration, the service-specific environment variable, the global environment variable, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-global-env-service-config",
+            "documentation": "With client configuration, the service-specific environment variable, the global environment variable, the service-specific configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        },
+        {
+            "id": "client-service-env-global-env-service-config-global-config",
+            "documentation": "With client configuration, the service-specific environment variable, the global environment variable, the service-specific configuration file parameter, the global configuration file parameter set, the endpoint URL is client configuration.",
+            "given": {
+                "set": [
+                    "client",
+                    "serviceEnvironmentVariable",
+                    "globalEnvironmentVariable",
+                    "serviceConfigFile",
+                    "globalConfigFile"
+                ]
+            },
+            "expected": {
+                "source": "client"
+            }
+        }
+    ]
+}

@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Identity chain conformance test suite",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/test"
+      }
+    }
+  },
+  "$defs": {
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "documentation",
+        "input",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID assigned to a test case"
+        },
+        "documentation": {
+          "type": "string",
+          "description": "A human-readable description of what the test case exercises"
+        },
+        "input": {
+          "type": "object",
+          "description": "The environment, installed modules, and simulated source responses for a test",
+          "additionalProperties": false,
+          "properties": {
+            "identityType": {
+              "type": "string",
+              "description": "The identity type the chain is parameterized on. One of 'AwsCredentialsIdentity' or 'TokenIdentity'. Defaults to 'AwsCredentialsIdentity' when omitted.",
+              "enum": [
+                "AwsCredentialsIdentity",
+                "TokenIdentity"
+              ]
+            },
+            "installedModules": {
+              "type": "array",
+              "description": "The credential modules present / discoverable by the plugin mechanism. This is the modularity dimension: a StandardProvider slot only has a registered provider when its owning module is installed. Members are language-neutral module tokens; each SDK maps a token to its own artifact (e.g. 'sts' -> the SDK's STS credentials module). The following mapping from token to the slots it claims is normative for the test harness:\n- core (always implicitly present): ENVIRONMENT, SHARED_CONFIG, PROFILE_STATIC_KEYS, PROFILE_SESSION_KEYS, PROFILE_CREDENTIAL_PROCESS (plus any language-specific ambient sources such as JVM system properties)\n- sts: WEB_IDENTITY_TOKEN_ENV, PROFILE_ASSUME_ROLE, PROFILE_WEB_IDENTITY\n- sso: PROFILE_SSO_SESSION, PROFILE_LEGACY_SSO\n- ecs: ECS_CONTAINER\n- imds: EC2_INSTANCE_METADATA\n- login: PROFILE_LOGIN\nWhen omitted, the harness MUST assume only the 'core' module is installed.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "customProviders": {
+              "type": "array",
+              "description": "Third-party or service-team ChainIdentityProvider implementations discovered alongside the standard providers. Used to exercise Before/After positioning and assembly-time validation.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The provider's canonical name(). Two providers sharing a name is an assembly-time hard error."
+                  },
+                  "ordering": {
+                    "type": "object",
+                    "description": "The provider's OrderingConstraint.",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The constraint variant.",
+                        "enum": [
+                          "Standard",
+                          "Before",
+                          "After"
+                        ]
+                      },
+                      "slot": {
+                        "type": "string",
+                        "description": "The StandardProvider enum value referenced by the constraint (e.g. 'ENVIRONMENT', 'PROFILE_SSO_SESSION', 'EC2_INSTANCE_METADATA')."
+                      }
+                    }
+                  },
+                  "supportsIdentityType": {
+                    "type": "boolean",
+                    "description": "Whether this provider registers a resolver for the requested identityType. When false, setup() returns without registering (the provider is skipped). Defaults to true."
+                  },
+                  "present": {
+                    "type": "boolean",
+                    "description": "Whether the provider detects its source as present during setup(). When false, the provider registers nothing and assembly falls through. Defaults to true."
+                  },
+                  "terminal": {
+                    "type": "boolean",
+                    "description": "Whether the provider registers via addTerminalResolver() (true) or addResolver() (false). Defaults to true."
+                  },
+                  "invalidationSupported": {
+                    "type": "boolean",
+                    "description": "What the provider's resolver returns from isInvalidationSupported(). Defaults to false."
+                  },
+                  "response": {
+                    "description": "What the provider's resolver returns at resolution time. Either resolved credentials/token or an error.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "accessKeyId": {
+                            "type": "string",
+                            "description": "Resolved AWS access key ID"
+                          },
+                          "secretAccessKey": {
+                            "type": "string",
+                            "description": "Resolved AWS secret access key"
+                          },
+                          "sessionToken": {
+                            "type": "string",
+                            "description": "Resolved AWS session token"
+                          },
+                          "accountId": {
+                            "type": "string",
+                            "description": "Resolved AWS account ID"
+                          },
+                          "token": {
+                            "type": "string",
+                            "description": "Resolved bearer token (for TokenIdentity)"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "error": {
+                            "type": "string",
+                            "description": "The failure the resolver raises at resolution time"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "clientIdentityResolver": {
+              "type": "object",
+              "description": "An IdentityResolver supplied directly on the client builder. When present, it takes precedence and the assembled chain is NOT installed; every other input is ignored.",
+              "additionalProperties": false,
+              "properties": {
+                "accessKeyId": {
+                  "type": "string",
+                  "description": "The AWS access key ID"
+                },
+                "secretAccessKey": {
+                  "type": "string",
+                  "description": "The AWS secret access key"
+                },
+                "sessionToken": {
+                  "type": "string",
+                  "description": "The AWS session token"
+                },
+                "accountId": {
+                  "type": "string",
+                  "description": "The AWS account ID"
+                },
+                "token": {
+                  "type": "string",
+                  "description": "The bearer token (for TokenIdentity)"
+                }
+              }
+            },
+            "profileNameOverride": {
+              "type": "string",
+              "description": "The client-specified profile name override. When present, it suppresses top-level environment credential resolution, while Environment remains available through credential_source. When null/omitted, the default resolution order applies (AWS_PROFILE, AWS_DEFAULT_PROFILE where supported, aws.profile, then 'default') and environment-first precedence is preserved."
+            },
+            "preloadedConfigFile": {
+              "type": "string",
+              "description": "A caller-supplied, already-parsed AWS config/credentials file. When present, the SHARED_CONFIG provider MUST NOT reload or overwrite it; downstream providers read from it."
+            },
+            "env": {
+              "type": "object",
+              "description": "The environment variables configured",
+              "additionalProperties": false,
+              "properties": {
+                "AWS_ACCESS_KEY_ID": {
+                  "type": "string",
+                  "description": "The value of the AWS_ACCESS_KEY_ID environment variable"
+                },
+                "AWS_SECRET_ACCESS_KEY": {
+                  "type": "string",
+                  "description": "The value of the AWS_SECRET_ACCESS_KEY environment variable"
+                },
+                "AWS_SESSION_TOKEN": {
+                  "type": "string",
+                  "description": "The value of the AWS_SESSION_TOKEN environment variable"
+                },
+                "AWS_ACCOUNT_ID": {
+                  "type": "string",
+                  "description": "The value of the AWS_ACCOUNT_ID environment variable"
+                },
+                "AWS_WEB_IDENTITY_TOKEN_FILE": {
+                  "type": "string",
+                  "description": "The value of the AWS_WEB_IDENTITY_TOKEN_FILE environment variable"
+                },
+                "AWS_ROLE_ARN": {
+                  "type": "string",
+                  "description": "The value of the AWS_ROLE_ARN environment variable"
+                },
+                "AWS_CONTAINER_CREDENTIALS_FULL_URI": {
+                  "type": "string",
+                  "description": "The value of the AWS_CONTAINER_CREDENTIALS_FULL_URI environment variable"
+                },
+                "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI": {
+                  "type": "string",
+                  "description": "The value of the AWS_CONTAINER_CREDENTIALS_RELATIVE_URI environment variable"
+                },
+                "AWS_PROFILE": {
+                  "type": "string",
+                  "description": "The value of the AWS_PROFILE environment variable"
+                },
+                "AWS_DEFAULT_PROFILE": {
+                  "type": "string",
+                  "description": "The value of the legacy AWS_DEFAULT_PROFILE environment variable"
+                }
+              }
+            },
+            "configFiles": {
+              "type": "object",
+              "description": "The contents of configuration files relevant to resolving AWS credentials",
+              "additionalProperties": false,
+              "properties": {
+                "aws": {
+                  "type": "string",
+                  "description": "The combined contents of the AWS config and credentials files"
+                }
+              }
+            },
+            "stsResponse": {
+              "description": "The simulated response of the STS call the chain would make for an assume-role / web-identity source. Requires aws-credentials-sts.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessKeyId": {
+                      "type": "string",
+                      "description": "The AWS access key ID returned by STS"
+                    },
+                    "secretAccessKey": {
+                      "type": "string",
+                      "description": "The AWS secret access key returned by STS"
+                    },
+                    "sessionToken": {
+                      "type": "string",
+                      "description": "The AWS session token returned by STS"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "description": "The AWS account ID returned by STS"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "The error raised by the STS call"
+                    }
+                  }
+                }
+              ]
+            },
+            "ssoResponse": {
+              "description": "The simulated response of the SSO call the chain would make. Requires aws-credentials-sso.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessKeyId": {
+                      "type": "string",
+                      "description": "The AWS access key ID returned by SSO"
+                    },
+                    "secretAccessKey": {
+                      "type": "string",
+                      "description": "The AWS secret access key returned by SSO"
+                    },
+                    "sessionToken": {
+                      "type": "string",
+                      "description": "The AWS session token returned by SSO"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "description": "The AWS account ID returned by SSO"
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "The bearer token returned by SSO (for TokenIdentity)"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "The error raised by the SSO call"
+                    }
+                  }
+                }
+              ]
+            },
+            "processResponse": {
+              "description": "The simulated response of the credential_process invocation.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessKeyId": {
+                      "type": "string",
+                      "description": "The AWS access key ID returned by the process"
+                    },
+                    "secretAccessKey": {
+                      "type": "string",
+                      "description": "The AWS secret access key returned by the process"
+                    },
+                    "sessionToken": {
+                      "type": "string",
+                      "description": "The AWS session token returned by the process"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "description": "The AWS account ID returned by the process"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "The error raised by the process"
+                    }
+                  }
+                }
+              ]
+            },
+            "httpResponse": {
+              "description": "The simulated response of the ECS/container HTTP endpoint. Requires aws-credentials-ecs.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessKeyId": {
+                      "type": "string",
+                      "description": "The AWS access key ID returned by HTTP"
+                    },
+                    "secretAccessKey": {
+                      "type": "string",
+                      "description": "The AWS secret access key returned by HTTP"
+                    },
+                    "sessionToken": {
+                      "type": "string",
+                      "description": "The AWS session token returned by HTTP"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "description": "The AWS account ID returned by HTTP"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "The error raised by the HTTP call"
+                    }
+                  }
+                }
+              ]
+            },
+            "imdsResponse": {
+              "description": "The simulated response of the IMDS call. Requires aws-credentials-imds. IMDS is the only non-terminal built-in source; it may fail through to a lower-priority provider.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "accessKeyId": {
+                      "type": "string",
+                      "description": "The AWS access key ID returned by IMDS"
+                    },
+                    "secretAccessKey": {
+                      "type": "string",
+                      "description": "The AWS secret access key returned by IMDS"
+                    },
+                    "sessionToken": {
+                      "type": "string",
+                      "description": "The AWS session token returned by IMDS"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "description": "The AWS account ID returned by IMDS"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "The error message from the IMDS call"
+                    }
+                  }
+                }
+              ]
+            },
+            "loginToken": {
+              "type": "object",
+              "description": "The cached login_session credentials for the active profile. Requires aws-credentials-login.",
+              "additionalProperties": false,
+              "properties": {
+                "accessKeyId": {
+                  "type": "string",
+                  "description": "The cached AWS access key ID"
+                },
+                "secretAccessKey": {
+                  "type": "string",
+                  "description": "The cached AWS secret access key"
+                },
+                "sessionToken": {
+                  "type": "string",
+                  "description": "The cached AWS session token"
+                },
+                "accountId": {
+                  "type": "string",
+                  "description": "The cached AWS account ID"
+                }
+              }
+            },
+            "invalidationIdentity": {
+              "type": "object",
+              "description": "When present, the harness calls invalidate() on the assembled chain with this identity and does not perform resolution. Used only to validate propagation; cache behavior is outside this suite.",
+              "additionalProperties": false,
+              "properties": {
+                "accessKeyId": {
+                  "type": "string",
+                  "description": "The rejected AWS access key ID"
+                },
+                "secretAccessKey": {
+                  "type": "string",
+                  "description": "The rejected AWS secret access key"
+                },
+                "sessionToken": {
+                  "type": "string",
+                  "description": "The rejected AWS session token"
+                },
+                "accountId": {
+                  "type": "string",
+                  "description": "The rejected AWS account ID"
+                }
+              }
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "description": "The expected outcome. Exactly one of 'resolved', 'assemblyError', 'resolutionError', or 'invalidatedProviders' is populated. 'assembledOrder', 'selectedProvider', 'featureIds', 'assumeRoleCalls', and 'invalidationSupported' are optional assertions layered on top.",
+          "additionalProperties": false,
+          "properties": {
+            "resolved": {
+              "type": "object",
+              "description": "The identity the chain resolves. null when resolution fails (see resolutionError).",
+              "additionalProperties": false,
+              "properties": {
+                "accessKeyId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The resolved AWS access key ID"
+                },
+                "secretAccessKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The resolved AWS secret access key"
+                },
+                "sessionToken": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The resolved AWS session token"
+                },
+                "accountId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The resolved AWS account ID"
+                },
+                "token": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The resolved bearer token (for TokenIdentity)"
+                }
+              }
+            },
+            "selectedProvider": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The canonical name() of the provider whose resolver produced 'resolved'. Asserts precedence/ordering, not just the credential values."
+            },
+            "featureIds": {
+              "type": "array",
+              "description": "The feature IDs the winning provider contributes to the User-Agent.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assembledOrder": {
+              "type": "array",
+              "description": "The canonical names of the resolvers in the assembled chain, in order. Optional assertion used by ordering tests. Assembly stops after a terminal resolver, so this list ends at the first terminal provider.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assumeRoleCalls": {
+              "type": "array",
+              "description": "The role ARN of each simulated STS AssumeRole call, in call order. Optional assertion used by recursive source-profile tests.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "invalidatedProviders": {
+              "type": "array",
+              "description": "The canonical names of every assembled child resolver whose declared identity type accepted invalidationIdentity, in propagation order. Used only by invalidation propagation cases.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "invalidationSupported": {
+              "type": "boolean",
+              "description": "What the assembled chain returns from isInvalidationSupported(). Optional assertion."
+            },
+            "assemblyError": {
+              "type": "object",
+              "description": "Populated when client construction MUST fail during chain assembly (e.g. duplicate registration or invalid assume-role source path).",
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "description": "The category of assembly failure.",
+                  "enum": [
+                    "DuplicateProviderName",
+                    "DuplicateStandardSlot",
+                    "CircularSourceProfile",
+                    "InvalidSourceProfile",
+                    "MissingSourceProvider"
+                  ]
+                },
+                "conflict": {
+                  "type": "string",
+                  "description": "The name or slot that collided"
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "Optional source profile path, profile name, or canonical provider name associated with the failure"
+                }
+              }
+            },
+            "resolutionError": {
+              "type": "object",
+              "description": "Populated when resolution fails after all resolvers were tried (or the chain was empty). The chain returns a single aggregated error.",
+              "additionalProperties": false,
+              "properties": {
+                "providersTried": {
+                  "type": "array",
+                  "description": "The canonical names of every provider the chain attempted, in order. Empty when the assembled chain had no resolvers.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "moduleSuggestions": {
+                  "type": "array",
+                  "description": "Dependency coordinates for any detected-but-unclaimed slot, included in the aggregated error to keep it actionable.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

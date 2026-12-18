@@ -1,0 +1,587 @@
+{
+  "$schema": "assume-role-tests.schema.json",
+  "suite": "assume-role",
+  "version": 1,
+  "documentation": "How an AWS SDK resolves credentials for a profile with assume role configuration: source profiles, credential sources, chains of profiles, and the errors for invalid configuration. Specified by aws/identity-resolvers/assume-role.",
+  "tests": [
+    {
+      "id": "base-case",
+      "documentation": "A profile with a role ARN and a source profile that has static credentials assumes the role with those credentials.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-profile-contains-credentials",
+      "documentation": "The static credentials of the first profile are not used. The credentials of the source profile are.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "ghi890",
+            "aws_secret_access_key": "jkl123"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "role-session-name-provided",
+      "documentation": "The role session name of the profile is sent in the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "role_session_name": "my_session_name",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            },
+            "roleSessionName": "my_session_name"
+          }
+        ]
+      }
+    },
+    {
+      "id": "external-id-provided",
+      "documentation": "The external ID of the profile is sent in the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "external_id": "my_external_id",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            },
+            "externalId": "my_external_id"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mfa-serial-provided",
+      "documentation": "When the profile has an MFA serial number, the AWS SDK prompts for a token and sends it with the serial number in the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "mfa_serial": "arn:aws:iam::123456789012:mfa/user",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            },
+            "mfa": {
+              "serialNumber": "arn:aws:iam::123456789012:mfa/user",
+              "promptsForToken": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "profile-references-itself",
+      "documentation": "A profile with static credentials can use itself as its source profile.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "A"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "A"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "credential-source-ec2-instance-metadata",
+      "documentation": "The credential source Ec2InstanceMetadata supplies the credentials for the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "Ec2InstanceMetadata"
+          }
+        },
+        "profile": "A",
+        "credentialSourceResponses": {
+          "Ec2InstanceMetadata": {
+            "AccessKeyId": "akid",
+            "SecretAccessKey": "skid",
+            "Token": "token"
+          }
+        }
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "credentialSource": "Ec2InstanceMetadata"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "credential-source-environment",
+      "documentation": "The credential source Environment supplies the credentials for the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "Environment"
+          }
+        },
+        "profile": "A",
+        "environment": {
+          "AWS_ACCESS_KEY_ID": "akid",
+          "AWS_SECRET_ACCESS_KEY": "skid"
+        }
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "credentialSource": "Environment"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "credential-source-ecs-container",
+      "documentation": "The credential source EcsContainer supplies the credentials for the AssumeRole call.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "EcsContainer"
+          }
+        },
+        "profile": "A",
+        "credentialSourceResponses": {
+          "EcsContainer": {
+            "AccessKeyId": "akid",
+            "SecretAccessKey": "skid",
+            "Token": "token",
+            "Expiration": "2034-01-01T00:00:00"
+          }
+        }
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "credentialSource": "EcsContainer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-source-profile-or-credential-source",
+      "documentation": "A profile with a role ARN and neither a source profile nor a credential source is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "missingCredentialSource"
+      }
+    },
+    {
+      "id": "credential-source-without-role-arn",
+      "documentation": "A profile with a credential source and no role ARN is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "credential_source": "Environment"
+          }
+        },
+        "profile": "A",
+        "environment": {
+          "AWS_ACCESS_KEY_ID": "akid",
+          "AWS_SECRET_ACCESS_KEY": "skid"
+        }
+      },
+      "expected": {
+        "error": "missingRoleArn"
+      }
+    },
+    {
+      "id": "both-source-profile-and-credential-source",
+      "documentation": "A profile with both a source profile and a credential source is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "Environment",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "conflictingCredentialSources"
+      }
+    },
+    {
+      "id": "source-profile-has-only-access-key-id",
+      "documentation": "A source profile with an access key ID and no secret access key is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "abc123"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "partialCredentials"
+      }
+    },
+    {
+      "id": "source-profile-has-only-secret-access-key",
+      "documentation": "A source profile with a secret access key and no access key ID is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "partialCredentials"
+      }
+    },
+    {
+      "id": "source-profile-does-not-exist",
+      "documentation": "A source profile that does not exist is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "profileNotFound"
+      }
+    },
+    {
+      "id": "credential-source-returns-nothing",
+      "documentation": "A credential source that returns no credentials is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "Ec2InstanceMetadata"
+          }
+        },
+        "profile": "A",
+        "credentialSourceResponses": {
+          "Ec2InstanceMetadata": {}
+        }
+      },
+      "expected": {
+        "error": "noCredentialsFromCredentialSource"
+      }
+    },
+    {
+      "id": "credential-source-returns-partial-credentials",
+      "documentation": "A credential source that returns partial credentials is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "Environment"
+          }
+        },
+        "profile": "A",
+        "environment": {
+          "AWS_ACCESS_KEY_ID": "akid"
+        }
+      },
+      "expected": {
+        "error": "partialCredentials"
+      }
+    },
+    {
+      "id": "credential-source-not-supported",
+      "documentation": "A credential source that the AWS SDK does not support is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "credential_source": "CustomUnsupportedProvider"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "unsupportedCredentialSource"
+      }
+    },
+    {
+      "id": "chained-assume-role-profiles",
+      "documentation": "A source profile that is itself an assume role profile is assumed first, and its credentials assume the role of the first profile.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleB",
+            "source_profile": "C"
+          },
+          "profile C": {
+            "aws_access_key_id": "mno456",
+            "aws_secret_access_key": "pqr789"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleB",
+            "credentials": {
+              "staticCredentialsOfProfile": "C"
+            }
+          },
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "resultOfPreviousCall": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chained-assume-role-profiles-with-static-credentials",
+      "documentation": "The chain ends at the first source profile that has static credentials, even when that profile also has assume role configuration.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "aws_access_key_id": "ghi890",
+            "aws_secret_access_key": "jkl123",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleB",
+            "source_profile": "C"
+          },
+          "profile C": {
+            "aws_access_key_id": "mno456",
+            "aws_secret_access_key": "pqr789"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "staticCredentialsOfProfile": "B"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain-ends-at-profile-with-static-credentials",
+      "documentation": "When a profile in the chain has static credentials and assume role configuration, its static credentials assume the previous role and its own assume role configuration is not resolved.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleB",
+            "source_profile": "C"
+          },
+          "profile C": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleD",
+            "source_profile": "D"
+          },
+          "profile D": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "assumeRoleCalls": [
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleB",
+            "credentials": {
+              "staticCredentialsOfProfile": "C"
+            }
+          },
+          {
+            "roleArn": "arn:aws:iam::123456789012:role/RoleA",
+            "credentials": {
+              "resultOfPreviousCall": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chained-assume-role-profiles-loop",
+      "documentation": "A chain of assume role profiles that refers back to a visited profile is an error.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleB",
+            "source_profile": "A"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "circularReference"
+      }
+    },
+    {
+      "id": "chained-assume-role-profiles-loop-with-static-credentials",
+      "documentation": "A chain that refers back to a visited profile is an error, even when the first profile has static credentials.",
+      "given": {
+        "sharedConfig": {
+          "profile A": {
+            "aws_access_key_id": "abc123",
+            "aws_secret_access_key": "def456",
+            "role_arn": "arn:aws:iam::123456789012:role/RoleA",
+            "source_profile": "B"
+          },
+          "profile B": {
+            "role_arn": "arn:aws:iam::123456789012:role/RoleB",
+            "source_profile": "A"
+          }
+        },
+        "profile": "A"
+      },
+      "expected": {
+        "error": "circularReference"
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+    "$schema": "route53-invalid-change-batch-tests.schema.json",
+    "suite": "route53-invalid-change-batch",
+    "version": 1,
+    "documentation": "How a client deserializes ChangeResourceRecordSets error responses. Specified by aws/customizations/route53-customizations.",
+    "tests": [
+        {
+            "id": "error-response-form",
+            "documentation": "The ErrorResponse form that Route 53 returns today is deserialized by the restXml rules.",
+            "given": {
+                "operation": "ChangeResourceRecordSets"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "text/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<ErrorResponse xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n    <Error>\n        <Type>Sender</Type>\n        <Code>InvalidChangeBatch</Code>\n        <Message>[Tried to delete resource record set [name='foo.', type='CNAME'] but it was not found]</Message>\n    </Error>\n    <RequestId>b25f48e8-84fd-11e6-80d9-574e0c4664cb</RequestId>\n</ErrorResponse>"
+                }
+            },
+            "expected": {
+                "error": {
+                    "code": "InvalidChangeBatch",
+                    "message": "[Tried to delete resource record set [name='foo.', type='CNAME'] but it was not found]",
+                    "requestId": "b25f48e8-84fd-11e6-80d9-574e0c4664cb"
+                }
+            }
+        },
+        {
+            "id": "invalid-change-batch-root",
+            "documentation": "An InvalidChangeBatch root element is deserialized as the InvalidChangeBatch error with its messages.",
+            "given": {
+                "operation": "ChangeResourceRecordSets"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "text/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InvalidChangeBatch xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n  <Messages>\n    <Message>Tried to create resource record set duplicate.example.com. type A, but it already exists</Message>\n  </Messages>\n  <RequestId>b25f48e8-84fd-11e6-80d9-574e0c4664cb</RequestId>\n</InvalidChangeBatch>"
+                }
+            },
+            "expected": {
+                "error": {
+                    "code": "InvalidChangeBatch",
+                    "messages": [
+                        "Tried to create resource record set duplicate.example.com. type A, but it already exists"
+                    ],
+                    "requestId": "b25f48e8-84fd-11e6-80d9-574e0c4664cb"
+                }
+            }
+        },
+        {
+            "id": "request-id-from-header",
+            "documentation": "Without a RequestId element, the request ID comes from the x-amzn-RequestId header.",
+            "given": {
+                "operation": "ChangeResourceRecordSets"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "text/xml",
+                        "x-amzn-RequestId": "b25f48e8-84fd-11e6-80d9-574e0c4664cb"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InvalidChangeBatch xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n  <Messages>\n    <Message>Tried to create resource record set duplicate.example.com. type A, but it already exists</Message>\n  </Messages>\n</InvalidChangeBatch>"
+                }
+            },
+            "expected": {
+                "error": {
+                    "code": "InvalidChangeBatch",
+                    "messages": [
+                        "Tried to create resource record set duplicate.example.com. type A, but it already exists"
+                    ],
+                    "requestId": "b25f48e8-84fd-11e6-80d9-574e0c4664cb"
+                }
+            }
+        },
+        {
+            "id": "other-error-code",
+            "documentation": "Another error code in the ErrorResponse form is deserialized by the restXml rules.",
+            "given": {
+                "operation": "ChangeResourceRecordSets"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 400,
+                    "headers": {
+                        "Content-Type": "text/xml"
+                    },
+                    "body": "<?xml version=\"1.0\"?>\n<ErrorResponse xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n  <Error>\n    <Type>Sender</Type>\n    <Code>MalformedXML</Code>\n    <Message>1 validation error detected: Value null at 'route53#ChangeSet' failed to satisfy constraint: Member must not be null</Message>\n  </Error>\n  <RequestId>b25f48e8-84fd-11e6-80d9-574e0c4664cb</RequestId>\n</ErrorResponse>"
+                }
+            },
+            "expected": {
+                "error": {
+                    "code": "MalformedXML",
+                    "message": "1 validation error detected: Value null at 'route53#ChangeSet' failed to satisfy constraint: Member must not be null",
+                    "requestId": "b25f48e8-84fd-11e6-80d9-574e0c4664cb"
+                }
+            }
+        },
+        {
+            "id": "success-response",
+            "documentation": "A successful response is not checked for an InvalidChangeBatch root element.",
+            "given": {
+                "operation": "ChangeResourceRecordSets"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "text/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ChangeResourceRecordSetsResponse xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n   <ChangeInfo>\n      <Comment>mockComment</Comment>\n      <Id>mockID</Id>\n      <Status>PENDING</Status>\n      <SubmittedAt>2017-03-15T01:36:41.958Z</SubmittedAt>\n   </ChangeInfo>\n</ChangeResourceRecordSetsResponse>"
+                }
+            },
+            "expected": {
+                "output": {
+                    "ChangeInfo": {
+                        "Id": "mockID"
+                    }
+                }
+            }
+        }
+    ]
+}

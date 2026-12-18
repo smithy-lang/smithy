@@ -1,0 +1,132 @@
+{
+    "$schema": "ec2-spot-fleet-timestamps-tests.schema.json",
+    "suite": "ec2-spot-fleet-timestamps",
+    "version": 1,
+    "documentation": "How a client serializes the Spot Fleet timestamp members that EC2 rejects with fractional seconds. Specified by aws/customizations/ec2-customizations.",
+    "tests": [
+        {
+            "id": "history-start-time-whole-seconds",
+            "documentation": "A StartTime of whole seconds is serialized without a fraction.",
+            "input": {
+                "operation": "DescribeSpotFleetRequestHistory",
+                "params": {
+                    "SpotFleetRequestId": "sfr-73fbd2ce-aa30-494c-8788-1cee4EXAMPLE",
+                    "StartTime": "2026-12-01T00:00:00Z"
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "StartTime": "2026-12-01T00:00:00Z"
+                }
+            }
+        },
+        {
+            "id": "history-start-time-zero-fraction",
+            "documentation": "A StartTime whose fraction is zero is serialized without .000.",
+            "input": {
+                "operation": "DescribeSpotFleetRequestHistory",
+                "params": {
+                    "SpotFleetRequestId": "sfr-73fbd2ce-aa30-494c-8788-1cee4EXAMPLE",
+                    "StartTime": "2026-12-01T00:00:00.000Z"
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "StartTime": "2026-12-01T00:00:00Z"
+                }
+            }
+        },
+        {
+            "id": "history-start-time-fraction-truncated",
+            "documentation": "The fractional seconds of StartTime are removed.",
+            "input": {
+                "operation": "DescribeSpotFleetRequestHistory",
+                "params": {
+                    "SpotFleetRequestId": "sfr-73fbd2ce-aa30-494c-8788-1cee4EXAMPLE",
+                    "StartTime": "2026-12-01T00:00:00.123Z"
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "StartTime": "2026-12-01T00:00:00Z"
+                }
+            }
+        },
+        {
+            "id": "history-start-time-fraction-not-rounded",
+            "documentation": "Fractional seconds are truncated, not rounded up to the next second.",
+            "input": {
+                "operation": "DescribeSpotFleetRequestHistory",
+                "params": {
+                    "SpotFleetRequestId": "sfr-73fbd2ce-aa30-494c-8788-1cee4EXAMPLE",
+                    "StartTime": "2026-12-01T10:15:59.999Z"
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "StartTime": "2026-12-01T10:15:59Z"
+                }
+            }
+        },
+        {
+            "id": "request-spot-fleet-valid-from-and-until",
+            "documentation": "The fractional seconds of ValidFrom and ValidUntil are removed.",
+            "input": {
+                "operation": "RequestSpotFleet",
+                "params": {
+                    "SpotFleetRequestConfig": {
+                        "IamFleetRole": "arn:aws:iam::123456789012:role/aws-ec2-spot-fleet-tagging-role",
+                        "TargetCapacity": 2,
+                        "ValidFrom": "2026-12-01T00:00:00.500Z",
+                        "ValidUntil": "2026-12-31T23:59:59.999Z"
+                    }
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "SpotFleetRequestConfig.ValidFrom": "2026-12-01T00:00:00Z",
+                    "SpotFleetRequestConfig.ValidUntil": "2026-12-31T23:59:59Z"
+                }
+            }
+        },
+        {
+            "id": "request-spot-fleet-valid-until-only",
+            "documentation": "ValidUntil is serialized without a fraction when ValidFrom is not set.",
+            "input": {
+                "operation": "RequestSpotFleet",
+                "params": {
+                    "SpotFleetRequestConfig": {
+                        "IamFleetRole": "arn:aws:iam::123456789012:role/aws-ec2-spot-fleet-tagging-role",
+                        "TargetCapacity": 2,
+                        "ValidUntil": "2026-12-31T00:00:00.000Z"
+                    }
+                }
+            },
+            "expected": {
+                "queryParams": {
+                    "SpotFleetRequestConfig.ValidUntil": "2026-12-31T00:00:00Z"
+                },
+                "absentQueryParams": [
+                    "SpotFleetRequestConfig.ValidFrom"
+                ]
+            }
+        },
+        {
+            "id": "spot-price-history-keeps-fraction",
+            "documentation": "The StartTime and EndTime of DescribeSpotPriceHistory keep their fractional seconds.",
+            "input": {
+                "operation": "DescribeSpotPriceHistory",
+                "params": {
+                    "StartTime": "2026-12-01T00:00:00.123Z",
+                    "EndTime": "2026-12-01T01:00:00.456Z"
+                }
+            },
+            "expected": {
+                "fractionKept": [
+                    "StartTime",
+                    "EndTime"
+                ]
+            }
+        }
+    ]
+}

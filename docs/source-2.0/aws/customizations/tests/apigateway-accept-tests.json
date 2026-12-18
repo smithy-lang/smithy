@@ -1,0 +1,157 @@
+{
+    "$schema": "apigateway-accept-tests.schema.json",
+    "suite": "apigateway-accept",
+    "version": 1,
+    "documentation": "The Accept header of API Gateway requests, with and without the GetExport accepts member. Specified by aws/customizations/apigateway-customizations.",
+    "tests": [
+        {
+            "id": "get-rest-apis",
+            "documentation": "GetRestApis, which has no input member bound to Accept, sends Accept: application/json.",
+            "input": {
+                "operation": "GetRestApis",
+                "params": {}
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "create-rest-api",
+            "documentation": "CreateRestApi, a POST with a JSON body, sends Accept: application/json.",
+            "input": {
+                "operation": "CreateRestApi",
+                "params": {
+                    "name": "my-api"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "delete-rest-api",
+            "documentation": "DeleteRestApi, which has an empty response, sends Accept: application/json.",
+            "input": {
+                "operation": "DeleteRestApi",
+                "params": {
+                    "restApiId": "a1b2c3d4e5"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "import-rest-api",
+            "documentation": "ImportRestApi, whose body is a blob payload, sends Accept: application/json.",
+            "input": {
+                "operation": "ImportRestApi",
+                "params": {
+                    "body": "{\"openapi\":\"3.0.1\",\"info\":{\"title\":\"my-api\",\"version\":\"1\"},\"paths\":{}}"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "get-sdk",
+            "documentation": "GetSdk, whose output is a blob payload, sends Accept: application/json.",
+            "input": {
+                "operation": "GetSdk",
+                "params": {
+                    "restApiId": "a1b2c3d4e5",
+                    "stageName": "prod",
+                    "sdkType": "javascript"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "get-export-without-accepts",
+            "documentation": "GetExport without accepts sends Accept: application/json.",
+            "input": {
+                "operation": "GetExport",
+                "params": {
+                    "restApiId": "a1b2c3d4e5",
+                    "stageName": "prod",
+                    "exportType": "oas30"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        },
+        {
+            "id": "get-export-accepts-yaml",
+            "documentation": "GetExport with accepts set to application/yaml sends that value, not application/json.",
+            "input": {
+                "operation": "GetExport",
+                "params": {
+                    "restApiId": "a1b2c3d4e5",
+                    "stageName": "prod",
+                    "exportType": "oas30",
+                    "accepts": "application/yaml"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/yaml"
+                }
+            }
+        },
+        {
+            "id": "get-export-accepts-yaml-with-parameters",
+            "documentation": "GetExport with accepts and export parameters keeps the caller's Accept value.",
+            "input": {
+                "operation": "GetExport",
+                "params": {
+                    "restApiId": "a1b2c3d4e5",
+                    "stageName": "prod",
+                    "exportType": "swagger",
+                    "parameters": {
+                        "extensions": "apigateway"
+                    },
+                    "accepts": "application/yaml"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/yaml"
+                }
+            }
+        },
+        {
+            "id": "get-export-accepts-json",
+            "documentation": "GetExport with accepts set to application/json sends one Accept header with that value.",
+            "input": {
+                "operation": "GetExport",
+                "params": {
+                    "restApiId": "a1b2c3d4e5",
+                    "stageName": "prod",
+                    "exportType": "oas30",
+                    "accepts": "application/json"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "Accept": "application/json"
+                }
+            }
+        }
+    ]
+}

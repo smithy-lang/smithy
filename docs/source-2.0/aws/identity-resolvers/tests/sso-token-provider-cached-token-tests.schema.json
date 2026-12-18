@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Test cases for the cached token of the SSO token provider. Each test assumes a profile that is valid for the SSO token provider, gives the current time, the contents of the cached token file and, when a refresh is expected, the response of the sso-oidc CreateToken operation. It gives the token the provider returns, the contents written back to the cache file after a refresh, or the error the provider raises.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentation",
+          "given",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "given": {
+            "type": "object",
+            "required": [
+              "current_time",
+              "cached_token"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "current_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The current time as an RFC 3339 timestamp. Use it to calculate expiration times and to decide whether the token has expired."
+              },
+              "cached_token": {
+                "type": "object",
+                "description": "The JSON contents of the cached token file.",
+                "additionalProperties": true
+              },
+              "refresh_response": {
+                "type": "object",
+                "description": "The response of the CreateToken operation. If present, the provider is expected to call CreateToken to refresh the token. If absent, no refresh request is expected.",
+                "additionalProperties": true
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "token": {
+                "type": "object",
+                "description": "The token the SSO token provider returns.",
+                "required": [
+                  "token",
+                  "expiration"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "expiration": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "token_writeback": {
+                "type": "object",
+                "description": "The JSON contents written to the cached token file after a refresh.",
+                "additionalProperties": true
+              },
+              "error": {
+                "enum": [
+                  "ExpiredToken",
+                  "InvalidToken"
+                ],
+                "description": "The error the SSO token provider raises."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "error"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -157,10 +157,11 @@ public final class IdentityResult<IdentityT extends Identity> {
 
 `IdentityResolver::invalidate` signals that an identity used for a request was
 rejected. This guide defines the generic invalidation contract, whose default
-implementation is a no-op. The Modular AWS Credential Chains SEP applies this
-contract to AWS credential chains and defines request-pipeline integration and
-propagation. The Credential Refresh Behavior SEP defines invalidation triggers
-and the resulting AWS credential cache behavior.
+implementation is a no-op. The [identity chains](identity-chains.md) guide applies
+this contract to credential chains and defines request-pipeline integration and
+propagation. The [credential refresh](project:../../aws/identity-resolvers/credential-refresh.rst)
+specification defines invalidation triggers and the resulting AWS credential
+cache behavior.
 
 There may be multiple valid implementations of an identity resolver for a given
 type. For example, one implementation of an `IdentityResolver<TokenIdentity>`
@@ -735,8 +736,9 @@ resolution semantics for any context properties that affect identity resolution
 and must define appropriate concurrency and lifecycle behavior.
 
 AWS credential caching has additional requirements that are intentionally not
-repeated here. The Modular AWS Credential Chains SEP applies
-`IdentityResolver::invalidate` to AWS credential chains and defines
-request-pipeline integration and propagation. The Credential Refresh Behavior
-SEP defines AWS credential caching, refresh windows, refresh backoff,
+repeated here. The [identity chains](identity-chains.md) guide applies
+`IdentityResolver::invalidate` to credential chains and defines
+request-pipeline integration and propagation. The
+[credential refresh](project:../../aws/identity-resolvers/credential-refresh.rst)
+specification defines AWS credential caching, refresh windows, refresh backoff,
 concurrency, invalidation triggers, identity matching, and cache behavior.

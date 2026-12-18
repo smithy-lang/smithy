@@ -1,0 +1,177 @@
+{
+    "$schema": "config-file-location-tests.schema.json",
+    "suite": "config-file-location",
+    "version": 1,
+    "documentation": "Which configuration file, credentials file and profile are loaded for a given environment and platform. Specified by aws/client-customizations/config-files.",
+    "tests": [
+        {
+            "id": "user-home-is-loaded-from-home-with-highest-priority-on-non-windows-platforms",
+            "documentation": "User home is loaded from $HOME with highest priority on non-windows platforms.",
+            "given": {
+                "environment": {
+                    "HOME": "/home/user",
+                    "USERPROFILE": "ignored",
+                    "HOMEDRIVE": "ignored",
+                    "HOMEPATH": "ignored"
+                },
+                "languageSpecificHome": "ignored",
+                "platform": "linux"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "/home/user/.aws/config",
+                "credentialsLocation": "/home/user/.aws/credentials"
+            }
+        },
+        {
+            "id": "user-home-is-loaded-using-language-specific-resolution-on-non-windows-platforms",
+            "documentation": "User home is loaded using language-specific resolution on non-windows platforms when $HOME is not set.",
+            "given": {
+                "environment": {
+                    "USERPROFILE": "ignored",
+                    "HOMEDRIVE": "ignored",
+                    "HOMEPATH": "ignored"
+                },
+                "languageSpecificHome": "/home/user",
+                "platform": "linux"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "/home/user/.aws/config",
+                "credentialsLocation": "/home/user/.aws/credentials"
+            }
+        },
+        {
+            "id": "user-home-is-loaded-from-home-with-highest-priority-on-windows-platforms",
+            "documentation": "User home is loaded from $HOME with highest priority on windows platforms.",
+            "given": {
+                "environment": {
+                    "HOME": "C:\\users\\user",
+                    "USERPROFILE": "ignored",
+                    "HOMEDRIVE": "ignored",
+                    "HOMEPATH": "ignored"
+                },
+                "languageSpecificHome": "ignored",
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\users\\user\\.aws\\config",
+                "credentialsLocation": "C:\\users\\user\\.aws\\credentials"
+            }
+        },
+        {
+            "id": "user-home-is-loaded-from-userprofile-on-windows-platforms-when-home-is-not-set",
+            "documentation": "User home is loaded from $USERPROFILE on windows platforms when $HOME is not set.",
+            "given": {
+                "environment": {
+                    "USERPROFILE": "C:\\users\\user",
+                    "HOMEDRIVE": "ignored",
+                    "HOMEPATH": "ignored"
+                },
+                "languageSpecificHome": "ignored",
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\users\\user\\.aws\\config",
+                "credentialsLocation": "C:\\users\\user\\.aws\\credentials"
+            }
+        },
+        {
+            "id": "user-home-is-loaded-from-homedrive-homepath-on-windows-platforms-when-home-and-u",
+            "documentation": "User home is loaded from $HOMEDRIVE$HOMEPATH on windows platforms when $HOME and $USERPROFILE are not set.",
+            "given": {
+                "environment": {
+                    "HOMEDRIVE": "C:",
+                    "HOMEPATH": "\\users\\user"
+                },
+                "languageSpecificHome": "ignored",
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\users\\user\\.aws\\config",
+                "credentialsLocation": "C:\\users\\user\\.aws\\credentials"
+            }
+        },
+        {
+            "id": "user-home-is-loaded-using-language-specific-resolution-on-windows-platforms-when",
+            "documentation": "User home is loaded using language-specific resolution on windows platforms when no environment variables are set.",
+            "given": {
+                "environment": {},
+                "languageSpecificHome": "C:\\users\\user",
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\users\\user\\.aws\\config",
+                "credentialsLocation": "C:\\users\\user\\.aws\\credentials"
+            }
+        },
+        {
+            "id": "the-default-config-location-can-be-overridden-by-the-user-on-non-windows-platfor",
+            "documentation": "The default config location can be overridden by the user on non-windows platforms.",
+            "given": {
+                "environment": {
+                    "AWS_CONFIG_FILE": "/other/path/config",
+                    "HOME": "/home/user"
+                },
+                "platform": "linux"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "/other/path/config",
+                "credentialsLocation": "/home/user/.aws/credentials"
+            }
+        },
+        {
+            "id": "the-default-credentials-location-can-be-overridden-by-the-user-on-non-windows-pl",
+            "documentation": "The default credentials location can be overridden by the user on non-windows platforms.",
+            "given": {
+                "environment": {
+                    "AWS_SHARED_CREDENTIALS_FILE": "/other/path/credentials",
+                    "HOME": "/home/user"
+                },
+                "platform": "linux"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "/home/user/.aws/config",
+                "credentialsLocation": "/other/path/credentials"
+            }
+        },
+        {
+            "id": "the-default-config-location-can-be-overridden-by-the-user-on-windows",
+            "documentation": "The default config location can be overridden by the user on windows platforms.",
+            "given": {
+                "environment": {
+                    "AWS_CONFIG_FILE": "C:\\other\\path\\config",
+                    "HOME": "C:\\users\\user"
+                },
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\other\\path\\config",
+                "credentialsLocation": "C:\\users\\user\\.aws\\credentials"
+            }
+        },
+        {
+            "id": "the-default-credentials-location-can-be-overridden-by-the-user-on-windows-platfo-2",
+            "documentation": "The default credentials location can be overridden by the user on windows platforms.",
+            "given": {
+                "environment": {
+                    "AWS_SHARED_CREDENTIALS_FILE": "C:\\other\\path\\credentials",
+                    "HOME": "C:\\users\\user"
+                },
+                "platform": "windows"
+            },
+            "expected": {
+                "profile": "default",
+                "configLocation": "C:\\users\\user\\.aws\\config",
+                "credentialsLocation": "C:\\other\\path\\credentials"
+            }
+        }
+    ]
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S3 Access Grants auth scheme provider test suite",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentation",
+          "given",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "given": {
+            "type": "object",
+            "required": [
+              "operation",
+              "parameters"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "operation": {
+                "type": "string",
+                "description": "The S3 operation, in its shape name."
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The auth scheme parameters of the request.",
+                "properties": {
+                  "bucket": {
+                    "type": "string"
+                  },
+                  "prefix": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "copySource": {
+                    "type": "string",
+                    "description": "The CopySource member of a CopyObject request."
+                  }
+                }
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "no-identity-properties",
+                  "identity-properties",
+                  "error"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "outcome": {
+                      "const": "identity-properties"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "permission",
+                    "prefix"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "outcome": {},
+                    "permission": {
+                      "enum": [
+                        "READ",
+                        "WRITE",
+                        "READWRITE"
+                      ]
+                    },
+                    "prefix": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "outcome": {
+                      "const": "error"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "message"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "outcome": {},
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "outcome": {
+                      "const": "no-identity-properties"
+                    }
+                  }
+                },
+                "then": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "outcome": {}
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

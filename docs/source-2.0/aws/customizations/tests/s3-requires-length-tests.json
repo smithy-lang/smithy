@@ -1,0 +1,219 @@
+{
+    "$schema": "s3-requires-length-tests.schema.json",
+    "suite": "s3-requires-length",
+    "version": 1,
+    "documentation": "S3 PutObject and UploadPart requests with payloads of known and unknown length, with and without aws-chunked encoding. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "put-object-known-length",
+            "documentation": "PutObject with a payload of known length sends Content-Length.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": 13
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "upload-part-known-length",
+            "documentation": "UploadPart with a payload of known length sends Content-Length.",
+            "given": {},
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payloadLength": 14
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "14"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "put-object-empty-payload",
+            "documentation": "PutObject with an empty payload sends Content-Length: 0.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": 0
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "0"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "put-object-five-gib",
+            "documentation": "PutObject with a 5 GiB payload sends its length in Content-Length.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": 5368709120
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "5368709120"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "put-object-content-length-member",
+            "documentation": "PutObject with a stream of unknown length takes the length from the ContentLength member.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ContentLength": 13
+                },
+                "payloadLength": null
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "put-object-unknown-length",
+            "documentation": "PutObject with a payload of unknown length fails with a client-side error and sends no request.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": null
+            },
+            "expected": {
+                "outcome": "client-error"
+            }
+        },
+        {
+            "id": "upload-part-unknown-length",
+            "documentation": "UploadPart with a payload of unknown length fails with a client-side error and sends no request.",
+            "given": {},
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payloadLength": null
+            },
+            "expected": {
+                "outcome": "client-error"
+            }
+        },
+        {
+            "id": "aws-chunked-put-object",
+            "documentation": "PutObject with aws-chunked encoding sends the payload length in x-amz-decoded-content-length; its framing headers follow the aws-chunked rules.",
+            "given": {
+                "awsChunked": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": 13
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Encoding": "aws-chunked",
+                    "x-amz-decoded-content-length": "13"
+                }
+            }
+        },
+        {
+            "id": "aws-chunked-upload-part",
+            "documentation": "UploadPart with aws-chunked encoding sends the payload length in x-amz-decoded-content-length; its framing headers follow the aws-chunked rules.",
+            "given": {
+                "awsChunked": true
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payloadLength": 14
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Encoding": "aws-chunked",
+                    "x-amz-decoded-content-length": "14"
+                }
+            }
+        },
+        {
+            "id": "aws-chunked-unknown-length",
+            "documentation": "With aws-chunked encoding, a payload of unknown length fails with a client-side error and sends no request.",
+            "given": {
+                "awsChunked": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payloadLength": null
+            },
+            "expected": {
+                "outcome": "client-error"
+            }
+        }
+    ]
+}

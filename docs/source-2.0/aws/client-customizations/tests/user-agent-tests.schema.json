@@ -1,0 +1,180 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "User agent test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "$ref": "#/$defs/given"
+                },
+                "expected": {
+                    "$ref": "#/$defs/expected"
+                }
+            }
+        },
+        "nameVersion": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "version"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string",
+                    "description": "An empty string means no version."
+                }
+            }
+        },
+        "given": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The environment and configuration of the client.",
+            "properties": {
+                "os": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "family",
+                        "version"
+                    ],
+                    "description": "The host operating system as the client detects it.",
+                    "properties": {
+                        "family": {
+                            "type": "string"
+                        },
+                        "version": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "language": {
+                    "$ref": "#/$defs/nameVersion",
+                    "description": "The language runtime."
+                },
+                "environmentVariables": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Environment variables that are set."
+                },
+                "sharedConfigFile": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Settings in the default profile of the shared config file."
+                },
+                "metric": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9+-]+$",
+                    "description": "A business metric ID that the request records."
+                },
+                "framework": {
+                    "$ref": "#/$defs/nameVersion",
+                    "description": "A framework that uses the client."
+                }
+            }
+        },
+        "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "requestHeaders"
+            ],
+            "properties": {
+                "requestHeaders": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                        "user-agent": {
+                            "$ref": "#/$defs/headerMatch"
+                        }
+                    }
+                }
+            }
+        },
+        "headerMatch": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Expectations on the header value, split on whitespace into components.",
+            "properties": {
+                "containsInExactOrder": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Components that appear in this order. Other components may appear between them."
+                },
+                "containsInAnyOrder": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Components that appear, in any order."
+                },
+                "contains": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Strings that appear somewhere in the header value."
+                }
+            }
+        }
+    }
+}

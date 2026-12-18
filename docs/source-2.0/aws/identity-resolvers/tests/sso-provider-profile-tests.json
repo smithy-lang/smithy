@@ -1,0 +1,255 @@
+{
+  "$schema": "sso-provider-profile-tests.schema.json",
+  "suite": "sso-provider-profile",
+  "version": 1,
+  "documentation": "Which profiles the SSO credential provider resolves, ignores or rejects. Specified by `aws/identity-resolvers/sso`.",
+  "tests": [
+    {
+      "id": "legacy-profile-with-all-values",
+      "documentation": "A legacy profile with the four SSO configuration values is resolved by the SSO credential provider using the cached token file.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_account_id": "012345678901",
+              "sso_region": "us-east-1",
+              "sso_role_name": "SampleRole",
+              "sso_start_url": "https://d-abc123.awsapps.com/start-beta"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "resolves",
+        "format": "legacy"
+      }
+    },
+    {
+      "id": "legacy-profile-without-account-id-or-role-name",
+      "documentation": "A profile with only sso_region and sso_start_url has neither sso_account_id nor sso_role_name, so the SSO credential provider ignores it.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start-beta"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "ignored"
+      }
+    },
+    {
+      "id": "legacy-profile-missing-role-name",
+      "documentation": "A legacy profile with sso_account_id but no sso_role_name is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_account_id": "012345678901",
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start-beta"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "invalid-profile"
+      }
+    },
+    {
+      "id": "legacy-profile-missing-account-id",
+      "documentation": "A legacy profile with sso_role_name but no sso_account_id is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_region": "us-east-1",
+              "sso_role_name": "SampleRole",
+              "sso_start_url": "https://d-abc123.awsapps.com/start-beta"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "invalid-profile"
+      }
+    },
+    {
+      "id": "legacy-profile-missing-region",
+      "documentation": "A legacy profile with no sso_region is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_account_id": "012345678901",
+              "sso_role_name": "SampleRole",
+              "sso_start_url": "https://d-abc123.awsapps.com/start-beta"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "invalid-profile"
+      }
+    },
+    {
+      "id": "legacy-profile-missing-start-url",
+      "documentation": "A legacy profile with no sso_start_url is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_account_id": "012345678901",
+              "sso_region": "us-east-1",
+              "sso_role_name": "SampleRole"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "invalid-profile"
+      }
+    },
+    {
+      "id": "profile-with-sso-session",
+      "documentation": "A profile with sso_session, sso_account_id and sso_role_name is resolved using the SSO token provider.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "dev",
+              "sso_account_id": "012345678901",
+              "sso_role_name": "SampleRole"
+            }
+          },
+          "sso_sessions": {
+            "dev": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "resolves",
+        "format": "token-provider"
+      }
+    },
+    {
+      "id": "profile-and-sso-session-values-match",
+      "documentation": "A profile that repeats sso_region and sso_start_url with the same values as its sso-session is resolved using the SSO token provider.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "dev",
+              "sso_account_id": "012345678901",
+              "sso_role_name": "SampleRole",
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          },
+          "sso_sessions": {
+            "dev": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "resolves",
+        "format": "token-provider"
+      }
+    },
+    {
+      "id": "profile-and-sso-session-region-differ",
+      "documentation": "A profile whose sso_region differs from the sso_region of its sso-session raises a validation error.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "dev",
+              "sso_account_id": "012345678901",
+              "sso_role_name": "SampleRole",
+              "sso_region": "us-west-2"
+            }
+          },
+          "sso_sessions": {
+            "dev": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "validation-error"
+      }
+    },
+    {
+      "id": "profile-and-sso-session-start-url-differ",
+      "documentation": "A profile whose sso_start_url differs from the sso_start_url of its sso-session raises a validation error.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "dev",
+              "sso_account_id": "012345678901",
+              "sso_role_name": "SampleRole",
+              "sso_start_url": "https://d-def456.awsapps.com/start"
+            }
+          },
+          "sso_sessions": {
+            "dev": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "outcome": "error",
+        "error": "validation-error"
+      }
+    }
+  ]
+}

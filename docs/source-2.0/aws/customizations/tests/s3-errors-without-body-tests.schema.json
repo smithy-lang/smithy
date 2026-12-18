@@ -1,0 +1,194 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 errors without a body test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "clientTime",
+                        "maxAttempts"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation the caller makes."
+                        },
+                        "clientTime": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "The client's raw clock. It reads this time at every send and receive, so no time elapses during a request."
+                        },
+                        "maxAttempts": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "The maximum number of attempts of the retry strategy."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "responses"
+                    ],
+                    "properties": {
+                        "responses": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/response"
+                            },
+                            "description": "The response to each attempt, in order."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "outcome",
+                        "attempts"
+                    ],
+                    "properties": {
+                        "outcome": {
+                            "enum": [
+                                "success",
+                                "error"
+                            ],
+                            "description": "Whether the operation returns output or an error."
+                        },
+                        "attempts": {
+                            "type": "integer",
+                            "description": "The number of requests the client sends."
+                        },
+                        "errorCode": {
+                            "type": "string",
+                            "description": "The error code of the returned error."
+                        },
+                        "modeledError": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "The shape ID of the modeled error the client deserializes. null when the error is not a modeled error of the operation."
+                        },
+                        "message": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                                "value",
+                                "optional"
+                            ],
+                            "description": "The message of the returned error. Absent when the suite places no requirement on it.",
+                            "properties": {
+                                "value": {
+                                    "type": "string",
+                                    "description": "The expected message."
+                                },
+                                "optional": {
+                                    "type": "boolean",
+                                    "description": "true when a client MAY use this message, and a client that does not has no message or another message."
+                                }
+                            }
+                        },
+                        "clientSkewSeconds": {
+                            "type": "integer",
+                            "description": "The client's clock skew after the operation, in seconds: the server's time minus the client's raw time."
+                        },
+                        "signingTimes": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "description": "The signing time of each request, in order."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "reasonPhrase": {
+                    "type": "string",
+                    "description": "The reason phrase of the HTTP/1.1 status line."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,158 @@
+{
+  "$schema": "imds-v22-tests.schema.json",
+  "suite": "imds-credentials-v22",
+  "version": 1,
+  "documentation": "The IMDS credentials provider: the disable setting, credential retrieval with and without an account ID, and the extended credentials header. The `headers` field of an expectation only asserts headers that the credentials provider adds. The IMDSv2 token header (`X-aws-ec2-metadata-token`) is always required and is not asserted. The tests assume no credential caching, so each outcome is a fresh credential resolution. Caching and static stability behavior is specified by the credential refresh specification. Specified by `aws/identity-resolvers/imds`.",
+  "tests": [
+    {
+      "id": "imds-disabled-returns-no-credentials",
+      "documentation": "With AWS_EC2_METADATA_DISABLED set to true, the provider sends no request to IMDS and resolves no credentials.",
+      "summary": "Test IMDS credentials provider with env vars { AWS_EC2_METADATA_DISABLED=true } returns no credentials",
+      "config": {
+        "envVars": {
+          "AWS_EC2_METADATA_DISABLED": "true"
+        }
+      },
+      "expectations": [],
+      "outcomes": [
+        {
+          "result": "no credentials"
+        }
+      ]
+    },
+    {
+      "id": "credentials-with-account-id",
+      "documentation": "The provider sends the extended credentials header on the credentials request, ignores unexpected fields, attaches the account ID, and reuses the stored profile name on the second resolution.",
+      "summary": "Test IMDS credentials provider returns valid credentials with account ID",
+      "config": {},
+      "expectations": [
+        {
+          "get": "/latest/meta-data/iam/security-credentials/",
+          "response": {
+            "status": 200,
+            "body": "my-profile-0001"
+          }
+        },
+        {
+          "get": "/latest/meta-data/iam/security-credentials/my-profile-0001",
+          "headers": {
+            "X-amzn-extended": "1"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "Code": "Success",
+              "LastUpdated": "2026-08-19T18:00:00Z",
+              "Type": "AWS-HMAC",
+              "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+              "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+              "Token": "AQoEXAMPLEH4aoAH0gNCAPyJxz4BlCFFxWNE1OPTgk5TthT+FvwqnKw...(truncated)",
+              "Expiration": "2026-08-19T19:00:00Z",
+              "UnexpectedElement1": {
+                "Name": "ignore-me-1"
+              },
+              "AccountId": "123456789012"
+            }
+          }
+        },
+        {
+          "get": "/latest/meta-data/iam/security-credentials/my-profile-0001",
+          "headers": {
+            "X-amzn-extended": "1"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "Code": "Success",
+              "LastUpdated": "2026-08-19T18:00:00Z",
+              "Type": "AWS-HMAC",
+              "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+              "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+              "Token": "AQoEXAMPLEH4aoAH0gNCAPyJxz4BlCFFxWNE1OPTgk5TthT+FvwqnKw...(truncated)",
+              "Expiration": "2026-08-19T19:00:00Z",
+              "UnexpectedElement1": {
+                "Name": "ignore-me-1"
+              },
+              "AccountId": "123456789012"
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials",
+          "accountId": "123456789012"
+        },
+        {
+          "result": "credentials",
+          "accountId": "123456789012"
+        }
+      ]
+    },
+    {
+      "id": "credentials-without-account-id",
+      "documentation": "The provider returns credentials with no account ID when the IMDS response has no AccountId field.",
+      "summary": "Test IMDS credentials provider when account ID is unavailable returns valid credentials",
+      "config": {},
+      "expectations": [
+        {
+          "get": "/latest/meta-data/iam/security-credentials/",
+          "response": {
+            "status": 200,
+            "body": "my-profile-0004"
+          }
+        },
+        {
+          "get": "/latest/meta-data/iam/security-credentials/my-profile-0004",
+          "headers": {
+            "X-amzn-extended": "1"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "Code": "Success",
+              "LastUpdated": "2026-08-19T18:00:00Z",
+              "Type": "AWS-HMAC",
+              "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+              "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+              "Token": "AQoEXAMPLEH4aoAH0gNCAPyJxz4BlCFFxWNE1OPTgk5TthT+FvwqnKw...(truncated)",
+              "Expiration": "2026-08-19T19:00:00Z",
+              "UnexpectedElement4": {
+                "Name": "ignore-me-4"
+              }
+            }
+          }
+        },
+        {
+          "get": "/latest/meta-data/iam/security-credentials/my-profile-0004",
+          "headers": {
+            "X-amzn-extended": "1"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "Code": "Success",
+              "LastUpdated": "2026-08-19T18:00:00Z",
+              "Type": "AWS-HMAC",
+              "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+              "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+              "Token": "AQoEXAMPLEH4aoAH0gNCAPyJxz4BlCFFxWNE1OPTgk5TthT+FvwqnKw...(truncated)",
+              "Expiration": "2026-08-19T19:00:00Z",
+              "UnexpectedElement4": {
+                "Name": "ignore-me-4"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "result": "credentials"
+        },
+        {
+          "result": "credentials"
+        }
+      ]
+    }
+  ]
+}

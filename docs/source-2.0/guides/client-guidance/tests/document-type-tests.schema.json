@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document type test suite",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/test"
+      }
+    }
+  },
+  "$defs": {
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "documentation",
+        "given",
+        "input",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "subject",
+            "codec",
+            "settings"
+          ],
+          "properties": {
+            "model": {
+              "type": "object",
+              "description": "The test model, as a Smithy JSON AST."
+            },
+            "subject": {
+              "type": "string",
+              "description": "The shape ID of the test model to use."
+            },
+            "codec": {
+              "const": "json",
+              "description": "The codec to use."
+            },
+            "settings": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The codec settings.",
+              "properties": {
+                "defaultNamespace": {
+                  "type": "string",
+                  "description": "Default namespace to use."
+                },
+                "jsonName": {
+                  "type": "boolean",
+                  "description": "Whether to abide by the jsonName trait."
+                },
+                "timestampFormat": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "useTrait": {
+                      "type": "boolean",
+                      "description": "Whether to abide by the timestampFormat trait."
+                    },
+                    "default": {
+                      "type": "string",
+                      "description": "The timestamp format to use when none is specified or useTrait is false."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serialized"
+          ],
+          "properties": {
+            "serialized": {
+              "type": "object",
+              "description": "The serialized form of the data, as a JSON node."
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deserialized"
+          ],
+          "properties": {
+            "deserialized": {
+              "type": "object",
+              "description": "The deserialized form of the data."
+            }
+          }
+        }
+      }
+    }
+  }
+}

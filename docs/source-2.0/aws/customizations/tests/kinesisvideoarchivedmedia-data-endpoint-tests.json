@@ -1,0 +1,200 @@
+{
+    "$schema": "kinesisvideoarchivedmedia-data-endpoint-tests.schema.json",
+    "suite": "kinesisvideoarchivedmedia-data-endpoint",
+    "version": 1,
+    "documentation": "Kinesis Video Archived Media calls with and without a configured data endpoint. Specified by aws/customizations/kinesisvideoarchivedmedia-customizations.",
+    "tests": [
+        {
+            "id": "get-hls-streaming-session-url-without-endpoint",
+            "documentation": "GetHLSStreamingSessionURL with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetHLSStreamingSessionURL",
+                "params": {
+                    "StreamName": "my-stream",
+                    "PlaybackMode": "LIVE"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-dash-streaming-session-url-without-endpoint",
+            "documentation": "GetDASHStreamingSessionURL with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetDASHStreamingSessionURL",
+                "params": {
+                    "StreamName": "my-stream",
+                    "PlaybackMode": "LIVE"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-clip-without-endpoint",
+            "documentation": "GetClip with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetClip",
+                "params": {
+                    "StreamName": "my-stream",
+                    "ClipFragmentSelector": {
+                        "FragmentSelectorType": "SERVER_TIMESTAMP",
+                        "TimestampRange": {
+                            "StartTimestamp": "2026-12-16T00:00:00Z",
+                            "EndTimestamp": "2026-12-16T00:01:00Z"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-images-without-endpoint",
+            "documentation": "GetImages with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetImages",
+                "params": {
+                    "StreamName": "my-stream",
+                    "ImageSelectorType": "SERVER_TIMESTAMP",
+                    "StartTimestamp": "2026-12-16T00:00:00Z",
+                    "EndTimestamp": "2026-12-16T00:01:00Z",
+                    "SamplingInterval": 3000,
+                    "Format": "JPEG"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-media-for-fragment-list-without-endpoint",
+            "documentation": "GetMediaForFragmentList with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetMediaForFragmentList",
+                "params": {
+                    "StreamName": "my-stream",
+                    "Fragments": [
+                        "91343852333181432392682062607743920146264772746"
+                    ]
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "list-fragments-without-endpoint",
+            "documentation": "ListFragments with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "ListFragments",
+                "params": {
+                    "StreamName": "my-stream"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "fips-without-endpoint",
+            "documentation": "A FIPS Region host resolved by the rule set is not a configured endpoint, so the call fails.",
+            "given": {
+                "region": "us-west-2",
+                "useFips": true
+            },
+            "input": {
+                "operation": "ListFragments",
+                "params": {
+                    "StreamName": "my-stream"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-hls-streaming-session-url-data-endpoint",
+            "documentation": "GetHLSStreamingSessionURL with the GET_HLS_STREAMING_SESSION_URL data endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com",
+                "dataEndpointApiName": "GET_HLS_STREAMING_SESSION_URL"
+            },
+            "input": {
+                "operation": "GetHLSStreamingSessionURL",
+                "params": {
+                    "StreamName": "my-stream",
+                    "PlaybackMode": "LIVE"
+                }
+            },
+            "expected": {
+                "host": "b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            }
+        },
+        {
+            "id": "get-clip-data-endpoint",
+            "documentation": "GetClip with the GET_CLIP data endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com",
+                "dataEndpointApiName": "GET_CLIP"
+            },
+            "input": {
+                "operation": "GetClip",
+                "params": {
+                    "StreamName": "my-stream",
+                    "ClipFragmentSelector": {
+                        "FragmentSelectorType": "SERVER_TIMESTAMP",
+                        "TimestampRange": {
+                            "StartTimestamp": "2026-12-16T00:00:00Z",
+                            "EndTimestamp": "2026-12-16T00:01:00Z"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "host": "b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            }
+        },
+        {
+            "id": "list-fragments-data-endpoint",
+            "documentation": "ListFragments with the LIST_FRAGMENTS data endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com",
+                "dataEndpointApiName": "LIST_FRAGMENTS"
+            },
+            "input": {
+                "operation": "ListFragments",
+                "params": {
+                    "StreamName": "my-stream"
+                }
+            },
+            "expected": {
+                "host": "b-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            }
+        }
+    ]
+}

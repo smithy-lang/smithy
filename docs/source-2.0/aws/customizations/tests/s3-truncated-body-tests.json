@@ -1,0 +1,289 @@
+{
+    "$schema": "s3-truncated-body-tests.schema.json",
+    "suite": "s3-truncated-body",
+    "version": 1,
+    "documentation": "What a client does when the body of a successful S3 response ends before its Content-Length. In each response, the server closes the connection after the body that is listed. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "get-object-complete-body",
+            "documentation": "A GetObject body as long as its Content-Length is returned.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "hello world"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 1,
+                "body": "hello world"
+            }
+        },
+        {
+            "id": "get-object-short-body",
+            "documentation": "A GetObject body that ends after 5 of 11 bytes fails with a client-side error.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "hello"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "client-error",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "get-object-empty-body",
+            "documentation": "A GetObject response that ends before any of its 11 bytes fails with a client-side error.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "client-error",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "get-object-short-body-may-retry",
+            "documentation": "A short GetObject body fails the operation, or is retried by a client that retries it.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "hello"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "hello world"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "client-error",
+                "attempts": 1
+            },
+            "expectedIfRetried": {
+                "outcome": "success",
+                "attempts": 2,
+                "body": "hello world"
+            }
+        },
+        {
+            "id": "get-object-range-short-body",
+            "documentation": "A 206 partial-content body that ends before its Content-Length fails with a client-side error.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 206,
+                        "headers": {
+                            "Content-Length": "5",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9",
+                            "Accept-Ranges": "bytes",
+                            "Content-Range": "bytes 0-4/11"
+                        },
+                        "body": "hel"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "client-error",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "list-objects-v2-short-body",
+            "documentation": "A ListObjectsV2 body that ends before its Content-Length fails with a client-side error.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "453",
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix></Prefix><KeyCount>1</KeyCount><MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated><Contents><Key>photo"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "client-error",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "list-objects-v2-complete-body",
+            "documentation": "A ListObjectsV2 body as long as its Content-Length is deserialized.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "453",
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix></Prefix><KeyCount>1</KeyCount><MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated><Contents><Key>photo.jpg</Key><LastModified>2026-12-15T18:30:00.000Z</LastModified><ETag>&quot;5eb63bbbe01eeed093cb22bb8f5acdc3&quot;</ETag><Size>11</Size><StorageClass>STANDARD</StorageClass></Contents></ListBucketResult>"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "head-object-no-body",
+            "documentation": "A HeadObject response has no body whatever its Content-Length.",
+            "given": {
+                "operation": "HeadObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 1
+            }
+        },
+        {
+            "id": "get-object-without-content-length",
+            "documentation": "A chunked GetObject body without Content-Length is returned as it is.",
+            "given": {
+                "operation": "GetObject",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9",
+                            "Transfer-Encoding": "chunked"
+                        },
+                        "body": "hello world"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 1,
+                "body": "hello world"
+            }
+        }
+    ]
+}

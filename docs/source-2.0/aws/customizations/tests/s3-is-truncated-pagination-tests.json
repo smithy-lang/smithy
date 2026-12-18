@@ -1,0 +1,359 @@
+{
+    "$schema": "s3-is-truncated-pagination-tests.schema.json",
+    "suite": "s3-is-truncated-pagination",
+    "version": 1,
+    "documentation": "When S3 paginators stop: a paginator for an operation whose output has IsTruncated stops when it is false or absent, whatever the output token. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "list-parts-last-page-has-marker",
+            "documentation": "ListParts stops at a page with IsTruncated false even though it has NextPartNumberMarker.",
+            "given": {
+                "operation": "ListParts",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large-object",
+                    "UploadId": "VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "MaxParts": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "IsTruncated": true,
+                        "PartNumberMarker": "0",
+                        "NextPartNumberMarker": "2",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 1
+                            },
+                            {
+                                "PartNumber": 2
+                            }
+                        ]
+                    },
+                    {
+                        "IsTruncated": false,
+                        "PartNumberMarker": "2",
+                        "NextPartNumberMarker": "3",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 3
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null,
+                    "2"
+                ],
+                "pages": 2
+            }
+        },
+        {
+            "id": "list-parts-three-pages",
+            "documentation": "ListParts continues with NextPartNumberMarker while IsTruncated is true.",
+            "given": {
+                "operation": "ListParts",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large-object",
+                    "UploadId": "VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "MaxParts": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "IsTruncated": true,
+                        "PartNumberMarker": "0",
+                        "NextPartNumberMarker": "2",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 1
+                            },
+                            {
+                                "PartNumber": 2
+                            }
+                        ]
+                    },
+                    {
+                        "IsTruncated": true,
+                        "PartNumberMarker": "2",
+                        "NextPartNumberMarker": "4",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 3
+                            },
+                            {
+                                "PartNumber": 4
+                            }
+                        ]
+                    },
+                    {
+                        "IsTruncated": false,
+                        "PartNumberMarker": "4",
+                        "NextPartNumberMarker": "5",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 5
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null,
+                    "2",
+                    "4"
+                ],
+                "pages": 3
+            }
+        },
+        {
+            "id": "list-parts-single-page",
+            "documentation": "ListParts sends one request when the first page has IsTruncated false.",
+            "given": {
+                "operation": "ListParts",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large-object",
+                    "UploadId": "VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "MaxParts": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "IsTruncated": false,
+                        "PartNumberMarker": "0",
+                        "NextPartNumberMarker": "2",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 1
+                            },
+                            {
+                                "PartNumber": 2
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null
+                ],
+                "pages": 1
+            }
+        },
+        {
+            "id": "list-parts-is-truncated-absent",
+            "documentation": "ListParts stops at a page without IsTruncated even though it has NextPartNumberMarker.",
+            "given": {
+                "operation": "ListParts",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large-object",
+                    "UploadId": "VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "MaxParts": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "PartNumberMarker": "0",
+                        "NextPartNumberMarker": "2",
+                        "MaxParts": 2,
+                        "Parts": [
+                            {
+                                "PartNumber": 1
+                            },
+                            {
+                                "PartNumber": 2
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null
+                ],
+                "pages": 1
+            }
+        },
+        {
+            "id": "list-objects-v2-two-pages",
+            "documentation": "ListObjectsV2 continues with NextContinuationToken while IsTruncated is true.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "MaxKeys": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "IsTruncated": true,
+                        "KeyCount": 2,
+                        "MaxKeys": 2,
+                        "NextContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=",
+                        "Contents": [
+                            {
+                                "Key": "happyface.jpg"
+                            },
+                            {
+                                "Key": "photo.jpg"
+                            }
+                        ]
+                    },
+                    {
+                        "IsTruncated": false,
+                        "KeyCount": 1,
+                        "MaxKeys": 2,
+                        "ContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=",
+                        "Contents": [
+                            {
+                                "Key": "readme.txt"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null,
+                    "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM="
+                ],
+                "pages": 2
+            }
+        },
+        {
+            "id": "list-objects-v2-not-truncated-with-token",
+            "documentation": "ListObjectsV2 stops at a page with IsTruncated false even though it has NextContinuationToken.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "MaxKeys": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "IsTruncated": true,
+                        "KeyCount": 2,
+                        "MaxKeys": 2,
+                        "NextContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=",
+                        "Contents": [
+                            {
+                                "Key": "happyface.jpg"
+                            },
+                            {
+                                "Key": "photo.jpg"
+                            }
+                        ]
+                    },
+                    {
+                        "IsTruncated": false,
+                        "KeyCount": 1,
+                        "MaxKeys": 2,
+                        "ContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=",
+                        "NextContinuationToken": "1hN7Hdk3SzhS27ryAk2ZdBZDqzMFDCYUkNK21fGDKrzzoTd5EszPF/6M6Ri7jRrWs",
+                        "Contents": [
+                            {
+                                "Key": "readme.txt"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null,
+                    "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM="
+                ],
+                "pages": 2
+            }
+        },
+        {
+            "id": "list-objects-v2-is-truncated-absent",
+            "documentation": "ListObjectsV2 stops at a page without IsTruncated even though it has NextContinuationToken.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "MaxKeys": 2
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "KeyCount": 2,
+                        "MaxKeys": 2,
+                        "NextContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=",
+                        "Contents": [
+                            {
+                                "Key": "happyface.jpg"
+                            },
+                            {
+                                "Key": "photo.jpg"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null
+                ],
+                "pages": 1
+            }
+        },
+        {
+            "id": "list-buckets-without-is-truncated",
+            "documentation": "ListBuckets, whose output has no IsTruncated, continues while the output has a ContinuationToken.",
+            "given": {
+                "operation": "ListBuckets",
+                "params": {
+                    "MaxBuckets": 1
+                }
+            },
+            "input": {
+                "pages": [
+                    {
+                        "Buckets": [
+                            {
+                                "Name": "amzn-s3-demo-bucket"
+                            }
+                        ],
+                        "ContinuationToken": "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM="
+                    },
+                    {
+                        "Buckets": [
+                            {
+                                "Name": "amzn-s3-demo-bucket1"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "expected": {
+                "inputTokens": [
+                    null,
+                    "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM="
+                ],
+                "pages": 2
+            }
+        }
+    ]
+}

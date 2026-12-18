@@ -1,0 +1,106 @@
+{
+    "$schema": "kinesisvideomedia-data-endpoint-tests.schema.json",
+    "suite": "kinesisvideomedia-data-endpoint",
+    "version": 1,
+    "documentation": "Kinesis Video Media GetMedia calls with and without a configured data endpoint. Specified by aws/customizations/kinesisvideomedia-customizations.",
+    "tests": [
+        {
+            "id": "get-media-without-endpoint",
+            "documentation": "GetMedia with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetMedia",
+                "params": {
+                    "StreamName": "my-stream",
+                    "StartSelector": {
+                        "StartSelectorType": "NOW"
+                    }
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-media-stream-arn-without-endpoint",
+            "documentation": "GetMedia by stream ARN with no configured endpoint fails, although the ARN names a Region.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetMedia",
+                "params": {
+                    "StreamARN": "arn:aws:kinesisvideo:us-west-2:123456789012:stream/my-stream/1609459200000",
+                    "StartSelector": {
+                        "StartSelectorType": "NOW"
+                    }
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-media-fips-without-endpoint",
+            "documentation": "A FIPS Region host resolved by the rule set is not a configured endpoint, so GetMedia fails.",
+            "given": {
+                "region": "us-west-2",
+                "useFips": true
+            },
+            "input": {
+                "operation": "GetMedia",
+                "params": {
+                    "StreamName": "my-stream",
+                    "StartSelector": {
+                        "StartSelectorType": "NOW"
+                    }
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-media-data-endpoint",
+            "documentation": "GetMedia with the GET_MEDIA data endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://s-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            },
+            "input": {
+                "operation": "GetMedia",
+                "params": {
+                    "StreamName": "my-stream",
+                    "StartSelector": {
+                        "StartSelectorType": "NOW"
+                    }
+                }
+            },
+            "expected": {
+                "host": "s-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            }
+        },
+        {
+            "id": "get-media-stream-arn-data-endpoint",
+            "documentation": "GetMedia by stream ARN with the data endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://s-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            },
+            "input": {
+                "operation": "GetMedia",
+                "params": {
+                    "StreamARN": "arn:aws:kinesisvideo:us-west-2:123456789012:stream/my-stream/1609459200000",
+                    "StartSelector": {
+                        "StartSelectorType": "EARLIEST"
+                    }
+                }
+            },
+            "expected": {
+                "host": "s-1a2b3c4d.kinesisvideo.us-west-2.amazonaws.com"
+            }
+        }
+    ]
+}

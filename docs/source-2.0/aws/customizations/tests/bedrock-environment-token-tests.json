@@ -1,0 +1,77 @@
+{
+  "$schema": "bedrock-environment-token-tests.schema.json",
+  "suite": "bedrock-environment-token",
+  "version": 1,
+  "documentation": "The token a Bedrock client resolves from the environment variables of the process. Specified by `aws/customizations/bedrock-customizations`.",
+  "tests": [
+    {
+      "id": "valid-service-specific-token",
+      "documentation": "A token in the variable of the service is resolved.",
+      "given": {
+        "sigv4_signing_name": "bedrock",
+        "environment": {
+          "AWS_BEARER_TOKEN_BEDROCK": "bedrock-token"
+        }
+      },
+      "expected": {
+        "token": "bedrock-token"
+      }
+    },
+    {
+      "id": "token-for-a-different-service",
+      "documentation": "A token in the variable of a different service is not resolved.",
+      "given": {
+        "sigv4_signing_name": "bedrock",
+        "environment": {
+          "AWS_BEARER_TOKEN_FOO": "foo-token"
+        }
+      },
+      "expected": {
+        "token": null
+      }
+    },
+    {
+      "id": "auth-scheme-preference-in-environment",
+      "documentation": "A token configured with an auth scheme preference also set in the environment is resolved. The Bedrock token is more specific, which is why it takes precedence.",
+      "given": {
+        "sigv4_signing_name": "bedrock",
+        "environment": {
+          "AWS_BEARER_TOKEN_BEDROCK": "bedrock-token",
+          "AWS_AUTH_SCHEME_PREFERENCE": "sigv4,httpBearerAuth"
+        }
+      },
+      "expected": {
+        "token": "bedrock-token"
+      }
+    },
+    {
+      "id": "explicit-token-provider-takes-precedence",
+      "documentation": "A token provider set in the client configuration takes precedence over the environment.",
+      "given": {
+        "sigv4_signing_name": "bedrock",
+        "environment": {
+          "AWS_BEARER_TOKEN_BEDROCK": "bedrock-token"
+        },
+        "client_config": {
+          "token_provider": "explicit-code-token"
+        }
+      },
+      "expected": {
+        "token": "explicit-code-token"
+      }
+    },
+    {
+      "id": "empty-token",
+      "documentation": "A token with an empty value is not resolved.",
+      "given": {
+        "sigv4_signing_name": "bedrock",
+        "environment": {
+          "AWS_BEARER_TOKEN_BEDROCK": ""
+        }
+      },
+      "expected": {
+        "token": null
+      }
+    }
+  ]
+}

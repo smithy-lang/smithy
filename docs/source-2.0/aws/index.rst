@@ -21,6 +21,22 @@ AWS Protocols
 
     protocols/index
 
+AWS Client Customizations
+=========================
+
+.. toctree::
+    :maxdepth: 2
+
+    client-customizations/index
+
+AWS Identity Resolvers
+======================
+
+.. toctree::
+    :maxdepth: 2
+
+    identity-resolvers/index
+
 AWS Service Customizations
 ==========================
 

@@ -1,0 +1,143 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Retry information header test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "time": {
+            "type": "string",
+            "description": "A time according to the client's clock, in RFC 3339 format."
+        },
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "exchanges"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "readTimeoutSeconds",
+                        "retryDelaySeconds",
+                        "maxAttempts"
+                    ],
+                    "properties": {
+                        "readTimeoutSeconds": {
+                            "type": "integer",
+                            "description": "The configured socket read timeout."
+                        },
+                        "retryDelaySeconds": {
+                            "type": "integer",
+                            "description": "The delay between retry attempts."
+                        },
+                        "maxAttempts": {
+                            "type": "integer",
+                            "description": "The maximum number of attempts."
+                        }
+                    }
+                },
+                "exchanges": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "request",
+                            "response"
+                        ],
+                        "properties": {
+                            "request": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "time",
+                                    "headers"
+                                ],
+                                "properties": {
+                                    "time": {
+                                        "$ref": "#/$defs/time",
+                                        "description": "When the client generates the request."
+                                    },
+                                    "headers": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "description": "The amz-sdk-invocation-id and amz-sdk-request headers the client sends."
+                                    }
+                                }
+                            },
+                            "response": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "status",
+                                    "timeReceived",
+                                    "headers"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "integer",
+                                        "description": "The HTTP status code."
+                                    },
+                                    "timeReceived": {
+                                        "$ref": "#/$defs/time",
+                                        "description": "When the client receives the response."
+                                    },
+                                    "headers": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "description": "The response headers."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

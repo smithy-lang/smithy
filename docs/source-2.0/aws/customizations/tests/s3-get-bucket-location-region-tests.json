@@ -1,0 +1,136 @@
+{
+    "$schema": "s3-get-bucket-location-region-tests.schema.json",
+    "suite": "s3-get-bucket-location-region",
+    "version": 1,
+    "documentation": "The LocationConstraint values a client returns from GetBucketLocation, and where it may send the request. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "empty-value",
+            "documentation": "An empty LocationConstraint is returned as empty, or as us-east-1 by a client that maps values.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LocationConstraint xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"/>"
+                }
+            },
+            "expected": {
+                "locationConstraint": "",
+                "mappedLocationConstraint": "us-east-1"
+            }
+        },
+        {
+            "id": "eu-value",
+            "documentation": "EU is returned as EU, or as eu-west-1 by a client that maps values.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LocationConstraint xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">EU</LocationConstraint>"
+                }
+            },
+            "expected": {
+                "locationConstraint": "EU",
+                "mappedLocationConstraint": "eu-west-1"
+            }
+        },
+        {
+            "id": "eu-west-1-value",
+            "documentation": "eu-west-1 is returned unchanged by every client.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LocationConstraint xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">eu-west-1</LocationConstraint>"
+                }
+            },
+            "expected": {
+                "locationConstraint": "eu-west-1"
+            }
+        },
+        {
+            "id": "regional-value",
+            "documentation": "A Region name such as us-west-2 is returned unchanged by every client.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LocationConstraint xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">us-west-2</LocationConstraint>"
+                }
+            },
+            "expected": {
+                "locationConstraint": "us-west-2"
+            }
+        },
+        {
+            "id": "path-style-client-region",
+            "documentation": "A client that sends the request path-style sends it to the endpoint of its Region.",
+            "optional": true,
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "url": "https://s3.us-west-2.amazonaws.com/amzn-s3-demo-bucket?location"
+                }
+            }
+        },
+        {
+            "id": "path-style-other-client-region",
+            "documentation": "A client in eu-central-1 sends the request to the eu-central-1 endpoint whatever the bucket's Region.",
+            "optional": true,
+            "given": {
+                "region": "eu-central-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "url": "https://s3.eu-central-1.amazonaws.com/amzn-s3-demo-bucket?location"
+                }
+            }
+        }
+    ]
+}

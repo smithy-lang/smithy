@@ -1,0 +1,163 @@
+{
+  "$schema": "imds-client-endpoint-tests.schema.json",
+  "suite": "imds-client-endpoint",
+  "version": 1,
+  "documentation": "How the IMDS client chooses its endpoint mode and its endpoint from the client configuration, environment variables and the shared configuration file. A source that accepts any value in the tables these tests come from is given a value that conflicts with the expected result, so a test also checks precedence. The environment variables and the shared configuration file are optional sources, so a client that does not read one of them skips the tests that set it. Specified by `aws/identity-resolvers/imds`.",
+  "tests": [
+    {
+      "id": "endpoint-mode-defaults-to-ipv4",
+      "documentation": "With no endpoint mode configured anywhere, the endpoint mode is IPv4.",
+      "given": {},
+      "expected": {
+        "endpointMode": "IPv4"
+      }
+    },
+    {
+      "id": "endpoint-mode-client-config-ipv4",
+      "documentation": "The client configuration selects IPv4 over an IPv6 environment variable and an IPv6 configuration file setting.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv4"
+        },
+        "environment": {
+          "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE": "IPv6"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv6"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv4"
+      }
+    },
+    {
+      "id": "endpoint-mode-client-config-ipv6",
+      "documentation": "The client configuration selects IPv6 over an IPv4 environment variable and an IPv4 configuration file setting.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv6"
+        },
+        "environment": {
+          "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE": "IPv4"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv4"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv6"
+      }
+    },
+    {
+      "id": "endpoint-mode-environment-ipv4",
+      "documentation": "The environment variable selects IPv4 over an IPv6 configuration file setting.",
+      "given": {
+        "environment": {
+          "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE": "IPv4"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv6"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv4"
+      }
+    },
+    {
+      "id": "endpoint-mode-environment-ipv6",
+      "documentation": "The environment variable selects IPv6 over an IPv4 configuration file setting.",
+      "given": {
+        "environment": {
+          "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE": "IPv6"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv4"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv6"
+      }
+    },
+    {
+      "id": "endpoint-mode-config-file-ipv4",
+      "documentation": "The configuration file setting selects IPv4 when nothing else sets the endpoint mode.",
+      "given": {
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv4"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv4"
+      }
+    },
+    {
+      "id": "endpoint-mode-config-file-ipv6",
+      "documentation": "The configuration file setting selects IPv6 when nothing else sets the endpoint mode.",
+      "given": {
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint_mode": "IPv6"
+        }
+      },
+      "expected": {
+        "endpointMode": "IPv6"
+      }
+    },
+    {
+      "id": "endpoint-default-for-ipv4-mode",
+      "documentation": "With IPv4 mode and no endpoint configured, the endpoint is the IPv4 address.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv4"
+        }
+      },
+      "expected": {
+        "endpoint": "http://169.254.169.254"
+      }
+    },
+    {
+      "id": "endpoint-default-for-ipv6-mode",
+      "documentation": "With IPv6 mode and no endpoint configured, the endpoint is the IPv6 address.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv6"
+        }
+      },
+      "expected": {
+        "endpoint": "http://[fd00:ec2::254]"
+      }
+    },
+    {
+      "id": "endpoint-environment-over-config-file-and-mode",
+      "documentation": "The environment variable sets the endpoint, regardless of the endpoint mode and the configuration file setting.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv6"
+        },
+        "environment": {
+          "AWS_EC2_METADATA_SERVICE_ENDPOINT": "http://169.254.169.200"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint": "http://[fd00:ec2::200]"
+        }
+      },
+      "expected": {
+        "endpoint": "http://169.254.169.200"
+      }
+    },
+    {
+      "id": "endpoint-config-file-over-mode",
+      "documentation": "The configuration file setting sets the endpoint, regardless of the endpoint mode, when the environment variable is not set.",
+      "given": {
+        "clientConfig": {
+          "endpointMode": "IPv4"
+        },
+        "sharedConfig": {
+          "ec2_metadata_service_endpoint": "http://[fd00:ec2::200]"
+        }
+      },
+      "expected": {
+        "endpoint": "http://[fd00:ec2::200]"
+      }
+    }
+  ]
+}

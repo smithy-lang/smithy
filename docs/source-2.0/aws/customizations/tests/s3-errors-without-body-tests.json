@@ -1,0 +1,566 @@
+{
+    "$schema": "s3-errors-without-body-tests.schema.json",
+    "suite": "s3-errors-without-body",
+    "version": 1,
+    "documentation": "The error codes a client gives S3 error responses that have no body, and when an empty-bodied 403 to a HEAD request is retried as a clock skew error. Clients have clock skew correction on and region redirects off. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "head-object-404-no-body",
+            "documentation": "An empty-bodied 404 to HeadObject is the modeled NotFound error.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 404,
+                        "reasonPhrase": "Not Found",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "NotFound",
+                "modeledError": "com.amazonaws.s3#NotFound"
+            }
+        },
+        {
+            "id": "head-bucket-404-no-body",
+            "documentation": "An empty-bodied 404 to HeadBucket is the modeled NotFound error.",
+            "given": {
+                "operation": "HeadBucket",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 404,
+                        "reasonPhrase": "Not Found",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "NotFound",
+                "modeledError": "com.amazonaws.s3#NotFound"
+            }
+        },
+        {
+            "id": "get-object-404-no-body",
+            "documentation": "An empty-bodied 404 to an operation that does not model NotFound has the code NotFound and no modeled error.",
+            "given": {
+                "operation": "GetObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 404,
+                        "reasonPhrase": "Not Found",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9",
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "NotFound",
+                "modeledError": null
+            }
+        },
+        {
+            "id": "get-object-404-with-code",
+            "documentation": "A 404 whose body has a code keeps that code.",
+            "given": {
+                "operation": "GetObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 404,
+                        "reasonPhrase": "Not Found",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>photo.jpg</Key><RequestId>4442587FB7D0A2F9</RequestId><HostId>eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran</HostId></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "NoSuchKey",
+                "modeledError": "com.amazonaws.s3#NoSuchKey",
+                "message": {
+                    "value": "The specified key does not exist.",
+                    "optional": false
+                }
+            }
+        },
+        {
+            "id": "head-object-403-no-body",
+            "documentation": "An empty-bodied 403 has the code Forbidden, and may have the message Forbidden.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "Forbidden",
+                "modeledError": null,
+                "message": {
+                    "value": "Forbidden",
+                    "optional": true
+                }
+            }
+        },
+        {
+            "id": "head-object-400-no-body",
+            "documentation": "The empty-bodied 400 that S3 returns to a HEAD signed for the wrong Region has the code BadRequest.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "reasonPhrase": "Bad Request",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "BadRequest",
+                "modeledError": null,
+                "message": {
+                    "value": "Bad Request",
+                    "optional": true
+                }
+            }
+        },
+        {
+            "id": "head-bucket-301-no-body",
+            "documentation": "An empty-bodied 301 has the code MovedPermanently.",
+            "given": {
+                "operation": "HeadBucket",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "reasonPhrase": "Moved Permanently",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "MovedPermanently",
+                "modeledError": null,
+                "message": {
+                    "value": "Moved Permanently",
+                    "optional": true
+                }
+            }
+        },
+        {
+            "id": "head-object-307-no-body",
+            "documentation": "An empty-bodied 307 has the code TemporaryRedirect.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 307,
+                        "reasonPhrase": "Temporary Redirect",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9",
+                            "Location": "https://amzn-s3-demo-bucket.s3-us-west-2.amazonaws.com/photo.jpg",
+                            "x-amz-bucket-region": "us-west-2"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "TemporaryRedirect",
+                "modeledError": null,
+                "message": {
+                    "value": "Temporary Redirect",
+                    "optional": true
+                }
+            }
+        },
+        {
+            "id": "get-object-403-with-code",
+            "documentation": "A 403 whose body has a code keeps that code instead of the reason phrase.",
+            "given": {
+                "operation": "GetObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message><RequestId>4442587FB7D0A2F9</RequestId><HostId>eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran</HostId></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "AccessDenied",
+                "modeledError": null,
+                "message": {
+                    "value": "Access Denied",
+                    "optional": false
+                }
+            }
+        },
+        {
+            "id": "head-object-403-skew-retried",
+            "documentation": "An empty-bodied 403 to HeadObject whose Date is 10 minutes ahead corrects the clock and is retried.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:10:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    },
+                    {
+                        "statusCode": 200,
+                        "reasonPhrase": "OK",
+                        "headers": {
+                            "Content-Length": "11",
+                            "Content-Type": "text/plain",
+                            "Date": "Wed, 16 Dec 2026 20:10:00 GMT",
+                            "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                            "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 2,
+                "clientSkewSeconds": 600,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z",
+                    "2026-12-16T20:10:00Z"
+                ]
+            }
+        },
+        {
+            "id": "head-bucket-403-negative-skew-retried",
+            "documentation": "An empty-bodied 403 to HeadBucket whose Date is 5 minutes behind corrects the clock and is retried.",
+            "given": {
+                "operation": "HeadBucket",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 19:55:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    },
+                    {
+                        "statusCode": 200,
+                        "reasonPhrase": "OK",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 19:55:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-bucket-region": "us-west-2",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "success",
+                "attempts": 2,
+                "clientSkewSeconds": -300,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z",
+                    "2026-12-16T19:55:00Z"
+                ]
+            }
+        },
+        {
+            "id": "head-object-403-skew-below-threshold",
+            "documentation": "An empty-bodied 403 whose Date is 1 minute ahead corrects the clock and is not retried.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:01:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "Forbidden",
+                "modeledError": null,
+                "message": {
+                    "value": "Forbidden",
+                    "optional": true
+                },
+                "clientSkewSeconds": 60,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z"
+                ]
+            }
+        },
+        {
+            "id": "head-object-403-no-date",
+            "documentation": "An empty-bodied 403 without a Date header is not retried.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "Forbidden",
+                "modeledError": null,
+                "message": {
+                    "value": "Forbidden",
+                    "optional": true
+                },
+                "clientSkewSeconds": 0,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z"
+                ]
+            }
+        },
+        {
+            "id": "head-object-400-skew-not-retried",
+            "documentation": "An empty-bodied HEAD error with a status other than 403 is not a clock skew error.",
+            "given": {
+                "operation": "HeadObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "reasonPhrase": "Bad Request",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:10:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "BadRequest",
+                "modeledError": null,
+                "message": {
+                    "value": "Bad Request",
+                    "optional": true
+                },
+                "clientSkewSeconds": 600,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z"
+                ]
+            }
+        },
+        {
+            "id": "get-object-403-with-code-skew-not-retried",
+            "documentation": "A 403 to GetObject whose body has the code AccessDenied is not a clock skew error.",
+            "given": {
+                "operation": "GetObject",
+                "clientTime": "2026-12-16T20:00:00Z",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 403,
+                        "reasonPhrase": "Forbidden",
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "Date": "Wed, 16 Dec 2026 20:10:00 GMT",
+                            "Server": "AmazonS3",
+                            "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                            "x-amz-request-id": "4442587FB7D0A2F9"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message><RequestId>4442587FB7D0A2F9</RequestId><HostId>eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran</HostId></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "outcome": "error",
+                "attempts": 1,
+                "errorCode": "AccessDenied",
+                "modeledError": null,
+                "message": {
+                    "value": "Access Denied",
+                    "optional": false
+                },
+                "clientSkewSeconds": 600,
+                "signingTimes": [
+                    "2026-12-16T20:00:00Z"
+                ]
+            }
+        }
+    ]
+}

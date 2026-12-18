@@ -1,0 +1,95 @@
+{
+  "$schema": "s3-access-grants-auth-scheme-tests.schema.json",
+  "suite": "s3-access-grants-auth-scheme",
+  "version": 1,
+  "documentation": "The identity properties that the S3 Access Grants auth scheme provider sets on the auth options of an S3 operation, or the error it raises. A test gives the operation and its auth scheme parameters, and the expected outcome. The auth options are those that the S3 client's configured auth scheme provider returns, with SigV4 as the auth scheme. Specified by `aws/identity-resolvers/s3-access-grants`.",
+  "tests": [
+    {
+      "id": "operation-without-bucket",
+      "documentation": "An operation with no bucket parameter keeps the resolved auth options and gets no identity properties.",
+      "given": {
+        "operation": "WriteGetObjectResponse",
+        "parameters": {}
+      },
+      "expected": {
+        "outcome": "no-identity-properties"
+      }
+    },
+    {
+      "id": "operation-not-supported",
+      "documentation": "An operation that the operation table does not list keeps the resolved auth options and gets no identity properties, even when it has a bucket.",
+      "given": {
+        "operation": "GetBucketPolicy",
+        "parameters": {
+          "bucket": "bucket"
+        }
+      },
+      "expected": {
+        "outcome": "no-identity-properties"
+      }
+    },
+    {
+      "id": "supported-operation-without-key",
+      "documentation": "A supported read operation with a bucket and no key or prefix targets every object of the bucket.",
+      "given": {
+        "operation": "ListMultipartUploads",
+        "parameters": {
+          "bucket": "bucket"
+        }
+      },
+      "expected": {
+        "outcome": "identity-properties",
+        "permission": "READ",
+        "prefix": "s3://bucket/*"
+      }
+    },
+    {
+      "id": "supported-operation-with-prefix",
+      "documentation": "A supported read operation with a prefix parameter targets that prefix.",
+      "given": {
+        "operation": "ListObjectsV2",
+        "parameters": {
+          "bucket": "bucket",
+          "prefix": "prefix"
+        }
+      },
+      "expected": {
+        "outcome": "identity-properties",
+        "permission": "READ",
+        "prefix": "s3://bucket/prefix"
+      }
+    },
+    {
+      "id": "supported-operation-with-key",
+      "documentation": "A supported write operation with a key parameter targets that key.",
+      "given": {
+        "operation": "PutObject",
+        "parameters": {
+          "bucket": "bucket",
+          "key": "key"
+        }
+      },
+      "expected": {
+        "outcome": "identity-properties",
+        "permission": "WRITE",
+        "prefix": "s3://bucket/key"
+      }
+    },
+    {
+      "id": "copy-object-between-buckets",
+      "documentation": "CopyObject with a source bucket that differs from the destination bucket raises an error.",
+      "given": {
+        "operation": "CopyObject",
+        "parameters": {
+          "bucket": "destination-bucket",
+          "key": "destination-key",
+          "copySource": "source-bucket/source-key"
+        }
+      },
+      "expected": {
+        "outcome": "error",
+        "message": "Source bucket and destination bucket must be same"
+      }
+    }
+  ]
+}

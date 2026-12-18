@@ -1,0 +1,108 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 Express checksum defaults test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation. When absent, the case applies to any operation."
+                        },
+                        "sdkComputesMd5ByDefault": {
+                            "type": "boolean",
+                            "description": "Whether the AWS SDK computes an MD5 checksum for this operation by default for regular S3."
+                        },
+                        "userFlag": {
+                            "enum": [
+                                "compute_md5",
+                                "compute_checksum"
+                            ],
+                            "description": "A checksum flag the user sets, in AWS SDKs that have it (or a similarly named one)."
+                        },
+                        "userChecksum": {
+                            "const": true,
+                            "description": "The user provides a checksum."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "s3Express",
+                        "s3"
+                    ],
+                    "properties": {
+                        "s3Express": {
+                            "enum": [
+                                "CRC32",
+                                "MD5",
+                                "none",
+                                "user"
+                            ],
+                            "description": "The checksum for a request to an S3 Express bucket. CRC32 or MD5: the client computes that checksum. none: the client sends no checksum. user: the client sends the checksum the user provided."
+                        },
+                        "s3": {
+                            "enum": [
+                                "CRC32",
+                                "MD5",
+                                "none",
+                                "user"
+                            ],
+                            "description": "The checksum for a request to a regular S3 bucket. CRC32 or MD5: the client computes that checksum. none: the client sends no checksum. user: the client sends the checksum the user provided."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
