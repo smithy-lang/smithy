@@ -1,0 +1,207 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 region redirect test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "optional": {
+                    "type": "boolean",
+                    "description": "Whether the test depends on behavior that the client MAY implement, such as sending HeadBucket to find the bucket's Region. A client that does not implement it skips the test. Default false."
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "region",
+                        "regionRedirect"
+                    ],
+                    "properties": {
+                        "region": {
+                            "type": "string",
+                            "description": "The Region the client is configured with."
+                        },
+                        "regionRedirect": {
+                            "type": "boolean",
+                            "description": "Whether the caller has enabled region redirects."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "calls",
+                        "responses"
+                    ],
+                    "properties": {
+                        "calls": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "operation",
+                                    "params"
+                                ],
+                                "properties": {
+                                    "operation": {
+                                        "type": "string"
+                                    },
+                                    "params": {
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "description": "Operations the caller makes, in order."
+                        },
+                        "responses": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/response"
+                            },
+                            "description": "The response to each request the client sends, in order."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "requests",
+                        "results"
+                    ],
+                    "properties": {
+                        "requests": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "method",
+                                    "host"
+                                ],
+                                "properties": {
+                                    "method": {
+                                        "type": "string"
+                                    },
+                                    "host": {
+                                        "type": "string"
+                                    },
+                                    "path": {
+                                        "type": "string",
+                                        "description": "The path of the request. Not checked when absent."
+                                    },
+                                    "regionRedirectFeature": {
+                                        "type": "boolean",
+                                        "description": "Whether the request records the S3_REGION_REDIRECT feature ID (Ah) in its User-Agent. Not checked when absent."
+                                    }
+                                }
+                            },
+                            "description": "Every request the client sends, in order."
+                        },
+                        "results": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                    "outcome"
+                                ],
+                                "properties": {
+                                    "outcome": {
+                                        "enum": [
+                                            "success",
+                                            "error"
+                                        ]
+                                    },
+                                    "statusCode": {
+                                        "type": "integer",
+                                        "description": "The status code of the error."
+                                    }
+                                }
+                            },
+                            "description": "The result of each call, in order."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

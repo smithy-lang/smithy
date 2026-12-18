@@ -1,0 +1,148 @@
+{
+    "$schema": "s3-express-checksum-defaults-tests.schema.json",
+    "suite": "s3-express-checksum-defaults",
+    "version": 1,
+    "documentation": "The default checksum of a request to an S3 Express bucket, compared with a request to a regular S3 bucket, when the user does not specify a checksum through the Content-MD5 header or flexible checksums. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "checksum-required-operation",
+            "documentation": "Default. checksum required api (ex. DeleteObjects)",
+            "given": {
+                "operation": "DeleteObjects"
+            },
+            "expected": {
+                "s3Express": "CRC32",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "put-object-sdk-computes-md5",
+            "documentation": "Default. PutObject. sdk auto computed MD5",
+            "given": {
+                "operation": "PutObject",
+                "sdkComputesMd5ByDefault": true
+            },
+            "expected": {
+                "s3Express": "CRC32",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "put-object-sdk-does-not-compute-md5",
+            "documentation": "Default. PutObject. sdk does not auto compute MD5",
+            "given": {
+                "operation": "PutObject",
+                "sdkComputesMd5ByDefault": false
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "none"
+            }
+        },
+        {
+            "id": "put-object-compute-md5-flag",
+            "documentation": "Default. PutObject. (if applicable ) user sets compute_md5 flag (or similarly named)",
+            "given": {
+                "operation": "PutObject",
+                "userFlag": "compute_md5"
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "put-object-compute-checksum-flag",
+            "documentation": "Default. PutObject. (if applicable ) user sets compute_checksum flag (or similarly named)",
+            "given": {
+                "operation": "PutObject",
+                "userFlag": "compute_checksum"
+            },
+            "expected": {
+                "s3Express": "CRC32",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "upload-part-sdk-computes-md5",
+            "documentation": "Default. UploadPart. sdk auto computed MD5",
+            "given": {
+                "operation": "UploadPart",
+                "sdkComputesMd5ByDefault": true
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "upload-part-sdk-does-not-compute-md5",
+            "documentation": "Default. UploadPart. sdk does not auto compute MD5",
+            "given": {
+                "operation": "UploadPart",
+                "sdkComputesMd5ByDefault": false
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "none"
+            }
+        },
+        {
+            "id": "upload-part-compute-md5-flag",
+            "documentation": "Default. UploadPart. (if applicable ) user sets compute_md5 flag (or similarly named)",
+            "given": {
+                "operation": "UploadPart",
+                "userFlag": "compute_md5"
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "upload-part-compute-checksum-flag",
+            "documentation": "Default. UploadPart. (if applicable ) user sets compute_checksum flag (or similarly named)",
+            "given": {
+                "operation": "UploadPart",
+                "userFlag": "compute_checksum"
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "MD5"
+            }
+        },
+        {
+            "id": "create-multipart-upload",
+            "documentation": "Default. CreateMultipartUpload.",
+            "given": {
+                "operation": "CreateMultipartUpload"
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "none"
+            }
+        },
+        {
+            "id": "complete-multipart-upload",
+            "documentation": "Default. CompleteMultipartUpload.",
+            "given": {
+                "operation": "CompleteMultipartUpload"
+            },
+            "expected": {
+                "s3Express": "none",
+                "s3": "none"
+            }
+        },
+        {
+            "id": "user-specified-checksum",
+            "documentation": "User specified checksum",
+            "given": {
+                "userChecksum": true
+            },
+            "expected": {
+                "s3Express": "user",
+                "s3": "user"
+            }
+        }
+    ]
+}

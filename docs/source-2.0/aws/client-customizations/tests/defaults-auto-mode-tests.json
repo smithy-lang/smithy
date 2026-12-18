@@ -1,0 +1,135 @@
+{
+    "$schema": "defaults-auto-mode-tests.schema.json",
+    "suite": "defaults-auto-mode",
+    "version": 1,
+    "documentation": "The mode that the auto defaults mode resolves to for a given environment. Specified by aws/client-customizations/defaults-modes.",
+    "tests": [
+        {
+            "id": "mobile",
+            "documentation": "On a mobile device the mode is mobile.",
+            "given": {
+                "mobile": true,
+                "environmentVariables": {
+                    "AWS_EXECUTION_ENV": "AWS_Lambda_java8",
+                    "AWS_REGION": "us-east-1"
+                },
+                "clientRegion": "us-east-1"
+            },
+            "expected": {
+                "mode": "mobile"
+            }
+        },
+        {
+            "id": "lambda-aws-region-matches",
+            "documentation": "In an AWS execution environment, AWS_REGION is the current region.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EXECUTION_ENV": "AWS_Lambda_java8",
+                    "AWS_REGION": "us-east-1"
+                },
+                "clientRegion": "us-east-1"
+            },
+            "expected": {
+                "mode": "in-region"
+            }
+        },
+        {
+            "id": "lambda-aws-default-region-differs",
+            "documentation": "In an AWS execution environment, AWS_DEFAULT_REGION is used when AWS_REGION is not set.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EXECUTION_ENV": "AWS_Lambda_java8",
+                    "AWS_DEFAULT_REGION": "us-west-2"
+                },
+                "clientRegion": "us-east-1"
+            },
+            "expected": {
+                "mode": "cross-region"
+            }
+        },
+        {
+            "id": "lambda-imds-region-differs",
+            "documentation": "In an AWS execution environment with no region variable, the region comes from IMDS.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EXECUTION_ENV": "AWS_Lambda_java8"
+                },
+                "clientRegion": "us-east-1",
+                "imds": {
+                    "region": "us-west-2"
+                }
+            },
+            "expected": {
+                "mode": "cross-region"
+            }
+        },
+        {
+            "id": "no-execution-environment-imds-region-matches",
+            "documentation": "Outside an AWS execution environment, the region variables are ignored and the region comes from IMDS.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_REGION": "us-east-1"
+                },
+                "clientRegion": "us-east-1",
+                "imds": {
+                    "region": "us-east-1"
+                }
+            },
+            "expected": {
+                "mode": "in-region"
+            }
+        },
+        {
+            "id": "imds-enabled-region-differs",
+            "documentation": "With IMDS enabled, a different IMDS region resolves cross-region.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EC2_METADATA_DISABLED": "false"
+                },
+                "clientRegion": "us-east-1",
+                "imds": {
+                    "region": "us-west-2"
+                }
+            },
+            "expected": {
+                "mode": "cross-region"
+            }
+        },
+        {
+            "id": "imds-connect-timeout",
+            "documentation": "When the IMDS query fails, the mode is standard.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EC2_METADATA_DISABLED": "false"
+                },
+                "clientRegion": "us-west-2",
+                "imds": {
+                    "error": "connect timeout"
+                }
+            },
+            "expected": {
+                "mode": "standard"
+            }
+        },
+        {
+            "id": "imds-disabled",
+            "documentation": "When IMDS is disabled, the mode is standard.",
+            "given": {
+                "mobile": false,
+                "environmentVariables": {
+                    "AWS_EC2_METADATA_DISABLED": "true"
+                },
+                "clientRegion": "us-west-2"
+            },
+            "expected": {
+                "mode": "standard"
+            }
+        }
+    ]
+}

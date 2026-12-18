@@ -1,0 +1,176 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 aws-chunked opt-out test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "awsChunkedDisabled": {
+                            "type": "boolean",
+                            "description": "Whether the caller has turned aws-chunked encoding off for S3 requests. Default false."
+                        },
+                        "scheme": {
+                            "enum": [
+                                "https",
+                                "http"
+                            ],
+                            "description": "The scheme of the request. Default https."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params",
+                        "payload"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name, other than Body. With no ChecksumAlgorithm or checksum member, Flexible Checksums calls for the client's default algorithm."
+                        },
+                        "payload": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "The payload of the request.",
+                            "required": [
+                                "body",
+                                "readableBeforeSend"
+                            ],
+                            "properties": {
+                                "body": {
+                                    "type": "string",
+                                    "description": "The payload, as the caller provides it. Its length is known to the client."
+                                },
+                                "readableBeforeSend": {
+                                    "type": "boolean",
+                                    "description": "Whether the client can read the payload before it sends the request (a seekable stream or a buffer). false for a stream that can be read only once."
+                                }
+                            }
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "awsChunked",
+                        "checksumLocation"
+                    ],
+                    "properties": {
+                        "awsChunked": {
+                            "type": "boolean",
+                            "description": "Whether the request uses aws-chunked encoding: Content-Encoding contains aws-chunked."
+                        },
+                        "checksumLocation": {
+                            "enum": [
+                                "header",
+                                "trailer",
+                                "none"
+                            ],
+                            "description": "Where the request checksum is sent. header: an x-amz-checksum-* header. trailer: an aws-chunked trailer named by x-amz-trailer. none: no x-amz-checksum-* header and no trailer."
+                        },
+                        "headers": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "description": "Headers the request has, with their values. Headers not listed are not checked."
+                        },
+                        "absentHeaders": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Headers the request does not have."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

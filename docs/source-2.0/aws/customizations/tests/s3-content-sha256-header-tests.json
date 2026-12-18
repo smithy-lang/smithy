@@ -1,0 +1,245 @@
+{
+    "$schema": "s3-content-sha256-header-tests.schema.json",
+    "suite": "s3-content-sha256-header",
+    "version": 1,
+    "documentation": "The x-amz-content-sha256 header of S3 requests signed with SigV4 or SigV4a in the Authorization header, and the payload hash of their canonical request. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "list-objects-v2-no-payload",
+            "documentation": "A ListObjectsV2 request, which has no payload, has the SHA-256 of the empty string.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "canonicalRequestPayloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "head-object-no-payload",
+            "documentation": "A HeadObject request, which has no payload, has the SHA-256 of the empty string.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "HeadObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "photos/cat.jpg"
+                }
+            },
+            "expected": {
+                "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "canonicalRequestPayloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "delete-object-no-payload",
+            "documentation": "A DeleteObject request, which has no payload, has the SHA-256 of the empty string.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "DeleteObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "photos/cat.jpg"
+                }
+            },
+            "expected": {
+                "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "canonicalRequestPayloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-empty-payload",
+            "documentation": "A PutObject request with an empty payload has the SHA-256 of the empty string.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "empty.txt"
+                },
+                "payload": ""
+            },
+            "expected": {
+                "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "canonicalRequestPayloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-signed-payload",
+            "documentation": "A PutObject request whose payload is signed has the lowercase hexadecimal SHA-256 of the payload.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3",
+                "canonicalRequestPayloadHash": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-bucket-tagging-xml-payload",
+            "documentation": "A PutBucketTagging request has the SHA-256 of its XML payload.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutBucketTagging",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "payload": "<Tagging xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><TagSet><Tag><Key>project</Key><Value>blue</Value></Tag></TagSet></Tagging>"
+            },
+            "expected": {
+                "contentSha256": "9e853ad62ebcfcb8dec1e369f4eb27e276249412a6c8cdbdfcb8c35e6a60eb6d",
+                "canonicalRequestPayloadHash": "9e853ad62ebcfcb8dec1e369f4eb27e276249412a6c8cdbdfcb8c35e6a60eb6d",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-unsigned-payload",
+            "documentation": "A PutObject request with an unsigned payload has UNSIGNED-PAYLOAD.",
+            "given": {
+                "region": "us-west-2",
+                "payloadSigning": "unsigned"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "UNSIGNED-PAYLOAD",
+                "canonicalRequestPayloadHash": "UNSIGNED-PAYLOAD",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-streaming-signed",
+            "documentation": "A PutObject request with signed aws-chunked chunks has STREAMING-AWS4-HMAC-SHA256-PAYLOAD.",
+            "given": {
+                "region": "us-west-2",
+                "payloadSigning": "streaming-signed"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD",
+                "canonicalRequestPayloadHash": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-streaming-signed-trailer",
+            "documentation": "A PutObject request with signed aws-chunked chunks and a trailing checksum has STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER.",
+            "given": {
+                "region": "us-west-2",
+                "payloadSigning": "streaming-signed-trailer"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER",
+                "canonicalRequestPayloadHash": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "put-object-streaming-unsigned-trailer",
+            "documentation": "A PutObject request with unsigned aws-chunked chunks and a trailing checksum has STREAMING-UNSIGNED-PAYLOAD-TRAILER.",
+            "given": {
+                "region": "us-west-2",
+                "payloadSigning": "streaming-unsigned-trailer"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-UNSIGNED-PAYLOAD-TRAILER",
+                "canonicalRequestPayloadHash": "STREAMING-UNSIGNED-PAYLOAD-TRAILER",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "sigv4a-list-objects-v2",
+            "documentation": "A ListObjectsV2 request to a multi-Region access point, signed with SigV4a, has the SHA-256 of the empty string.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "arn:aws:s3::123456789012:accesspoint/mfzwi23gnjvgw.mrap"
+                }
+            },
+            "expected": {
+                "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "canonicalRequestPayloadHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "headerSigned": true
+            }
+        },
+        {
+            "id": "sigv4a-put-object-signed-payload",
+            "documentation": "A PutObject request to a multi-Region access point, signed with SigV4a, has the SHA-256 of the payload.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "arn:aws:s3::123456789012:accesspoint/mfzwi23gnjvgw.mrap",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3",
+                "canonicalRequestPayloadHash": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3",
+                "headerSigned": true
+            }
+        }
+    ]
+}

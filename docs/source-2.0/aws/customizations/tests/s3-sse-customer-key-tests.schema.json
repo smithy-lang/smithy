@@ -1,0 +1,100 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 SSE-C key MD5 test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "optional": {
+                    "type": "boolean",
+                    "description": "true when the test checks behavior that a client MAY implement. A client that does not implement it skips the test. Default false."
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name. In a test marked optional, a key member holds the raw key bytes as text."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "headers"
+                    ],
+                    "properties": {
+                        "headers": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "description": "Headers the request has, with these values. Header names are case-insensitive. Headers not listed are not checked."
+                        },
+                        "absentHeaders": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Headers the request does not have. Header names are case-insensitive."
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

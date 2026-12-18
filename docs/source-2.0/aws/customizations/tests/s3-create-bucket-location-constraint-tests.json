@@ -1,0 +1,201 @@
+{
+    "$schema": "s3-create-bucket-location-constraint-tests.schema.json",
+    "suite": "s3-create-bucket-location-constraint",
+    "version": 1,
+    "documentation": "The location constraint a client sets on CreateBucket requests, by client Region and caller input. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "default-constraint",
+            "documentation": "Without a constraint, a client in us-west-2 sets LocationConstraint to us-west-2.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "us-west-2"
+                }
+            }
+        },
+        {
+            "id": "default-constraint-eu-west-1",
+            "documentation": "A client in eu-west-1 sets LocationConstraint to the Region name eu-west-1.",
+            "given": {
+                "region": "eu-west-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "eu-west-1"
+                }
+            }
+        },
+        {
+            "id": "default-constraint-other-partition",
+            "documentation": "A client in cn-north-1 sets LocationConstraint to cn-north-1.",
+            "given": {
+                "region": "cn-north-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "cn-north-1"
+                }
+            }
+        },
+        {
+            "id": "empty-configuration",
+            "documentation": "A CreateBucketConfiguration without LocationConstraint or Location gets the client's Region.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "CreateBucketConfiguration": {}
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "us-west-2"
+                }
+            }
+        },
+        {
+            "id": "no-constraint-us-east-1",
+            "documentation": "A client in us-east-1 sets no constraint.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": null
+            }
+        },
+        {
+            "id": "no-constraint-aws-global",
+            "documentation": "A client in aws-global sets no constraint.",
+            "given": {
+                "region": "aws-global"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": null
+            }
+        },
+        {
+            "id": "caller-constraint-kept",
+            "documentation": "A constraint that the caller set is sent unchanged, even when it differs from the client's Region.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "CreateBucketConfiguration": {
+                        "LocationConstraint": "eu-central-1"
+                    }
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "eu-central-1"
+                }
+            }
+        },
+        {
+            "id": "caller-constraint-kept-us-east-1",
+            "documentation": "A client in us-east-1 sends a constraint that the caller set unchanged.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "CreateBucketConfiguration": {
+                        "LocationConstraint": "us-west-2"
+                    }
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "us-west-2"
+                }
+            }
+        },
+        {
+            "id": "caller-eu-constraint-kept",
+            "documentation": "A caller's EU constraint is not replaced with the client's Region.",
+            "given": {
+                "region": "eu-west-1"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "CreateBucketConfiguration": {
+                        "LocationConstraint": "EU"
+                    }
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "LocationConstraint": "EU"
+                }
+            }
+        },
+        {
+            "id": "caller-location-kept",
+            "documentation": "A directory bucket's Location that the caller set gets no LocationConstraint.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket--usw2-az1--x-s3",
+                    "CreateBucketConfiguration": {
+                        "Location": {
+                            "Type": "AvailabilityZone",
+                            "Name": "usw2-az1"
+                        },
+                        "Bucket": {
+                            "DataRedundancy": "SingleAvailabilityZone",
+                            "Type": "Directory"
+                        }
+                    }
+                }
+            },
+            "expected": {
+                "createBucketConfiguration": {
+                    "Location": {
+                        "Type": "AvailabilityZone",
+                        "Name": "usw2-az1"
+                    },
+                    "Bucket": {
+                        "DataRedundancy": "SingleAvailabilityZone",
+                        "Type": "Directory"
+                    }
+                }
+            }
+        }
+    ]
+}

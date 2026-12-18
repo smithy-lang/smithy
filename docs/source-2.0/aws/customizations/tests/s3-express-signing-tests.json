@@ -1,0 +1,71 @@
+{
+    "$schema": "s3-express-signing-tests.schema.json",
+    "suite": "s3-express-signing",
+    "version": 1,
+    "documentation": "The endpoint and the session header of signed S3 data plane requests. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "session-auth",
+            "documentation": "S3 Express session signing.",
+            "given": {
+                "bucket": "test--use1-az2--x-s3",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": false
+            },
+            "expected": {
+                "host": "test--use1-az2--x-s3.s3express-use1-az2.us-east-1.amazonaws.com",
+                "headersPresent": [
+                    "x-amz-s3session-token"
+                ],
+                "headersAbsent": [
+                    "x-amz-security-token"
+                ]
+            }
+        },
+        {
+            "id": "session-auth-disabled",
+            "documentation": "The request goes to S3 Express, but with regular SigV4 signing.",
+            "given": {
+                "bucket": "test--use1-az2--x-s3",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": true
+            },
+            "expected": {
+                "host": "test--use1-az2--x-s3.s3express-use1-az2.us-east-1.amazonaws.com",
+                "headersAbsent": [
+                    "x-amz-s3session-token"
+                ]
+            }
+        },
+        {
+            "id": "regular-bucket",
+            "documentation": "A regular S3 bucket.",
+            "given": {
+                "bucket": "test",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": false
+            },
+            "expected": {
+                "host": "test.s3.us-east-1.amazonaws.com",
+                "headersAbsent": [
+                    "x-amz-s3session-token"
+                ]
+            }
+        },
+        {
+            "id": "regular-bucket-session-auth-disabled",
+            "documentation": "A regular S3 bucket, with session auth disabled.",
+            "given": {
+                "bucket": "test",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": true
+            },
+            "expected": {
+                "host": "test.s3.us-east-1.amazonaws.com",
+                "headersAbsent": [
+                    "x-amz-s3session-token"
+                ]
+            }
+        }
+    ]
+}

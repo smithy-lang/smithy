@@ -1,0 +1,204 @@
+{
+    "$schema": "s3-sse-customer-key-tests.schema.json",
+    "suite": "s3-sse-customer-key",
+    "version": 1,
+    "documentation": "The SSE-C key and key MD5 headers a client sends for SSECustomerKey and CopySourceSSECustomerKey. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "put-object-computes-md5",
+            "documentation": "The MD5 header is the MD5 of the decoded key, and the encoded key is sent unchanged.",
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/january.pdf",
+                    "SSECustomerAlgorithm": "AES256",
+                    "SSECustomerKey": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-server-side-encryption-customer-key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "x-amz-server-side-encryption-customer-key-MD5": "hRasmdxgYDKV3nvbahU1MA=="
+                }
+            }
+        },
+        {
+            "id": "get-object-computes-md5",
+            "documentation": "GetObject gets the computed MD5 header like PutObject.",
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/january.pdf",
+                    "SSECustomerAlgorithm": "AES256",
+                    "SSECustomerKey": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-server-side-encryption-customer-key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "x-amz-server-side-encryption-customer-key-MD5": "hRasmdxgYDKV3nvbahU1MA=="
+                }
+            }
+        },
+        {
+            "id": "caller-md5-kept",
+            "documentation": "An MD5 that the caller set is sent unchanged, even when it is not the MD5 of the key.",
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/january.pdf",
+                    "SSECustomerAlgorithm": "AES256",
+                    "SSECustomerKey": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "SSECustomerKeyMD5": "dT1y7SEiqn6YCJ3QeqwoIw=="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-server-side-encryption-customer-key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "x-amz-server-side-encryption-customer-key-MD5": "dT1y7SEiqn6YCJ3QeqwoIw=="
+                }
+            }
+        },
+        {
+            "id": "no-key-no-md5",
+            "documentation": "A request without SSECustomerKey gets no key or MD5 header.",
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/january.pdf"
+                }
+            },
+            "expected": {
+                "headers": {},
+                "absentHeaders": [
+                    "x-amz-server-side-encryption-customer-key",
+                    "x-amz-server-side-encryption-customer-key-MD5"
+                ]
+            }
+        },
+        {
+            "id": "copy-source-computes-md5",
+            "documentation": "The copy source MD5 header is the MD5 of the decoded copy source key, and no destination MD5 is added.",
+            "input": {
+                "operation": "CopyObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/copy.pdf",
+                    "CopySource": "amzn-s3-demo-source-bucket/reports/january.pdf",
+                    "CopySourceSSECustomerAlgorithm": "AES256",
+                    "CopySourceSSECustomerKey": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-copy-source-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-copy-source-server-side-encryption-customer-key": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=",
+                    "x-amz-copy-source-server-side-encryption-customer-key-MD5": "dT1y7SEiqn6YCJ3QeqwoIw=="
+                },
+                "absentHeaders": [
+                    "x-amz-server-side-encryption-customer-key-MD5"
+                ]
+            }
+        },
+        {
+            "id": "copy-source-and-destination-keys",
+            "documentation": "Each MD5 header is computed from its own key when the source and destination keys differ.",
+            "input": {
+                "operation": "UploadPartCopy",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/copy.pdf",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "CopySource": "amzn-s3-demo-source-bucket/reports/january.pdf",
+                    "SSECustomerAlgorithm": "AES256",
+                    "SSECustomerKey": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "CopySourceSSECustomerAlgorithm": "AES256",
+                    "CopySourceSSECustomerKey": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-server-side-encryption-customer-key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "x-amz-server-side-encryption-customer-key-MD5": "hRasmdxgYDKV3nvbahU1MA==",
+                    "x-amz-copy-source-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-copy-source-server-side-encryption-customer-key": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=",
+                    "x-amz-copy-source-server-side-encryption-customer-key-MD5": "dT1y7SEiqn6YCJ3QeqwoIw=="
+                }
+            }
+        },
+        {
+            "id": "copy-source-caller-md5-kept",
+            "documentation": "A copy source MD5 that the caller set is sent unchanged.",
+            "input": {
+                "operation": "CopyObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/copy.pdf",
+                    "CopySource": "amzn-s3-demo-source-bucket/reports/january.pdf",
+                    "CopySourceSSECustomerAlgorithm": "AES256",
+                    "CopySourceSSECustomerKey": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=",
+                    "CopySourceSSECustomerKeyMD5": "hRasmdxgYDKV3nvbahU1MA=="
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-copy-source-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-copy-source-server-side-encryption-customer-key": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=",
+                    "x-amz-copy-source-server-side-encryption-customer-key-MD5": "hRasmdxgYDKV3nvbahU1MA=="
+                }
+            }
+        },
+        {
+            "id": "raw-key-encoded",
+            "documentation": "A client that accepts raw key bytes base64-encodes a 32-byte key that is not already encoded.",
+            "optional": true,
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/january.pdf",
+                    "SSECustomerAlgorithm": "AES256",
+                    "SSECustomerKey": "0123456789abcdef0123456789abcdef"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-server-side-encryption-customer-key": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+                    "x-amz-server-side-encryption-customer-key-MD5": "hRasmdxgYDKV3nvbahU1MA=="
+                }
+            }
+        },
+        {
+            "id": "raw-copy-source-key-encoded",
+            "documentation": "A client that accepts raw key bytes base64-encodes a raw copy source key.",
+            "optional": true,
+            "input": {
+                "operation": "CopyObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "reports/copy.pdf",
+                    "CopySource": "amzn-s3-demo-source-bucket/reports/january.pdf",
+                    "CopySourceSSECustomerAlgorithm": "AES256",
+                    "CopySourceSSECustomerKey": "fedcba9876543210fedcba9876543210"
+                }
+            },
+            "expected": {
+                "headers": {
+                    "x-amz-copy-source-server-side-encryption-customer-algorithm": "AES256",
+                    "x-amz-copy-source-server-side-encryption-customer-key": "ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=",
+                    "x-amz-copy-source-server-side-encryption-customer-key-MD5": "dT1y7SEiqn6YCJ3QeqwoIw=="
+                }
+            }
+        }
+    ]
+}

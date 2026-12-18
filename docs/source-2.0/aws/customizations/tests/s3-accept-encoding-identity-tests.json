@@ -1,0 +1,294 @@
+{
+    "$schema": "s3-accept-encoding-identity-tests.schema.json",
+    "suite": "s3-accept-encoding-identity",
+    "version": 1,
+    "documentation": "S3 responses for objects stored with Content-Encoding gzip: the client returns and validates the stored bytes, and a client whose HTTP stack decodes responses sends Accept-Encoding identity. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "get-object-gzip-returned-as-stored",
+            "documentation": "A GetObject body stored with Content-Encoding gzip is returned as the stored bytes.",
+            "given": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt"
+                },
+                "httpStackDecodes": false
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9"
+                    },
+                    "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+                }
+            },
+            "expected": {
+                "outcome": "success",
+                "output": {
+                    "ContentEncoding": "gzip",
+                    "ContentLength": 91
+                },
+                "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+            }
+        },
+        {
+            "id": "get-object-gzip-decoding-stack",
+            "documentation": "A client whose HTTP stack decodes responses sends Accept-Encoding identity and returns the stored bytes.",
+            "given": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt"
+                },
+                "httpStackDecodes": true
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9"
+                    },
+                    "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+                }
+            },
+            "expected": {
+                "acceptEncoding": "identity",
+                "outcome": "success",
+                "output": {
+                    "ContentEncoding": "gzip",
+                    "ContentLength": 91
+                },
+                "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+            }
+        },
+        {
+            "id": "get-object-gzip-checksum-of-stored-bytes",
+            "documentation": "The checksum of a gzip object is validated over the stored bytes.",
+            "given": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt",
+                    "ChecksumMode": "ENABLED"
+                },
+                "httpStackDecodes": false
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9",
+                        "x-amz-checksum-crc32": "e/XZow==",
+                        "x-amz-checksum-type": "FULL_OBJECT"
+                    },
+                    "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+                }
+            },
+            "expected": {
+                "outcome": "success",
+                "output": {
+                    "ContentEncoding": "gzip",
+                    "ContentLength": 91
+                },
+                "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+            }
+        },
+        {
+            "id": "get-object-gzip-checksum-of-decoded-bytes",
+            "documentation": "A checksum that matches only the decoded bytes fails validation, because the client does not decode the body.",
+            "given": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt",
+                    "ChecksumMode": "ENABLED"
+                },
+                "httpStackDecodes": false
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9",
+                        "x-amz-checksum-crc32": "bPzX1Q==",
+                        "x-amz-checksum-type": "FULL_OBJECT"
+                    },
+                    "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+                }
+            },
+            "expected": {
+                "outcome": "checksum-mismatch"
+            }
+        },
+        {
+            "id": "get-object-gzip-checksum-decoding-stack",
+            "documentation": "A client whose HTTP stack decodes responses validates the checksum of a gzip object over the stored bytes.",
+            "given": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt",
+                    "ChecksumMode": "ENABLED"
+                },
+                "httpStackDecodes": true
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9",
+                        "x-amz-checksum-crc32": "e/XZow==",
+                        "x-amz-checksum-type": "FULL_OBJECT"
+                    },
+                    "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+                }
+            },
+            "expected": {
+                "acceptEncoding": "identity",
+                "outcome": "success",
+                "output": {
+                    "ContentEncoding": "gzip",
+                    "ContentLength": 91
+                },
+                "bodyBase64": "H4sIAAAAAAAC//NIzcnJV0grys9VcMxNrMrPUwg21lMIycgsVshPykpNLlEAsopL8otSUxTKM0syFJzz80pS80p0XfOS81My89KtFNKrMgv0uADV1/xsSQAAAA=="
+            }
+        },
+        {
+            "id": "head-object-gzip",
+            "documentation": "A HeadObject response for a gzip object keeps its Content-Encoding and the stored Content-Length.",
+            "given": {
+                "operation": "HeadObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt"
+                },
+                "httpStackDecodes": true
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Encoding": "gzip",
+                        "Content-Length": "91",
+                        "Content-Type": "text/plain",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"bcecca82848d22b1c9c10575a931fd45\"",
+                        "Last-Modified": "Tue, 15 Dec 2026 18:30:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9"
+                    }
+                }
+            },
+            "expected": {
+                "acceptEncoding": "identity",
+                "outcome": "success",
+                "output": {
+                    "ContentEncoding": "gzip",
+                    "ContentLength": 91
+                }
+            }
+        },
+        {
+            "id": "put-object-decoding-stack",
+            "documentation": "A client whose HTTP stack decodes responses sends Accept-Encoding identity on PutObject.",
+            "given": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "greeting.txt",
+                    "Body": "hello world"
+                },
+                "httpStackDecodes": true
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Length": "0",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "ETag": "\"5eb63bbbe01eeed093cb22bb8f5acdc3\"",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9"
+                    },
+                    "body": ""
+                }
+            },
+            "expected": {
+                "acceptEncoding": "identity",
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "list-objects-v2-decoding-stack",
+            "documentation": "A client whose HTTP stack decodes responses sends Accept-Encoding identity on ListObjectsV2.",
+            "given": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket"
+                },
+                "httpStackDecodes": true
+            },
+            "input": {
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml",
+                        "Date": "Wed, 16 Dec 2026 20:00:00 GMT",
+                        "Server": "AmazonS3",
+                        "x-amz-id-2": "eftixk72aD6Ap51TnqcoF8eFidJG9Z/2mkiDFu8yU9AS1ed4OpIszj7UDNEHGran",
+                        "x-amz-request-id": "4442587FB7D0A2F9"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix></Prefix><KeyCount>0</KeyCount><MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated></ListBucketResult>"
+                }
+            },
+            "expected": {
+                "acceptEncoding": "identity",
+                "outcome": "success"
+            }
+        }
+    ]
+}

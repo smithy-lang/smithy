@@ -1,0 +1,207 @@
+{
+    "$schema": "route53-id-prefix-stripping-tests.schema.json",
+    "suite": "route53-id-prefix-stripping",
+    "version": 1,
+    "documentation": "Which Route 53 input members lose their /hostedzone/, /change/ or /delegationset/ prefix. Specified by aws/customizations/route53-customizations.",
+    "tests": [
+        {
+            "id": "hosted-zone-prefix-in-label",
+            "documentation": "The /hostedzone/ prefix is removed from an @httpLabel member that targets ResourceId.",
+            "given": {
+                "operation": "ListResourceRecordSets"
+            },
+            "input": {
+                "params": {
+                    "HostedZoneId": "/hostedzone/IDOFMYHOSTEDZONE"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone/IDOFMYHOSTEDZONE/rrset"
+                }
+            }
+        },
+        {
+            "id": "change-prefix-in-label",
+            "documentation": "The /change/ prefix is removed from an @httpLabel member that targets ChangeId.",
+            "given": {
+                "operation": "GetChange"
+            },
+            "input": {
+                "params": {
+                    "Id": "/change/SOMECHANGEID"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/change/SOMECHANGEID"
+                }
+            }
+        },
+        {
+            "id": "delegation-set-prefix-in-label",
+            "documentation": "The /delegationset/ prefix is removed from an @httpLabel member.",
+            "given": {
+                "operation": "GetReusableDelegationSet"
+            },
+            "input": {
+                "params": {
+                    "Id": "/delegationset/DELEGATIONSETID"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/delegationset/DELEGATIONSETID"
+                }
+            }
+        },
+        {
+            "id": "id-returned-by-the-service",
+            "documentation": "A hosted zone ID as CreateHostedZone returns it is sent without its prefix.",
+            "given": {
+                "operation": "GetHostedZone"
+            },
+            "input": {
+                "params": {
+                    "Id": "/hostedzone/Z1PA6795UKMFR9"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone/Z1PA6795UKMFR9"
+                }
+            }
+        },
+        {
+            "id": "prefix-without-leading-slash",
+            "documentation": "The leading / of the prefix is optional.",
+            "given": {
+                "operation": "GetHostedZone"
+            },
+            "input": {
+                "params": {
+                    "Id": "hostedzone/Z1PA6795UKMFR9"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone/Z1PA6795UKMFR9"
+                }
+            }
+        },
+        {
+            "id": "id-without-prefix",
+            "documentation": "An ID without a prefix is sent unchanged.",
+            "given": {
+                "operation": "ListResourceRecordSets"
+            },
+            "input": {
+                "params": {
+                    "HostedZoneId": "Z0441723226OZ66S5ZCNZ"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone/Z0441723226OZ66S5ZCNZ/rrset"
+                }
+            }
+        },
+        {
+            "id": "every-label-member",
+            "documentation": "Every member of the input that targets ResourceId loses its prefix, not only the first.",
+            "given": {
+                "operation": "GetHostedZoneChangeBatch"
+            },
+            "input": {
+                "params": {
+                    "HostedZoneId": "/hostedzone/Z1PA6795UKMFR9",
+                    "ChangeId": "/change/C1PA6795UKMFR9"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone/Z1PA6795UKMFR9/changebatches/C1PA6795UKMFR9"
+                }
+            }
+        },
+        {
+            "id": "prefix-in-query-member",
+            "documentation": "The prefix is removed from an @httpQuery member.",
+            "given": {
+                "operation": "ListHostedZones"
+            },
+            "input": {
+                "params": {
+                    "DelegationSetId": "/delegationset/NZ8X2CISAMPLE"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "GET",
+                    "path": "/2013-04-01/hostedzone",
+                    "query": {
+                        "delegationsetid": "NZ8X2CISAMPLE"
+                    }
+                }
+            }
+        },
+        {
+            "id": "prefix-in-body-member",
+            "documentation": "The prefix is removed from a member serialized in the request body.",
+            "given": {
+                "operation": "CreateHostedZone"
+            },
+            "input": {
+                "params": {
+                    "Name": "example.com",
+                    "CallerReference": "myUniqueIdentifier",
+                    "HostedZoneConfig": {
+                        "Comment": "This is my first hosted zone."
+                    },
+                    "DelegationSetId": "/delegationset/NZ8X2CISAMPLE"
+                }
+            },
+            "expected": {
+                "request": {
+                    "method": "POST",
+                    "path": "/2013-04-01/hostedzone",
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CreateHostedZoneRequest xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n   <Name>example.com</Name>\n   <CallerReference>myUniqueIdentifier</CallerReference>\n   <HostedZoneConfig>\n      <Comment>This is my first hosted zone.</Comment>\n   </HostedZoneConfig>\n   <DelegationSetId>NZ8X2CISAMPLE</DelegationSetId>\n</CreateHostedZoneRequest>",
+                    "bodyMediaType": "application/xml"
+                }
+            }
+        },
+        {
+            "id": "response-ids-keep-their-prefix",
+            "documentation": "IDs in a response are returned as the service sends them.",
+            "given": {
+                "operation": "CreateHostedZone"
+            },
+            "input": {
+                "response": {
+                    "statusCode": 201,
+                    "headers": {
+                        "Content-Type": "text/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CreateHostedZoneResponse xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\">\n   <HostedZone>\n      <Id>/hostedzone/Z1D633PJN98FT9</Id>\n      <Name>example.com.</Name>\n      <VPC>\n         <VPCId>vpc-1a2b3c4d</VPCId>\n         <VPCRegion>us-east-2</VPCRegion>\n      </VPC>\n      <CallerReference>myUniqueIdentifier</CallerReference>\n      <Config>\n         <Comment>This is my first hosted zone.</Comment>\n         <PrivateZone>true</PrivateZone>\n      </Config>\n      <ResourceRecordSetCount>2</ResourceRecordSetCount>\n   </HostedZone>\n   <ChangeInfo>\n      <Id>/change/C1PA6795UKMFR9</Id>\n      <Status>PENDING</Status>\n      <SubmittedAt>2017-03-15T01:36:41.958Z</SubmittedAt>\n   </ChangeInfo>\n</CreateHostedZoneResponse>"
+                }
+            },
+            "expected": {
+                "output": {
+                    "HostedZone": {
+                        "Id": "/hostedzone/Z1D633PJN98FT9"
+                    },
+                    "ChangeInfo": {
+                        "Id": "/change/C1PA6795UKMFR9"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,159 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "DynamoDB Streams CRC32 test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "optional": {
+                    "type": "boolean",
+                    "description": "Whether the test covers behavior that the client MAY implement. A client that does not validate the x-amz-crc32 header of DynamoDB Streams responses, or does not offer the option the test uses, skips the test. Default false."
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The DynamoDB Streams operation."
+                        },
+                        "maxAttempts": {
+                            "type": "integer",
+                            "description": "The maximum number of attempts of the retry strategy. Default 3."
+                        },
+                        "compressedResponses": {
+                            "type": "boolean",
+                            "description": "Whether the caller has enabled compressed responses. Default false."
+                        },
+                        "validationDisabled": {
+                            "type": "boolean",
+                            "description": "Whether the caller has disabled the CRC32 validation. Default false."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "responses"
+                    ],
+                    "properties": {
+                        "responses": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/response"
+                            },
+                            "description": "The response to each attempt, in order."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "attempts",
+                        "outcome"
+                    ],
+                    "properties": {
+                        "attempts": {
+                            "type": "integer",
+                            "description": "The number of attempts the client makes."
+                        },
+                        "outcome": {
+                            "enum": [
+                                "success",
+                                "checksum-mismatch"
+                            ],
+                            "description": "success: the operation returns its output. checksum-mismatch: the operation fails with the client-side CRC32 mismatch error."
+                        },
+                        "requestHeaders": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "description": "Headers that every request has."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

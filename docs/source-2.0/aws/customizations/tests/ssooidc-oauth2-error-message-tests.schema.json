@@ -1,0 +1,124 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "SSO OIDC OAuth error message test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The SSO OIDC operation."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "response"
+                    ],
+                    "properties": {
+                        "response": {
+                            "$ref": "#/$defs/response",
+                            "description": "The error response to the operation."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "errorCode"
+                    ],
+                    "properties": {
+                        "errorCode": {
+                            "type": "string",
+                            "description": "The modeled error the response deserializes to."
+                        },
+                        "message": {
+                            "type": "string",
+                            "description": "The message of the error. Absent when the response has no error_description; the suite does not constrain the message then."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                }
+            }
+        }
+    }
+}

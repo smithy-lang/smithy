@@ -1,0 +1,83 @@
+{
+    "$schema": "defaults-mode-configuration-tests.schema.json",
+    "suite": "defaults-mode-configuration",
+    "version": 1,
+    "documentation": "Which defaults mode is resolved from client configuration, the AWS_DEFAULTS_MODE environment variable and the defaults_mode config file property. Specified by aws/client-customizations/defaults-modes.",
+    "tests": [
+        {
+            "id": "client-configuration-first",
+            "documentation": "Client configuration takes precedence over the environment variable and the config file.",
+            "given": {
+                "clientConfiguration": "standard",
+                "environmentVariables": {
+                    "AWS_DEFAULTS_MODE": "in-region"
+                },
+                "configFile": {
+                    "defaults_mode": "mobile"
+                }
+            },
+            "expected": {
+                "mode": "standard"
+            }
+        },
+        {
+            "id": "environment-variable-second",
+            "documentation": "The environment variable takes precedence over the config file.",
+            "given": {
+                "environmentVariables": {
+                    "AWS_DEFAULTS_MODE": "in-region"
+                },
+                "configFile": {
+                    "defaults_mode": "cross-region"
+                }
+            },
+            "expected": {
+                "mode": "in-region"
+            }
+        },
+        {
+            "id": "config-file-last",
+            "documentation": "The config file is used when nothing else sets the mode.",
+            "given": {
+                "configFile": {
+                    "defaults_mode": "cross-region"
+                }
+            },
+            "expected": {
+                "mode": "cross-region"
+            }
+        },
+        {
+            "id": "case-insensitive",
+            "documentation": "Mode values are case insensitive.",
+            "given": {
+                "configFile": {
+                    "defaults_mode": "StAnDArD"
+                }
+            },
+            "expected": {
+                "mode": "standard"
+            }
+        },
+        {
+            "id": "unsupported-value",
+            "documentation": "An unsupported mode is a configuration error.",
+            "given": {
+                "configFile": {
+                    "defaults_mode": "random"
+                }
+            },
+            "expected": {
+                "error": true
+            }
+        },
+        {
+            "id": "unset",
+            "documentation": "The mode is standard when nothing sets it.",
+            "given": {},
+            "expected": {
+                "mode": "standard"
+            }
+        }
+    ]
+}

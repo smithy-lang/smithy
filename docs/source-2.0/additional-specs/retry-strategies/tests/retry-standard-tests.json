@@ -1,0 +1,691 @@
+{
+  "$schema": "retry-standard-tests.schema.json",
+  "suite": "retry-standard",
+  "version": 1,
+  "documentation": "Retry behavior of the standard retry mode for a sequence of responses to one client: retry decisions, delays, the retry quota and long-polling backoff. A response whose outcome is not retry_request ends that operation invocation, and the next response starts a new invocation on the same client, sharing its retry quota. Specified by additional-specs/retry-strategies/index.",
+  "tests": [
+    {
+      "id": "retry-eventually-succeeds",
+      "documentation": "A request that fails twice with a 500 status code and then succeeds is retried, and the retry quota is refunded on success.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 472,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 486
+          }
+        }
+      ]
+    },
+    {
+      "id": "max-attempts-reached",
+      "documentation": "A request that fails three times with a 502 status code stops at the default of 3 attempts.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 502
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 502
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 472,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 502
+          },
+          "expected": {
+            "outcome": "max_attempts_exceeded",
+            "retry_quota": 472
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-quota-reached-after-single-retry",
+      "documentation": "A retry quota of 14 tokens allows one retry and then stops.",
+      "given": {
+        "initial_retry_tokens": 14,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 0,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_quota_exceeded",
+            "retry_quota": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-retry-when-retry-quota-is-zero",
+      "documentation": "A retry quota of 0 tokens allows no retry.",
+      "given": {
+        "initial_retry_tokens": 0,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_quota_exceeded",
+            "retry_quota": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "exponential-backoff-timing",
+      "documentation": "With 5 attempts, the delay doubles from 0.05 seconds on each retry.",
+      "given": {
+        "max_attempts": 5,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 472,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 458,
+            "delay": 0.2
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 444,
+            "delay": 0.4
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "max_attempts_exceeded",
+            "retry_quota": 444
+          }
+        }
+      ]
+    },
+    {
+      "id": "max-backoff-time",
+      "documentation": "With a maximum backoff of 0.2 seconds, the delay stops growing at 0.2 seconds.",
+      "given": {
+        "max_attempts": 5,
+        "exponential_base": 1,
+        "max_backoff_time": 0.2
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 472,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 458,
+            "delay": 0.2
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 444,
+            "delay": 0.2
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "max_attempts_exceeded",
+            "retry_quota": 444
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-stops-after-retry-quota-exhaustion",
+      "documentation": "A retry quota of 20 tokens allows one retry and stops at the second failure.",
+      "given": {
+        "max_attempts": 5,
+        "initial_retry_tokens": 20,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 6,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 502
+          },
+          "expected": {
+            "outcome": "retry_quota_exceeded",
+            "retry_quota": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-quota-recovery-after-successful-responses",
+      "documentation": "Successful responses return the tokens of the last retry, so a later retry can proceed.",
+      "given": {
+        "max_attempts": 5,
+        "initial_retry_tokens": 30,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 16,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 502
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 2,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 16
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 2,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "throttling-error-cost-and-backoff",
+      "documentation": "A throttling error costs 5 tokens and uses a base delay of 1 second.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 400,
+            "error_code": "Throttling"
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 495,
+            "delay": 1
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "unmodeled-429-is-a-throttling-error",
+      "documentation": "A 429 response without an error code is a throttling error: the retry costs 5 tokens and the backoff uses the 1 second base delay.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 429
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 495,
+            "delay": 1
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "unmodeled-429-with-unknown-error-code-is-a-throttling-error",
+      "documentation": "A 429 response whose error code is not in any list and whose error is not modeled is a throttling error.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 429,
+            "error_code": "SomeUnmodeledError"
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 495,
+            "delay": 1
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "modeled-429-that-is-not-retryable-is-not-retried",
+      "documentation": "A 429 response whose error is a modeled error that is not retryable is not retried.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 429,
+            "error_code": "ConcurrentResourcesLimitExceededException",
+            "modeled": true
+          },
+          "expected": {
+            "outcome": "fail_request",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-polling-backoff-after-transient-error-when-quota-empty",
+      "documentation": "A long-polling operation backs off after a transient error even when the retry quota is empty.",
+      "given": {
+        "service": "sqs",
+        "long_polling": true,
+        "initial_retry_tokens": 0,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_quota_exceeded",
+            "retry_quota": 0,
+            "delay": 0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-polling-backoff-after-throttling-error-when-quota-empty",
+      "documentation": "A long-polling operation backs off after a throttling error even when the retry quota is empty.",
+      "given": {
+        "service": "sqs",
+        "long_polling": true,
+        "initial_retry_tokens": 0,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 400,
+            "error_code": "Throttling"
+          },
+          "expected": {
+            "outcome": "retry_quota_exceeded",
+            "retry_quota": 0,
+            "delay": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-polling-max-attempts-exceeded-no-delay",
+      "documentation": "A long-polling operation returns without a delay when it reaches the maximum attempts.",
+      "given": {
+        "service": "sqs",
+        "long_polling": true,
+        "max_attempts": 2,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "max_attempts_exceeded"
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-polling-success-no-delay",
+      "documentation": "A long-polling operation returns without a delay when it succeeds.",
+      "given": {
+        "service": "sqs",
+        "long_polling": true,
+        "max_attempts": 2,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success"
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-polling-non-retryable-error-no-delay",
+      "documentation": "A long-polling operation returns without a delay on an error that is not retryable.",
+      "given": {
+        "service": "sqs",
+        "long_polling": true,
+        "max_attempts": 2,
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 404
+          },
+          "expected": {
+            "outcome": "fail_request"
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-after-header-honored",
+      "documentation": "An x-amz-retry-after header of 1500 milliseconds sets the delay to 1.5 seconds.",
+      "given": {},
+      "responses": [
+        {
+          "response": {
+            "status_code": 500,
+            "headers": {
+              "x-amz-retry-after": "1500"
+            }
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 1.5
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-after-header-minimum-is-backoff",
+      "documentation": "An x-amz-retry-after header below the exponential backoff delay is raised to that delay.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500,
+            "headers": {
+              "x-amz-retry-after": "0"
+            }
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-after-header-maximum-is-backoff-plus-five-seconds",
+      "documentation": "An x-amz-retry-after header above the exponential backoff delay plus 5 seconds is lowered to that sum.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500,
+            "headers": {
+              "x-amz-retry-after": "10000"
+            }
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 5.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-after-header-invalid-falls-back",
+      "documentation": "An x-amz-retry-after header that is not an integer is ignored, and the exponential backoff delay is used.",
+      "given": {
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500,
+            "headers": {
+              "x-amz-retry-after": "invalid"
+            }
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 200
+          },
+          "expected": {
+            "outcome": "success",
+            "retry_quota": 500
+          }
+        }
+      ]
+    }
+  ]
+}

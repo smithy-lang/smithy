@@ -1,0 +1,272 @@
+{
+    "$schema": "dynamodb-crc32-tests.schema.json",
+    "suite": "dynamodb-crc32",
+    "version": 1,
+    "documentation": "How a client validates the x-amz-crc32 header of DynamoDB responses. Specified by aws/customizations/dynamodb-customizations.",
+    "tests": [
+        {
+            "id": "matching-crc32",
+            "documentation": "A body whose CRC32 matches the header is accepted.",
+            "given": {
+                "operation": "PutItem"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "matching-crc32-large-body",
+            "documentation": "A CreateTable response whose CRC32 matches the header is accepted.",
+            "given": {
+                "operation": "CreateTable"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{\"TableDescription\":{\"AttributeDefinitions\":[{\"AttributeName\":\"title\",\"AttributeType\":\"S\"},{\"AttributeName\":\"year\",\"AttributeType\":\"N\"}],\"CreationDateTime\":1.615218678973E9,\"ItemCount\":0,\"KeySchema\":[{\"AttributeName\":\"year\",\"KeyType\":\"HASH\"},{\"AttributeName\":\"title\",\"KeyType\":\"RANGE\"}],\"ProvisionedThroughput\":{\"NumberOfDecreasesToday\":0,\"ReadCapacityUnits\":10,\"WriteCapacityUnits\":10},\"TableArn\":\"arn:aws:dynamodb:us-east-1:123456789012:table/Movies-5\",\"TableId\":\"b08c406a-7dbc-4f7d-b7c6-672a43ec21cd\",\"TableName\":\"Movies-5\",\"TableSizeBytes\":0,\"TableStatus\":\"CREATING\"}}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "mismatch-until-attempts-run-out",
+            "documentation": "A mismatch is retried, and the error is returned when no attempts remain.",
+            "given": {
+                "operation": "PutItem",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 3,
+                "outcome": "checksum-mismatch"
+            }
+        },
+        {
+            "id": "mismatch-then-match",
+            "documentation": "A request that fails the CRC32 check succeeds on the next attempt.",
+            "given": {
+                "operation": "PutItem",
+                "maxAttempts": 3
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{}"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 2,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "no-crc32-header",
+            "documentation": "A response without x-amz-crc32 is not validated.",
+            "given": {
+                "operation": "PutItem"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "unparsable-crc32-header",
+            "documentation": "A header value that is not an unsigned 32-bit integer is not validated.",
+            "given": {
+                "operation": "PutItem"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "not-a-number"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "crc32-of-compressed-body",
+            "documentation": "The CRC32 of a gzip-encoded body is computed over the bytes as received.",
+            "given": {
+                "operation": "PutItem",
+                "compressedResponses": true
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "Content-Encoding": "gzip",
+                            "x-amz-crc32": "3023995622"
+                        },
+                        "bodyBase64": "H4sIAAAAAAAA/6tWCi4pysxL903NTUotUrJSSsvPV6oFADEDxbUWAAAA"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "crc32-of-decoded-body-is-a-mismatch",
+            "documentation": "The CRC32 of the decoded body does not match a gzip-encoded response.",
+            "given": {
+                "operation": "PutItem",
+                "compressedResponses": true,
+                "maxAttempts": 1
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "Content-Encoding": "gzip",
+                            "x-amz-crc32": "3049587505"
+                        },
+                        "bodyBase64": "H4sIAAAAAAAA/6tWCi4pysxL903NTUotUrJSSsvPV6oFADEDxbUWAAAA"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch"
+            }
+        },
+        {
+            "id": "validation-disabled",
+            "documentation": "With validation disabled, a mismatch is not an error.",
+            "given": {
+                "operation": "PutItem",
+                "validationDisabled": true
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "901392492"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "identity-accept-encoding",
+            "documentation": "Without compressed responses enabled, requests have Accept-Encoding: identity.",
+            "given": {
+                "operation": "PutItem"
+            },
+            "input": {
+                "responses": [
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.0",
+                            "x-amz-crc32": "2745614147"
+                        },
+                        "body": "{}"
+                    }
+                ]
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success",
+                "requestHeaders": {
+                    "Accept-Encoding": "identity"
+                }
+            }
+        }
+    ]
+}

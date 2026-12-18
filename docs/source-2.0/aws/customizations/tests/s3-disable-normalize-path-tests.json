@@ -1,0 +1,225 @@
+{
+    "$schema": "s3-disable-normalize-path-tests.schema.json",
+    "suite": "s3-disable-normalize-path",
+    "version": 1,
+    "documentation": "Canonical URIs of S3 SigV4 and SigV4a signatures for object keys with dot segments, repeated slashes, leading slashes and percent-encoded characters. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "plain-key",
+            "documentation": "A key without dot segments or repeated slashes is the canonical URI as sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "photos/2026/cat.jpg"
+                }
+            },
+            "expected": {
+                "path": "/photos/2026/cat.jpg",
+                "canonicalUri": "/photos/2026/cat.jpg"
+            }
+        },
+        {
+            "id": "dot-dot-segment",
+            "documentation": "A .. segment in the key is kept in the path and the canonical URI.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "x/../y"
+                }
+            },
+            "expected": {
+                "path": "/x/../y",
+                "canonicalUri": "/x/../y"
+            }
+        },
+        {
+            "id": "dot-segment",
+            "documentation": "A . segment in the key is kept in the path and the canonical URI.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "a/./b"
+                }
+            },
+            "expected": {
+                "path": "/a/./b",
+                "canonicalUri": "/a/./b"
+            }
+        },
+        {
+            "id": "leading-dot-dot-segment",
+            "documentation": "A .. segment at the start of the key is kept.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "../a"
+                }
+            },
+            "expected": {
+                "path": "/../a",
+                "canonicalUri": "/../a"
+            }
+        },
+        {
+            "id": "leading-slash",
+            "documentation": "The leading slash of the key /lead is kept, so the path starts with two slashes.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "/lead"
+                }
+            },
+            "expected": {
+                "path": "//lead",
+                "canonicalUri": "//lead"
+            }
+        },
+        {
+            "id": "repeated-slash",
+            "documentation": "Repeated slashes in the key are not collapsed.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "a//b"
+                }
+            },
+            "expected": {
+                "path": "/a//b",
+                "canonicalUri": "/a//b"
+            }
+        },
+        {
+            "id": "encoded-once-space",
+            "documentation": "A key with a space is percent-encoded once, and the canonical URI is not encoded again.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "my file.txt"
+                }
+            },
+            "expected": {
+                "path": "/my%20file.txt",
+                "canonicalUri": "/my%20file.txt"
+            }
+        },
+        {
+            "id": "encoded-once-percent",
+            "documentation": "A key that contains %2F is encoded once to %252F, not twice to %25252F.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "a%2Fb"
+                }
+            },
+            "expected": {
+                "path": "/a%252Fb",
+                "canonicalUri": "/a%252Fb"
+            }
+        },
+        {
+            "id": "encoded-once-non-ascii",
+            "documentation": "A non-ASCII key is percent-encoded once as UTF-8.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "café/../menu.txt"
+                }
+            },
+            "expected": {
+                "path": "/caf%C3%A9/../menu.txt",
+                "canonicalUri": "/caf%C3%A9/../menu.txt"
+            }
+        },
+        {
+            "id": "put-object-dot-dot-segment",
+            "documentation": "PutObject keeps a .. segment like GetObject.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "x/../y"
+                }
+            },
+            "expected": {
+                "path": "/x/../y",
+                "canonicalUri": "/x/../y"
+            }
+        },
+        {
+            "id": "path-style-dot-dot-segment",
+            "documentation": "With path-style addressing, the .. segment of the key is kept after the bucket name.",
+            "given": {
+                "region": "us-west-2",
+                "forcePathStyle": true
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "x/../y"
+                }
+            },
+            "expected": {
+                "path": "/amzn-s3-demo-bucket/x/../y",
+                "canonicalUri": "/amzn-s3-demo-bucket/x/../y"
+            }
+        },
+        {
+            "id": "sigv4a-dot-dot-segment",
+            "documentation": "A request to a multi-Region access point, signed with SigV4a, keeps a .. segment.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "arn:aws:s3::123456789012:accesspoint/mfzwi23gnjvgw.mrap",
+                    "Key": "x/../y"
+                }
+            },
+            "expected": {
+                "path": "/x/../y",
+                "canonicalUri": "/x/../y"
+            }
+        }
+    ]
+}

@@ -1,0 +1,351 @@
+{
+    "$schema": "cloudwatchlogs-get-log-events-pagination-tests.schema.json",
+    "suite": "cloudwatchlogs-get-log-events-pagination",
+    "version": 1,
+    "documentation": "When a GetLogEvents paginator sends another request and when it stops. Specified by aws/customizations/cloudwatchlogs-customizations.",
+    "tests": [
+        {
+            "id": "live-sequence-ends-on-repeated-token",
+            "documentation": "The paginator sends the next request after a page with no events, and stops when the response token equals the request token.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520116000,
+                                "message": "event 1",
+                                "ingestionTime": 1797520116500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520117000,
+                                "message": "event 2",
+                                "ingestionTime": 1797520117500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {},
+                    {
+                        "nextToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "nextToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "nextToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "first-page-without-events-does-not-end",
+            "documentation": "A first page with no events and a new token does not end the pagination.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520116000,
+                                "message": "event 1",
+                                "ingestionTime": 1797520116500
+                            },
+                            {
+                                "timestamp": 1797520117000,
+                                "message": "event 2",
+                                "ingestionTime": 1797520117500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096171509486297167832244521094"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {},
+                    {
+                        "nextToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "nextToken": "f/40086038096171509486297167832244521094"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "consecutive-pages-without-events-do-not-end",
+            "documentation": "Several pages with no events in a row do not end the pagination while the token changes.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520116000,
+                                "message": "event 1",
+                                "ingestionTime": 1797520116500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520117000,
+                                "message": "event 2",
+                                "ingestionTime": 1797520117500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096193810227149561492367281936"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096193810227149561492367281936"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {},
+                    {
+                        "nextToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "nextToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "nextToken": "f/40086038096182659856723364662305901515"
+                    },
+                    {
+                        "nextToken": "f/40086038096193810227149561492367281936"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "caller-token-repeated-on-first-page",
+            "documentation": "When the caller starts from a token and the first response returns that token, the paginator sends one request.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true,
+                    "nextToken": "f/40086038096182659856723364662305901515"
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "nextToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "caller-token-then-new-events",
+            "documentation": "When the caller starts from a token, the paginator sends each response token until one repeats.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true,
+                    "nextToken": "f/40086038096182659856723364662305901515"
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520116000,
+                                "message": "event 1",
+                                "ingestionTime": 1797520116500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096193810227149561492367281936"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520117000,
+                                "message": "event 2",
+                                "ingestionTime": 1797520117500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096204960597575758322428662357"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096204960597575758322428662357"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "nextToken": "f/40086038096182659856723364662305901515"
+                    },
+                    {
+                        "nextToken": "f/40086038096193810227149561492367281936"
+                    },
+                    {
+                        "nextToken": "f/40086038096204960597575758322428662357"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "pages-with-events-continue",
+            "documentation": "Pages with events and a new token each lead to another request.",
+            "given": {
+                "params": {
+                    "logGroupName": "my-log-group",
+                    "logStreamName": "my-log-stream",
+                    "startFromHead": true
+                }
+            },
+            "input": {
+                "responses": [
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520116000,
+                                "message": "event 1",
+                                "ingestionTime": 1797520116500
+                            },
+                            {
+                                "timestamp": 1797520117000,
+                                "message": "event 2",
+                                "ingestionTime": 1797520117500
+                            },
+                            {
+                                "timestamp": 1797520118000,
+                                "message": "event 3",
+                                "ingestionTime": 1797520118500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520119000,
+                                "message": "event 4",
+                                "ingestionTime": 1797520119500
+                            },
+                            {
+                                "timestamp": 1797520120000,
+                                "message": "event 5",
+                                "ingestionTime": 1797520120500
+                            },
+                            {
+                                "timestamp": 1797520121000,
+                                "message": "event 6",
+                                "ingestionTime": 1797520121500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "events": [
+                            {
+                                "timestamp": 1797520122000,
+                                "message": "event 7",
+                                "ingestionTime": 1797520122500
+                            },
+                            {
+                                "timestamp": 1797520123000,
+                                "message": "event 8",
+                                "ingestionTime": 1797520123500
+                            },
+                            {
+                                "timestamp": 1797520124000,
+                                "message": "event 9",
+                                "ingestionTime": 1797520124500
+                            }
+                        ],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    },
+                    {
+                        "events": [],
+                        "nextForwardToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {},
+                    {
+                        "nextToken": "f/40086038096149208741098637209102985375"
+                    },
+                    {
+                        "nextToken": "f/40086038096171509486297167832244521094"
+                    },
+                    {
+                        "nextToken": "f/40086038096182659856723364662305901515"
+                    }
+                ]
+            }
+        }
+    ]
+}

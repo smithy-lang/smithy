@@ -1,0 +1,161 @@
+{
+    "$schema": "glacier-requires-length-tests.schema.json",
+    "suite": "glacier-requires-length",
+    "version": 1,
+    "documentation": "Glacier UploadArchive and UploadMultipartPart requests with payloads of known and unknown length. Specified by aws/customizations/glacier-customizations.",
+    "tests": [
+        {
+            "id": "upload-archive-known-length",
+            "documentation": "UploadArchive with a payload of known length sends Content-Length.",
+            "given": {},
+            "input": {
+                "operation": "UploadArchive",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "archiveDescription": "my archive"
+                },
+                "payload": {
+                    "length": 13,
+                    "lengthKnown": true,
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "upload-multipart-part-known-length",
+            "documentation": "UploadMultipartPart with a 1 MiB part of known length sends Content-Length.",
+            "given": {},
+            "input": {
+                "operation": "UploadMultipartPart",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "uploadId": "OW2fM5iVylEpFEMM9_HpKowRapC3vn5sSL39_396UW9zLFUWVrnRHaPjUJddQ5OxSHVXjYtrN47NBZ-khxOjyEXAMPLE",
+                    "range": "bytes 0-1048575/*"
+                },
+                "payload": {
+                    "length": 1048576,
+                    "lengthKnown": true,
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "1048576"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "upload-archive-length-from-reading",
+            "documentation": "UploadArchive with a payload of unknown length that the client can read before sending sends the length it reads.",
+            "given": {},
+            "input": {
+                "operation": "UploadArchive",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "archiveDescription": "my archive"
+                },
+                "payload": {
+                    "length": 13,
+                    "lengthKnown": false,
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "upload-multipart-part-length-from-reading",
+            "documentation": "UploadMultipartPart with a part of unknown length that the client can read before sending sends the length it reads.",
+            "given": {},
+            "input": {
+                "operation": "UploadMultipartPart",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "uploadId": "OW2fM5iVylEpFEMM9_HpKowRapC3vn5sSL39_396UW9zLFUWVrnRHaPjUJddQ5OxSHVXjYtrN47NBZ-khxOjyEXAMPLE",
+                    "range": "bytes 0-1048575/*"
+                },
+                "payload": {
+                    "length": 1048576,
+                    "lengthKnown": false,
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "outcome": "sent",
+                "headers": {
+                    "Content-Length": "1048576"
+                },
+                "absentHeaders": [
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "upload-archive-unknown-length",
+            "documentation": "UploadArchive with a payload whose length the client cannot determine fails with a client-side error and sends no request.",
+            "given": {},
+            "input": {
+                "operation": "UploadArchive",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "archiveDescription": "my archive"
+                },
+                "payload": {
+                    "length": 13,
+                    "lengthKnown": false,
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "outcome": "client-error"
+            }
+        },
+        {
+            "id": "upload-multipart-part-unknown-length",
+            "documentation": "UploadMultipartPart with a part whose length the client cannot determine fails with a client-side error and sends no request.",
+            "given": {},
+            "input": {
+                "operation": "UploadMultipartPart",
+                "params": {
+                    "accountId": "-",
+                    "vaultName": "examplevault",
+                    "uploadId": "OW2fM5iVylEpFEMM9_HpKowRapC3vn5sSL39_396UW9zLFUWVrnRHaPjUJddQ5OxSHVXjYtrN47NBZ-khxOjyEXAMPLE",
+                    "range": "bytes 0-1048575/*"
+                },
+                "payload": {
+                    "length": 1048576,
+                    "lengthKnown": false,
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "outcome": "client-error"
+            }
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "sso-provider-token-location-tests.schema.json",
+  "suite": "sso-provider-token-location",
+  "version": 1,
+  "documentation": "The file name of the cached SSO login token of a legacy profile. Specified by `aws/identity-resolvers/sso`.",
+  "tests": [
+    {
+      "id": "start-url-hash",
+      "documentation": "The file name is the SHA1 hex digest of the UTF-8 bytes of the sso_start_url, with .json appended.",
+      "given": {
+        "sso_start_url": "https://d-92671207e4.awsapps.com/start"
+      },
+      "expected": {
+        "file_name": "13f9d35043871d073ab260e020f0ffde092cb14b.json"
+      }
+    }
+  ]
+}

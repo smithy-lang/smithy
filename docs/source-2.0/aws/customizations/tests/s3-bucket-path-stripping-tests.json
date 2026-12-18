@@ -1,0 +1,99 @@
+{
+    "$schema": "s3-bucket-path-stripping-tests.schema.json",
+    "suite": "s3-bucket-path-stripping",
+    "version": 1,
+    "documentation": "Request URLs of S3 operations whose Bucket the endpoint rule set places. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "virtual-host-object",
+            "documentation": "With virtual hosting, the bucket is in the host only.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "mock-bucket",
+                    "Key": "testkey"
+                }
+            },
+            "expected": {
+                "method": "GET",
+                "url": "https://mock-bucket.s3.us-west-2.amazonaws.com/testkey?x-id=GetObject"
+            }
+        },
+        {
+            "id": "path-style-object",
+            "documentation": "With path style, the bucket is in the endpoint path once, followed by the key.",
+            "given": {
+                "region": "us-west-2",
+                "forcePathStyle": true
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "mock-bucket",
+                    "Key": "testkey"
+                }
+            },
+            "expected": {
+                "method": "GET",
+                "url": "https://s3.us-west-2.amazonaws.com/mock-bucket/testkey?x-id=GetObject"
+            }
+        },
+        {
+            "id": "path-style-bucket-operation",
+            "documentation": "A path-style bucket operation adds no trailing slash.",
+            "given": {
+                "region": "us-east-1",
+                "forcePathStyle": true
+            },
+            "input": {
+                "operation": "HeadBucket",
+                "params": {
+                    "Bucket": "serenity"
+                }
+            },
+            "expected": {
+                "method": "HEAD",
+                "url": "https://s3.us-east-1.amazonaws.com/serenity"
+            }
+        },
+        {
+            "id": "access-point-arn",
+            "documentation": "An access point ARN is in neither the host nor the path.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "arn:aws:s3:us-west-2:123456789012:accesspoint:myendpoint",
+                    "Key": "testkey"
+                }
+            },
+            "expected": {
+                "method": "GET",
+                "url": "https://myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com/testkey?x-id=GetObject"
+            }
+        },
+        {
+            "id": "bucket-with-dots",
+            "documentation": "A bucket name with dots resolves to a path-style endpoint, and the bucket is in the path once.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Bucket": "bucket.name",
+                    "Key": "key"
+                }
+            },
+            "expected": {
+                "method": "GET",
+                "url": "https://s3.us-east-1.amazonaws.com/bucket.name/key?x-id=GetObject"
+            }
+        }
+    ]
+}

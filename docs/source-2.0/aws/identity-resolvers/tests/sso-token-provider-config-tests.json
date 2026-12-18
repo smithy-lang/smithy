@@ -1,0 +1,152 @@
+{
+  "$schema": "sso-token-provider-config-tests.schema.json",
+  "suite": "sso-token-provider-config",
+  "version": 1,
+  "documentation": "Which profiles the SSO token provider resolves, skips or rejects. Specified by `aws/identity-resolvers/sso`.",
+  "tests": [
+    {
+      "id": "full-valid-profile",
+      "documentation": "Full valid profile.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "admin"
+            }
+          },
+          "sso_sessions": {
+            "admin": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": true
+      }
+    },
+    {
+      "id": "non-sso-profiles-are-skipped",
+      "documentation": "Non-SSO profiles are skipped.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "region": "us-west-2"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": false
+      }
+    },
+    {
+      "id": "only-start-url-is-invalid",
+      "documentation": "Only start URL is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "admin"
+            }
+          },
+          "sso_sessions": {
+            "admin": {
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": false,
+        "error": "InvalidConfiguration"
+      }
+    },
+    {
+      "id": "only-sso-region-is-invalid",
+      "documentation": "Only sso_region is invalid.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "admin"
+            }
+          },
+          "sso_sessions": {
+            "admin": {
+              "sso_region": "us-east-1"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": false,
+        "error": "InvalidConfiguration"
+      }
+    },
+    {
+      "id": "specified-sso-session-must-exist",
+      "documentation": "Specified sso-session must exist.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "sso_session": "dev"
+            }
+          },
+          "sso_sessions": {
+            "admin": {
+              "sso_region": "us-east-1"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": false,
+        "error": "InvalidConfiguration"
+      }
+    },
+    {
+      "id": "the-sso-session-must-be-specified",
+      "documentation": "The sso_session must be specified.",
+      "given": {
+        "config": {
+          "profiles": {
+            "test": {
+              "region": "us-west-2"
+            }
+          },
+          "sso_sessions": {
+            "admin": {
+              "sso_region": "us-east-1",
+              "sso_start_url": "https://d-abc123.awsapps.com/start"
+            }
+          }
+        }
+      },
+      "input": {
+        "profile": "test"
+      },
+      "expected": {
+        "resolves": false
+      }
+    }
+  ]
+}

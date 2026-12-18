@@ -1,0 +1,798 @@
+{
+    "$schema": "s3-region-redirect-tests.schema.json",
+    "suite": "s3-region-redirect",
+    "version": 1,
+    "documentation": "When a client sends an S3 request again in the bucket's Region. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "permanent-redirect-with-header",
+            "documentation": "A 301 with x-amz-bucket-region is sent again once, to the bucket's Region.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "illegal-location-constraint-with-header",
+            "documentation": "A 400 IllegalLocationConstraintException with x-amz-bucket-region is a region redirect.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<Error>\n\t<Code>IllegalLocationConstraintException</Code>\n</Error>"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "authorization-header-malformed-with-region-element",
+            "documentation": "A 400 AuthorizationHeaderMalformed takes the Region from the Region element.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>AuthorizationHeaderMalformed</Code><Message>The authorization header is malformed; the region 'us-west-2' is wrong; expecting 'eu-central-1'</Message><Region>eu-central-1</Region><RequestId>656c76696e6727732072657175657374</RequestId><HostId>Uuag1LuByRx9e6j5Onimru9pO4ZVKnJ2Qz7/C1NPcfTWAtRPfTaOFg==</HostId></Error>"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "head-bucket-fallback-and-region-cache",
+            "documentation": "Without a Region in the response, HeadBucket finds it; later calls use the remembered Region, and a new redirect replaces it.",
+            "optional": true,
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    },
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    },
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "x-amz-bucket-region": "eu-central-1"
+                        }
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    },
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "x-amz-bucket-region": "us-west-1"
+                        }
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-1.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    },
+                    {
+                        "outcome": "success"
+                    },
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "region-not-found",
+            "documentation": "When neither the response nor HeadBucket names a Region, the original error is returned.",
+            "optional": true,
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 301,
+                        "headers": {}
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 301
+                    }
+                ]
+            }
+        },
+        {
+            "id": "second-redirect-is-returned",
+            "documentation": "A request sent to the bucket's Region that is redirected again returns that error.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 301
+                    }
+                ]
+            }
+        },
+        {
+            "id": "other-400-is-not-a-redirect",
+            "documentation": "A 400 with another error code and no Region is not a region redirect.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        },
+                        "body": "<Error>\n\t<Code>UnknownError</Code>\n</Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 400
+                    }
+                ]
+            }
+        },
+        {
+            "id": "access-point-arn-is-not-redirected",
+            "documentation": "A request whose Bucket is an ARN is not redirected.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "arn:aws:s3:us-west-2:123456789012:accesspoint:myendpoint",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 301
+                    }
+                ]
+            }
+        },
+        {
+            "id": "redirect-disabled",
+            "documentation": "With region redirects disabled, a 301 is returned as an error.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": false
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 301
+                    }
+                ]
+            }
+        },
+        {
+            "id": "head-bucket-400-without-body",
+            "documentation": "A HeadBucket 400 without a body is a region redirect, and the request to the bucket's Region records S3_REGION_REDIRECT.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "HeadBucket",
+                        "params": {
+                            "Bucket": "bucket"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        }
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "x-amz-bucket-region": "eu-central-1",
+                            "Content-Length": "0"
+                        }
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com",
+                        "path": "/",
+                        "regionRedirectFeature": true
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "head-object-400-without-body-and-region",
+            "documentation": "A HeadObject 400 without a body or x-amz-bucket-region takes the Region from the x-amz-bucket-region of a HeadBucket 400.",
+            "optional": true,
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "HeadObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        }
+                    },
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        }
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        }
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/key"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com",
+                        "path": "/key",
+                        "regionRedirectFeature": true
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "head-object-400-region-not-found",
+            "documentation": "When neither a HeadObject 400 nor HeadBucket names a Region, the original 400 is returned.",
+            "optional": true,
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "HeadObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        }
+                    },
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        }
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/key"
+                    },
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 400
+                    }
+                ]
+            }
+        },
+        {
+            "id": "head-object-400-redirect-disabled",
+            "documentation": "With region redirects disabled, a HeadObject 400 without a body is returned as an error.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": false
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "HeadObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 400,
+                        "headers": {
+                            "Content-Type": "application/xml"
+                        }
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "HEAD",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/key"
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "error",
+                        "statusCode": 400
+                    }
+                ]
+            }
+        },
+        {
+            "id": "redirected-request-records-feature-id",
+            "documentation": "The request sent to the bucket's Region after a 301 records S3_REGION_REDIRECT.",
+            "given": {
+                "region": "us-west-2",
+                "regionRedirect": true
+            },
+            "input": {
+                "calls": [
+                    {
+                        "operation": "GetObject",
+                        "params": {
+                            "Bucket": "bucket",
+                            "Key": "key"
+                        }
+                    }
+                ],
+                "responses": [
+                    {
+                        "statusCode": 301,
+                        "headers": {
+                            "Content-Type": "application/xml",
+                            "x-amz-bucket-region": "eu-central-1"
+                        },
+                        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>PermanentRedirect</Code><Message>The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.</Message><Endpoint>bucket.s3.eu-central-1.amazonaws.com</Endpoint><Bucket>bucket</Bucket></Error>"
+                    },
+                    {
+                        "statusCode": 200,
+                        "headers": {
+                            "Content-Length": "0"
+                        },
+                        "body": ""
+                    }
+                ]
+            },
+            "expected": {
+                "requests": [
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.us-west-2.amazonaws.com",
+                        "path": "/key"
+                    },
+                    {
+                        "method": "GET",
+                        "host": "bucket.s3.eu-central-1.amazonaws.com",
+                        "path": "/key",
+                        "regionRedirectFeature": true
+                    }
+                ],
+                "results": [
+                    {
+                        "outcome": "success"
+                    }
+                ]
+            }
+        }
+    ]
+}

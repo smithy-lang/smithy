@@ -1,0 +1,185 @@
+{
+    "$schema": "retry-header-tests.schema.json",
+    "suite": "retry-header",
+    "version": 1,
+    "documentation": "The amz-sdk-invocation-id and amz-sdk-request headers of a sequence of HTTP requests from one client. Each exchange is one HTTP request and its response, in order. The invocation IDs are examples: requests of one SDK operation invocation share an ID, and requests of different invocations have different IDs. A response with status 500 is retried, and a response with status 200 ends the invocation. Specified by aws/client-customizations/retry-header.",
+    "tests": [
+        {
+            "id": "retries-without-clock-skew",
+            "documentation": "One SDK operation invocation. The client retries 3 times, with a successful response on the 3rd attempt. Fast network: latency plus server time is less than one second. No clock skew. The client waits 1 second between retry attempts.",
+            "given": {
+                "readTimeoutSeconds": 10,
+                "retryDelaySeconds": 1,
+                "maxAttempts": 3
+            },
+            "exchanges": [
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:00Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "attempt=1; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 500,
+                        "timeReceived": "2019-06-01T00:00:00Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:00 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:01Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "ttl=20190601T000011Z; attempt=2; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 500,
+                        "timeReceived": "2019-06-01T00:00:01Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:01 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:02Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "ttl=20190601T000012Z; attempt=3; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "timeReceived": "2019-06-01T00:00:02Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:02 GMT"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "separate-invocations",
+            "documentation": "The client makes 3 separate SDK operation invocations, and all succeed on the first attempt. Fast network: latency plus server time is less than one second.",
+            "given": {
+                "readTimeoutSeconds": 10,
+                "retryDelaySeconds": 1,
+                "maxAttempts": 3
+            },
+            "exchanges": [
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:00Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "attempt=1; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "timeReceived": "2019-06-01T00:00:00Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:00 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:01Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "70370531-7b83-4b90-8b93-46975687ecf6",
+                            "amz-sdk-request": "ttl=20190601T000011Z; attempt=1; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "timeReceived": "2019-06-01T00:00:01Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:01 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:02Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "910bf450-6c90-43de-a508-3fa126a06b71",
+                            "amz-sdk-request": "ttl=20190601T000012Z; attempt=1; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "timeReceived": "2019-06-01T00:00:02Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:00:02 GMT"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "retries-with-clock-skew",
+            "documentation": "One SDK operation invocation. The client retries 3 times, with a successful response on the 3rd attempt. Slow network: one way latency is 2 seconds, and the server takes 1 second to generate a response. The client clock is 10 minutes behind the server clock. One second delay between retries.",
+            "given": {
+                "readTimeoutSeconds": 10,
+                "retryDelaySeconds": 1,
+                "maxAttempts": 3
+            },
+            "exchanges": [
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:00Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "attempt=1; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 500,
+                        "timeReceived": "2019-06-01T00:00:05Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:10:03 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:06Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "ttl=20190601T001014Z; attempt=2; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 500,
+                        "timeReceived": "2019-06-01T00:00:11Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:10:09 GMT"
+                        }
+                    }
+                },
+                {
+                    "request": {
+                        "time": "2019-06-01T00:00:12Z",
+                        "headers": {
+                            "amz-sdk-invocation-id": "3dfe4f26-c090-4887-8c14-7bac778bca07",
+                            "amz-sdk-request": "ttl=20190601T001020Z; attempt=3; max=3"
+                        }
+                    },
+                    "response": {
+                        "status": 200,
+                        "timeReceived": "2019-06-01T00:00:17Z",
+                        "headers": {
+                            "Date": "Sat, 01 Jun 2019 00:10:15 GMT"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

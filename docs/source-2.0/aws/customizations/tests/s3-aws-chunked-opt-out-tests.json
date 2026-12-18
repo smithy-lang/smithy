@@ -1,0 +1,322 @@
+{
+    "$schema": "s3-aws-chunked-opt-out-tests.schema.json",
+    "suite": "s3-aws-chunked-opt-out",
+    "version": 1,
+    "documentation": "S3 PutObject and UploadPart requests with aws-chunked encoding on, its default, and off, and where their request checksums go. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "default-read-once-crc32",
+            "documentation": "By default, a CRC32 checksum of a payload that can be read only once is sent as an aws-chunked trailer.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumAlgorithm": "CRC32"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "awsChunked": true,
+                "checksumLocation": "trailer",
+                "headers": {
+                    "Content-Encoding": "aws-chunked",
+                    "x-amz-trailer": "x-amz-checksum-crc32",
+                    "x-amz-decoded-content-length": "13"
+                }
+            }
+        },
+        {
+            "id": "default-read-once-default-algorithm",
+            "documentation": "By default, the default checksum of a payload that can be read only once is sent as an aws-chunked trailer.",
+            "given": {},
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "awsChunked": true,
+                "checksumLocation": "trailer",
+                "headers": {
+                    "Content-Encoding": "aws-chunked"
+                }
+            }
+        },
+        {
+            "id": "disabled-crc32",
+            "documentation": "With aws-chunked off, a CRC32 checksum is sent as a header computed before the request.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumAlgorithm": "CRC32"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "13",
+                    "x-amz-checksum-crc32": "6+bG5g=="
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-sha256",
+            "documentation": "With aws-chunked off, a SHA-256 checksum is sent as a header computed before the request.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumAlgorithm": "SHA256"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "13",
+                    "x-amz-checksum-sha256": "MV9b23bQeMQ7isAGTkoBZGErH853yGk0W/yUx1iU7dM="
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-upload-part-crc32c",
+            "documentation": "With aws-chunked off, UploadPart sends a CRC32C checksum as a header.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA",
+                    "ChecksumAlgorithm": "CRC32C"
+                },
+                "payload": {
+                    "body": "part-0001 data",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "14",
+                    "x-amz-checksum-crc32c": "SRBeDA=="
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-default-algorithm",
+            "documentation": "With aws-chunked off, the default checksum of a payload that can be read before sending is sent as a header.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-read-once-default-algorithm",
+            "documentation": "With aws-chunked off, a payload that cannot be read before sending gets no default checksum.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "none",
+                "headers": {
+                    "Content-Length": "13"
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-read-once-caller-checksum",
+            "documentation": "With aws-chunked off, a checksum value that the caller provides is sent as a header, although the payload cannot be read before sending.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumCRC32": "6+bG5g=="
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": false
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "13",
+                    "x-amz-checksum-crc32": "6+bG5g=="
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-caller-content-encoding",
+            "documentation": "With aws-chunked off, a Content-Encoding that the caller sets is sent without aws-chunked.",
+            "given": {
+                "awsChunkedDisabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumAlgorithm": "CRC32",
+                    "ContentEncoding": "gzip"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Encoding": "gzip",
+                    "Content-Length": "13",
+                    "x-amz-checksum-crc32": "6+bG5g=="
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding"
+                ]
+            }
+        },
+        {
+            "id": "disabled-http",
+            "documentation": "With aws-chunked off over plain HTTP, the client signs the SHA-256 of the whole payload instead of aws-chunked chunks.",
+            "given": {
+                "awsChunkedDisabled": true,
+                "scheme": "http"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt",
+                    "ChecksumAlgorithm": "CRC32"
+                },
+                "payload": {
+                    "body": "Hello, world!",
+                    "readableBeforeSend": true
+                }
+            },
+            "expected": {
+                "awsChunked": false,
+                "checksumLocation": "header",
+                "headers": {
+                    "Content-Length": "13",
+                    "x-amz-checksum-crc32": "6+bG5g==",
+                    "x-amz-content-sha256": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3"
+                },
+                "absentHeaders": [
+                    "x-amz-trailer",
+                    "x-amz-decoded-content-length",
+                    "Transfer-Encoding",
+                    "Content-Encoding"
+                ]
+            }
+        }
+    ]
+}

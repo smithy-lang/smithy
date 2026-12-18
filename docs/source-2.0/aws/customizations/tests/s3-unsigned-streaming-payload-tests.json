@@ -1,0 +1,227 @@
+{
+    "$schema": "s3-unsigned-streaming-payload-tests.schema.json",
+    "suite": "s3-unsigned-streaming-payload",
+    "version": 1,
+    "documentation": "Payload hashes of S3 PutObject and UploadPart requests over HTTPS and plain HTTP, with and without aws-chunked encoding and a caller's payload signing option. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "put-object-https",
+            "documentation": "PutObject over HTTPS uses an unsigned payload.",
+            "given": {
+                "scheme": "https"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "UNSIGNED-PAYLOAD"
+            }
+        },
+        {
+            "id": "put-object-https-trailing-checksum",
+            "documentation": "PutObject over HTTPS with a trailing checksum uses STREAMING-UNSIGNED-PAYLOAD-TRAILER.",
+            "given": {
+                "scheme": "https",
+                "awsChunked": true,
+                "trailingChecksum": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-UNSIGNED-PAYLOAD-TRAILER"
+            }
+        },
+        {
+            "id": "upload-part-https",
+            "documentation": "UploadPart over HTTPS uses an unsigned payload.",
+            "given": {
+                "scheme": "https"
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payload": "part-0001 data"
+            },
+            "expected": {
+                "contentSha256": "UNSIGNED-PAYLOAD"
+            }
+        },
+        {
+            "id": "upload-part-https-trailing-checksum",
+            "documentation": "UploadPart over HTTPS with a trailing checksum uses STREAMING-UNSIGNED-PAYLOAD-TRAILER.",
+            "given": {
+                "scheme": "https",
+                "awsChunked": true,
+                "trailingChecksum": true
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payload": "part-0001 data"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-UNSIGNED-PAYLOAD-TRAILER"
+            }
+        },
+        {
+            "id": "put-object-http",
+            "documentation": "PutObject over plain HTTP signs the SHA-256 of the payload.",
+            "given": {
+                "scheme": "http"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3"
+            }
+        },
+        {
+            "id": "put-object-http-aws-chunked",
+            "documentation": "PutObject over plain HTTP with aws-chunked encoding signs each chunk.",
+            "given": {
+                "scheme": "http",
+                "awsChunked": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD"
+            }
+        },
+        {
+            "id": "put-object-http-trailing-checksum",
+            "documentation": "PutObject over plain HTTP with a trailing checksum signs each chunk and the trailer.",
+            "given": {
+                "scheme": "http",
+                "awsChunked": true,
+                "trailingChecksum": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER"
+            }
+        },
+        {
+            "id": "upload-part-http",
+            "documentation": "UploadPart over plain HTTP signs the SHA-256 of the payload.",
+            "given": {
+                "scheme": "http"
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payload": "part-0001 data"
+            },
+            "expected": {
+                "contentSha256": "0cf1ab44893317ba5df5dd37b6bf0f5c27238fc9b9cb2e0091acefb017d00ce5"
+            }
+        },
+        {
+            "id": "upload-part-http-trailing-checksum",
+            "documentation": "UploadPart over plain HTTP with a trailing checksum signs each chunk and the trailer.",
+            "given": {
+                "scheme": "http",
+                "awsChunked": true,
+                "trailingChecksum": true
+            },
+            "input": {
+                "operation": "UploadPart",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "large.bin",
+                    "PartNumber": 1,
+                    "UploadId": "VXBsb2FkIElEIGZvciBlbHZpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA"
+                },
+                "payload": "part-0001 data"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER"
+            }
+        },
+        {
+            "id": "put-object-https-signing-enabled",
+            "documentation": "With payload signing turned on by the caller, PutObject over HTTPS signs the SHA-256 of the payload.",
+            "given": {
+                "scheme": "https",
+                "payloadSigningEnabled": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "315f5bdb76d078c43b8ac0064e4a0164612b1fce77c869345bfc94c75894edd3"
+            }
+        },
+        {
+            "id": "put-object-https-signing-enabled-trailing-checksum",
+            "documentation": "With payload signing turned on by the caller, PutObject over HTTPS with a trailing checksum signs each chunk and the trailer.",
+            "given": {
+                "scheme": "https",
+                "payloadSigningEnabled": true,
+                "awsChunked": true,
+                "trailingChecksum": true
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Key": "hello.txt"
+                },
+                "payload": "Hello, world!"
+            },
+            "expected": {
+                "contentSha256": "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER"
+            }
+        }
+    ]
+}

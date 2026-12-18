@@ -1,0 +1,160 @@
+{
+    "$schema": "cloudsearchdomain-domain-endpoint-tests.schema.json",
+    "suite": "cloudsearchdomain-domain-endpoint",
+    "version": 1,
+    "documentation": "CloudSearch Domain calls with and without a configured domain endpoint, and the signing Region of a domain endpoint when no Region is configured. Specified by aws/customizations/cloudsearchdomain-customizations.",
+    "tests": [
+        {
+            "id": "search-without-endpoint",
+            "documentation": "Search with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "star wars"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "suggest-without-endpoint",
+            "documentation": "Suggest with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-east-1"
+            },
+            "input": {
+                "operation": "Suggest",
+                "params": {
+                    "query": "sta",
+                    "suggester": "title_suggester"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "upload-documents-without-endpoint",
+            "documentation": "UploadDocuments with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "eu-west-1"
+            },
+            "input": {
+                "operation": "UploadDocuments",
+                "params": {
+                    "documents": "[{\"type\":\"add\",\"id\":\"tt0120737\",\"fields\":{\"title\":\"The Lord of the Rings: The Fellowship of the Ring\"}}]",
+                    "contentType": "application/json"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "fips-without-endpoint",
+            "documentation": "A FIPS Region host resolved by the rule set is not a configured endpoint, so the call fails.",
+            "given": {
+                "region": "us-east-1",
+                "useFips": true
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "star wars"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "no-region-no-endpoint",
+            "documentation": "Search with neither a Region nor an endpoint fails with a client-side configuration error.",
+            "given": {},
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "star wars"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "search-endpoint-without-region",
+            "documentation": "Search to a configured search endpoint with no Region is signed for the Region in the host.",
+            "given": {
+                "endpoint": "https://search-movies-abc123.us-east-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "star wars"
+                }
+            },
+            "expected": {
+                "host": "search-movies-abc123.us-east-1.cloudsearch.amazonaws.com",
+                "signingRegion": "us-east-1"
+            }
+        },
+        {
+            "id": "suggest-endpoint-without-region",
+            "documentation": "Suggest to a configured search endpoint with no Region is signed for the Region in the host.",
+            "given": {
+                "endpoint": "https://search-imdb-movies-oopcnjfn6ugofer3zx5iadxxca.eu-west-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Suggest",
+                "params": {
+                    "query": "sta",
+                    "suggester": "title_suggester"
+                }
+            },
+            "expected": {
+                "host": "search-imdb-movies-oopcnjfn6ugofer3zx5iadxxca.eu-west-1.cloudsearch.amazonaws.com",
+                "signingRegion": "eu-west-1"
+            }
+        },
+        {
+            "id": "doc-endpoint-without-region",
+            "documentation": "UploadDocuments to a configured document endpoint with no Region is signed for the Region in the host.",
+            "given": {
+                "endpoint": "https://doc-imdb-movies-oopcnjfn6ugofer3zx5iadxxca.eu-west-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "UploadDocuments",
+                "params": {
+                    "documents": "[{\"type\":\"add\",\"id\":\"tt0120737\",\"fields\":{\"title\":\"The Lord of the Rings: The Fellowship of the Ring\"}}]",
+                    "contentType": "application/json"
+                }
+            },
+            "expected": {
+                "host": "doc-imdb-movies-oopcnjfn6ugofer3zx5iadxxca.eu-west-1.cloudsearch.amazonaws.com",
+                "signingRegion": "eu-west-1"
+            }
+        },
+        {
+            "id": "endpoint-and-region",
+            "documentation": "Search to a configured endpoint with a matching configured Region is sent to the endpoint.",
+            "given": {
+                "region": "us-east-1",
+                "endpoint": "https://search-movies-abc123.us-east-1.cloudsearch.amazonaws.com"
+            },
+            "input": {
+                "operation": "Search",
+                "params": {
+                    "query": "star wars"
+                }
+            },
+            "expected": {
+                "host": "search-movies-abc123.us-east-1.cloudsearch.amazonaws.com",
+                "signingRegion": "us-east-1"
+            }
+        }
+    ]
+}

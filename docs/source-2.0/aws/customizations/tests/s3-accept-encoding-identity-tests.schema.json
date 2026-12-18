@@ -1,0 +1,160 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 Accept-Encoding identity test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params",
+                        "httpStackDecodes"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation the caller makes."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name."
+                        },
+                        "httpStackDecodes": {
+                            "type": "boolean",
+                            "description": "Whether the client's HTTP stack asks for and decodes compressed responses by itself."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "response"
+                    ],
+                    "properties": {
+                        "response": {
+                            "$ref": "#/$defs/response",
+                            "description": "The response to the request."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "outcome"
+                    ],
+                    "properties": {
+                        "acceptEncoding": {
+                            "type": "string",
+                            "description": "The value of the Accept-Encoding header of the request. Absent when the suite places no requirement on it."
+                        },
+                        "outcome": {
+                            "enum": [
+                                "success",
+                                "checksum-mismatch"
+                            ],
+                            "description": "Whether the operation returns its output or fails checksum validation."
+                        },
+                        "output": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "Output members the operation returns.",
+                            "properties": {
+                                "ContentEncoding": {
+                                    "type": "string",
+                                    "description": "The ContentEncoding output member."
+                                },
+                                "ContentLength": {
+                                    "type": "integer",
+                                    "description": "The ContentLength output member."
+                                }
+                            }
+                        },
+                        "bodyBase64": {
+                            "type": "string",
+                            "description": "The bytes of the Body output member, base64-encoded."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "retry-adaptive-cubic-tests.schema.json",
+  "suite": "retry-adaptive-cubic",
+  "version": 1,
+  "documentation": "The CUBIC calculations of the adaptive retry mode, as inputs and outputs of _CUBICSuccess() and _CUBICThrottle() with BETA = 0.7 and SCALE_CONSTANT = 0.4. They are not end-to-end tests of adaptive mode. Specified by additional-specs/retry-strategies/index.",
+  "tests": [
+    {
+      "id": "cubic-success-only",
+      "documentation": "Successful responses after a throttle raise the calculated rate along the cubic curve.",
+      "given": {
+        "last_max_rate": 10,
+        "last_throttle_time": 5
+      },
+      "cases": [
+        {
+          "response": "success",
+          "timestamp": 5,
+          "calculated_rate": 7.0
+        },
+        {
+          "response": "success",
+          "timestamp": 6,
+          "calculated_rate": 9.64893600966
+        },
+        {
+          "response": "success",
+          "timestamp": 7,
+          "calculated_rate": 10.000030849917364
+        },
+        {
+          "response": "success",
+          "timestamp": 8,
+          "calculated_rate": 10.453284520772092
+        },
+        {
+          "response": "success",
+          "timestamp": 9,
+          "calculated_rate": 13.408697022224185
+        },
+        {
+          "response": "success",
+          "timestamp": 10,
+          "calculated_rate": 21.26626835427364
+        },
+        {
+          "response": "success",
+          "timestamp": 11,
+          "calculated_rate": 36.425998516920465
+        }
+      ]
+    },
+    {
+      "id": "cubic-success-and-throttle",
+      "documentation": "Throttling responses scale the calculated rate by BETA, and successful responses raise it along the cubic curve.",
+      "given": {
+        "last_max_rate": 10,
+        "last_throttle_time": 5
+      },
+      "cases": [
+        {
+          "response": "success",
+          "timestamp": 5,
+          "calculated_rate": 7
+        },
+        {
+          "response": "success",
+          "timestamp": 6,
+          "calculated_rate": 9.64893600966
+        },
+        {
+          "response": "throttle",
+          "timestamp": 7,
+          "calculated_rate": 6.754255206761999
+        },
+        {
+          "response": "throttle",
+          "timestamp": 8,
+          "calculated_rate": 4.727978644733399
+        },
+        {
+          "response": "success",
+          "timestamp": 9,
+          "calculated_rate": 6.606547753887045
+        },
+        {
+          "response": "success",
+          "timestamp": 10,
+          "calculated_rate": 6.763279816944947
+        },
+        {
+          "response": "success",
+          "timestamp": 11,
+          "calculated_rate": 7.598174833907107
+        },
+        {
+          "response": "success",
+          "timestamp": 12,
+          "calculated_rate": 11.511232804773524
+        }
+      ]
+    }
+  ]
+}

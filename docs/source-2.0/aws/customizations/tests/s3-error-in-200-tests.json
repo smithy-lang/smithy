@@ -1,0 +1,68 @@
+{
+    "$schema": "s3-error-in-200-tests.schema.json",
+    "suite": "s3-error-in-200",
+    "version": 1,
+    "documentation": "Which S3 responses whose body contains an Error element are errors. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "internal-error-in-200",
+            "documentation": "A 200 response whose root element is Error with code InternalError is an error, handled like a 5XX error.",
+            "given": {
+                "operation": "CompleteMultipartUpload"
+            },
+            "input": {
+                "statusCode": 200,
+                "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Error>\n <Code>InternalError</Code>\n <Message>We encountered an internal error. Please try again.</Message>\n <RequestId>656c76696e6727732072657175657374</RequestId>\n <HostId>Uuag1LuByRx9e6j5Onimru9pO4ZVKnJ2Qz7/C1NPcfTWAtRPfTaOFg==</HostId>\n</Error>"
+            },
+            "expected": {
+                "error": {
+                    "code": "InternalError"
+                }
+            }
+        },
+        {
+            "id": "slow-down-in-200",
+            "documentation": "A 200 response to DeleteObjects whose root element is Error with code SlowDown is an error, handled like a 5XX error.",
+            "given": {
+                "operation": "DeleteObjects"
+            },
+            "input": {
+                "statusCode": 200,
+                "body": "<Error>\n  <Code>SlowDown</Code>\n  <Message>Please reduce your request rate.</Message>\n</Error>"
+            },
+            "expected": {
+                "error": {
+                    "code": "SlowDown"
+                }
+            }
+        },
+        {
+            "id": "modeled-error-element-is-not-an-error",
+            "documentation": "A DeleteResult that contains Error elements is a modeled response, not an error.",
+            "given": {
+                "operation": "DeleteObjects"
+            },
+            "input": {
+                "statusCode": 200,
+                "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n <Deleted>\n   <Key>sample1.txt</Key>\n </Deleted>\n <Error>\n  <Key>sample2.txt</Key>\n  <Code>AccessDenied</Code>\n  <Message>Access Denied</Message>\n </Error>\n</DeleteResult>"
+            },
+            "expected": {
+                "success": true
+            }
+        },
+        {
+            "id": "streaming-response-is-not-checked",
+            "documentation": "A GetObject response has a streaming payload, so its body is not checked for an Error element, even when it contains one.",
+            "given": {
+                "operation": "GetObject"
+            },
+            "input": {
+                "statusCode": 206,
+                "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error>\n    <Code>ExpiredToken</Code>\n    <Message>The provided token has expired.</Message>\n</Error>"
+            },
+            "expected": {
+                "success": true
+            }
+        }
+    ]
+}

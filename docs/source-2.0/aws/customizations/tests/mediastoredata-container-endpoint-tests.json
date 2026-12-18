@@ -1,0 +1,160 @@
+{
+    "$schema": "mediastoredata-container-endpoint-tests.schema.json",
+    "suite": "mediastoredata-container-endpoint",
+    "version": 1,
+    "documentation": "MediaStore Data calls with and without a configured container endpoint. Specified by aws/customizations/mediastoredata-customizations.",
+    "tests": [
+        {
+            "id": "get-object-without-endpoint",
+            "documentation": "GetObject with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "put-object-without-endpoint",
+            "documentation": "PutObject with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi",
+                    "Body": "hello",
+                    "ContentType": "video/x-msvideo"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "describe-object-without-endpoint",
+            "documentation": "DescribeObject with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "DescribeObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "delete-object-without-endpoint",
+            "documentation": "DeleteObject with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "DeleteObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "list-items-without-endpoint",
+            "documentation": "ListItems with a Region and no configured endpoint fails before a request is sent.",
+            "given": {
+                "region": "us-west-2"
+            },
+            "input": {
+                "operation": "ListItems",
+                "params": {
+                    "Path": "premium/canada"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "fips-without-endpoint",
+            "documentation": "A FIPS Region host resolved by the rule set is not a configured endpoint, so the call fails.",
+            "given": {
+                "region": "us-west-2",
+                "useFips": true
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi"
+                }
+            },
+            "expected": {
+                "error": "client-configuration"
+            }
+        },
+        {
+            "id": "get-object-container-endpoint",
+            "documentation": "GetObject with the container endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            },
+            "input": {
+                "operation": "GetObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi"
+                }
+            },
+            "expected": {
+                "host": "aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            }
+        },
+        {
+            "id": "put-object-container-endpoint",
+            "documentation": "PutObject with the container endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            },
+            "input": {
+                "operation": "PutObject",
+                "params": {
+                    "Path": "premium/canada/mlaw.avi",
+                    "Body": "hello",
+                    "ContentType": "video/x-msvideo"
+                }
+            },
+            "expected": {
+                "host": "aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            }
+        },
+        {
+            "id": "list-items-container-endpoint",
+            "documentation": "ListItems with the container endpoint configured is sent to that endpoint.",
+            "given": {
+                "region": "us-west-2",
+                "endpoint": "https://aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            },
+            "input": {
+                "operation": "ListItems",
+                "params": {
+                    "Path": "premium/canada"
+                }
+            },
+            "expected": {
+                "host": "aaabbbcccdddee.data.mediastore.us-west-2.amazonaws.com"
+            }
+        }
+    ]
+}

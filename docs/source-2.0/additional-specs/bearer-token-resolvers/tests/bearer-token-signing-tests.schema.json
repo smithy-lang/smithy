@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Test cases for bearer token authorization. Each test gives the headers of a request and the token the client resolved, and the headers of the request after the client applies bearer token authorization, or the error it raises.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentation",
+          "input",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "required": [
+              "headers",
+              "token"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "type": "object",
+                "description": "The request headers before bearer token authorization is applied.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "token": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The token resolved from the token provider chain. null if the chain resolved no token."
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "type": "object",
+                "description": "The request headers after bearer token authorization is applied.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "error": {
+                "enum": [
+                  "NoTokenError"
+                ],
+                "description": "The error the client raises when it applies bearer token authorization."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "headers"
+                ]
+              },
+              {
+                "required": [
+                  "error"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

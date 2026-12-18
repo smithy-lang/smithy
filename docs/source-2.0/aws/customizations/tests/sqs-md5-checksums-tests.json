@@ -1,0 +1,532 @@
+{
+    "$schema": "sqs-md5-checksums-tests.schema.json",
+    "suite": "sqs-md5-checksums",
+    "version": 1,
+    "documentation": "How a client validates the MD5 digests of SQS messages. Specified by aws/customizations/sqs-customizations.",
+    "tests": [
+        {
+            "id": "send-message-digests-match",
+            "documentation": "SendMessage digests of the body and the attributes that match are accepted.",
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "This is a test message",
+                    "MessageAttributes": {
+                        "my_attribute_name_1": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_1"
+                        },
+                        "my_attribute_name_2": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_2"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MD5OfMessageAttributes\": \"c48838208d2b4e14e3ca0093a8443f09\", \"MD5OfMessageBody\": \"fafb00f5732ab283681e124bf8747ed1\", \"MessageId\": \"219f8380-5770-4cc2-8c3e-5c715e145f5e\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "send-message-body-mismatch",
+            "documentation": "A SendMessage body digest that does not match fails the operation without a retry.",
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "This is a test message",
+                    "MessageAttributes": {
+                        "my_attribute_name_1": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_1"
+                        },
+                        "my_attribute_name_2": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_2"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MD5OfMessageAttributes\": \"c48838208d2b4e14e3ca0093a8443f09\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\", \"MessageId\": \"219f8380-5770-4cc2-8c3e-5c715e145f5e\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "219f8380-5770-4cc2-8c3e-5c715e145f5e"
+                ]
+            }
+        },
+        {
+            "id": "send-message-attributes-mismatch",
+            "documentation": "A SendMessage attribute digest that does not match fails the operation.",
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "This is a test message",
+                    "MessageAttributes": {
+                        "my_attribute_name_1": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_1"
+                        },
+                        "my_attribute_name_2": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_2"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MD5OfMessageAttributes\": \"0408bb33aa149494a6a4683d58a7133f\", \"MD5OfMessageBody\": \"fafb00f5732ab283681e124bf8747ed1\", \"MessageId\": \"219f8380-5770-4cc2-8c3e-5c715e145f5e\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "219f8380-5770-4cc2-8c3e-5c715e145f5e"
+                ]
+            }
+        },
+        {
+            "id": "send-message-digest-absent",
+            "documentation": "A digest that the response does not have is not checked.",
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "This is a test message",
+                    "MessageAttributes": {
+                        "my_attribute_name_1": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_1"
+                        },
+                        "my_attribute_name_2": {
+                            "DataType": "String",
+                            "StringValue": "my_attribute_value_2"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MessageId\": \"219f8380-5770-4cc2-8c3e-5c715e145f5e\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "receive-message-attribute-encoding",
+            "documentation": "The attribute digest sorts names by byte value and encodes binary, custom and non-ASCII values.",
+            "given": {
+                "operation": "ReceiveMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageAttributeNames": [
+                        "All"
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Messages\": [{\"MessageId\": \"m1\", \"ReceiptHandle\": \"r1\", \"Body\": \"Test\", \"MD5OfBody\": \"0cbc6611f5540bd0809a388dc95a615b\", \"MessageAttributes\": {\"Reference\": {\"BinaryValue\": \"SUQtMTIzNA==\", \"DataType\": \"Binary\"}, \"Name\": {\"StringValue\": \"Bob\", \"DataType\": \"String\"}, \"LastName\": {\"StringValue\": \"Smith\", \"DataType\": \"String.LN\"}, \"Id\": {\"StringValue\": \"3.14\", \"DataType\": \"Number\"}, \"Test\": {\"StringValue\": \"短发\", \"DataType\": \"String\"}, \"Test2\": {\"StringValue\": \"true\", \"DataType\": \"String.短发\"}, \"name\": {\"StringValue\": \"bob\", \"DataType\": \"String\"}, \"Named\": {\"StringValue\": \"true\", \"DataType\": \"String\"}}, \"MD5OfMessageAttributes\": \"ee5a4b60facbcc4723c1b5b8baca2593\"}]}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "receive-message-body-mismatch",
+            "documentation": "A ReceiveMessage body digest that does not match fails the operation.",
+            "given": {
+                "operation": "ReceiveMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageAttributeNames": [
+                        "All"
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Messages\": [{\"MessageId\": \"m1\", \"ReceiptHandle\": \"r1\", \"Body\": \"Bar\", \"MD5OfBody\": \"foo\"}]}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "m1"
+                ]
+            }
+        },
+        {
+            "id": "receive-message-attribute-digest-absent",
+            "documentation": "Message attributes without a digest are not checked.",
+            "given": {
+                "operation": "ReceiveMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageAttributeNames": [
+                        "All"
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Messages\": [{\"MessageId\": \"m1\", \"ReceiptHandle\": \"r1\", \"Body\": \"Test\", \"MD5OfBody\": \"0cbc6611f5540bd0809a388dc95a615b\", \"MessageAttributes\": {\"Name\": {\"DataType\": \"String\", \"StringValue\": \"Bob\"}}}]}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "send-message-batch-one-mismatch",
+            "documentation": "The error for SendMessageBatch names only the entry whose digest does not match.",
+            "given": {
+                "operation": "SendMessageBatch"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "Entries": [
+                        {
+                            "Id": "1",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "2",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "3",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "4",
+                            "MessageBody": "test"
+                        }
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Successful\": [{\"Id\": \"1\", \"MessageId\": \"123\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"2\", \"MessageId\": \"456\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"3\", \"MessageId\": \"789\", \"MD5OfMessageBody\": \"11111111111111111111111111111111\"}, {\"Id\": \"4\", \"MessageId\": \"012\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}], \"Failed\": []}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "789"
+                ]
+            }
+        },
+        {
+            "id": "send-message-batch-all-match",
+            "documentation": "SendMessageBatch entries whose digests match are accepted.",
+            "given": {
+                "operation": "SendMessageBatch"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "Entries": [
+                        {
+                            "Id": "1",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "2",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "3",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "4",
+                            "MessageBody": "test"
+                        }
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Successful\": [{\"Id\": \"1\", \"MessageId\": \"123\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"2\", \"MessageId\": \"456\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"3\", \"MessageId\": \"789\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"4\", \"MessageId\": \"012\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}], \"Failed\": []}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "validation-disabled",
+            "documentation": "With validation disabled, a digest that does not match is not an error.",
+            "given": {
+                "operation": "SendMessageBatch",
+                "validationDisabled": true
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "Entries": [
+                        {
+                            "Id": "1",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "2",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "3",
+                            "MessageBody": "test"
+                        },
+                        {
+                            "Id": "4",
+                            "MessageBody": "test"
+                        }
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Successful\": [{\"Id\": \"1\", \"MessageId\": \"123\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"2\", \"MessageId\": \"456\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}, {\"Id\": \"3\", \"MessageId\": \"789\", \"MD5OfMessageBody\": \"11111111111111111111111111111111\"}, {\"Id\": \"4\", \"MessageId\": \"012\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}], \"Failed\": []}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "receive-message-attribute-subset",
+            "documentation": "When MessageAttributeNames names one of two attributes, the attribute digest covers only the attribute that is returned.",
+            "given": {
+                "operation": "ReceiveMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageAttributeNames": [
+                        "Alpha"
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Messages\": [{\"MessageId\": \"1ad8bf0f-f973-4ee3-9125-7ab7dbdd4fb5\", \"ReceiptHandle\": \"r1\", \"MD5OfBody\": \"5d41402abc4b2a76b9719d911017c592\", \"Body\": \"hello\", \"MD5OfMessageAttributes\": \"6d8af10456c65968ac83557934e7f33c\", \"MessageAttributes\": {\"Alpha\": {\"StringValue\": \"x\", \"DataType\": \"String\"}}}]}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "send-message-system-attributes-match",
+            "documentation": "A SendMessage MD5OfMessageSystemAttributes that matches the AWSTraceHeader input is accepted.",
+            "optional": true,
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "hi",
+                    "MessageSystemAttributes": {
+                        "AWSTraceHeader": {
+                            "DataType": "String",
+                            "StringValue": "Root=1-5759e988-bd862e3fe1be46a994272793;Sampled=1"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MD5OfMessageBody\": \"49f68a5c8493ec2c0bf489821c21fc3b\", \"MD5OfMessageSystemAttributes\": \"5f48eef650c1d0207456969c85af2fdd\", \"MessageId\": \"e60e41bf-6bff-42b1-a6b8-143fb62e98a0\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "send-message-system-attributes-mismatch",
+            "documentation": "A SendMessage MD5OfMessageSystemAttributes that does not match fails the operation without a retry.",
+            "optional": true,
+            "given": {
+                "operation": "SendMessage"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "MessageBody": "hi",
+                    "MessageSystemAttributes": {
+                        "AWSTraceHeader": {
+                            "DataType": "String",
+                            "StringValue": "Root=1-5759e988-bd862e3fe1be46a994272793;Sampled=1"
+                        }
+                    }
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"MD5OfMessageBody\": \"49f68a5c8493ec2c0bf489821c21fc3b\", \"MD5OfMessageSystemAttributes\": \"0408bb33aa149494a6a4683d58a7133f\", \"MessageId\": \"e60e41bf-6bff-42b1-a6b8-143fb62e98a0\"}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "e60e41bf-6bff-42b1-a6b8-143fb62e98a0"
+                ]
+            }
+        },
+        {
+            "id": "send-message-batch-system-attributes-match",
+            "documentation": "A SendMessageBatch entry whose MD5OfMessageSystemAttributes matches its request entry is accepted.",
+            "optional": true,
+            "given": {
+                "operation": "SendMessageBatch"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "Entries": [
+                        {
+                            "Id": "1",
+                            "MessageBody": "hi",
+                            "MessageSystemAttributes": {
+                                "AWSTraceHeader": {
+                                    "DataType": "String",
+                                    "StringValue": "Root=1-5759e988-bd862e3fe1be46a994272793;Sampled=1"
+                                }
+                            }
+                        },
+                        {
+                            "Id": "2",
+                            "MessageBody": "test"
+                        }
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Successful\": [{\"Id\": \"1\", \"MessageId\": \"e60e41bf-6bff-42b1-a6b8-143fb62e98a0\", \"MD5OfMessageBody\": \"49f68a5c8493ec2c0bf489821c21fc3b\", \"MD5OfMessageSystemAttributes\": \"5f48eef650c1d0207456969c85af2fdd\"}, {\"Id\": \"2\", \"MessageId\": \"456\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}], \"Failed\": []}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "success"
+            }
+        },
+        {
+            "id": "send-message-batch-system-attributes-mismatch",
+            "documentation": "The error for SendMessageBatch names only the entry whose MD5OfMessageSystemAttributes does not match.",
+            "optional": true,
+            "given": {
+                "operation": "SendMessageBatch"
+            },
+            "input": {
+                "params": {
+                    "QueueUrl": "https://sqs.us-east-1.amazonaws.com/123456789012/MyQueue",
+                    "Entries": [
+                        {
+                            "Id": "1",
+                            "MessageBody": "hi",
+                            "MessageSystemAttributes": {
+                                "AWSTraceHeader": {
+                                    "DataType": "String",
+                                    "StringValue": "Root=1-5759e988-bd862e3fe1be46a994272793;Sampled=1"
+                                }
+                            }
+                        },
+                        {
+                            "Id": "2",
+                            "MessageBody": "test"
+                        }
+                    ]
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/x-amz-json-1.0"
+                    },
+                    "body": "{\"Successful\": [{\"Id\": \"1\", \"MessageId\": \"e60e41bf-6bff-42b1-a6b8-143fb62e98a0\", \"MD5OfMessageBody\": \"49f68a5c8493ec2c0bf489821c21fc3b\", \"MD5OfMessageSystemAttributes\": \"0408bb33aa149494a6a4683d58a7133f\"}, {\"Id\": \"2\", \"MessageId\": \"456\", \"MD5OfMessageBody\": \"098f6bcd4621d373cade4e832627b4f6\"}], \"Failed\": []}"
+                }
+            },
+            "expected": {
+                "attempts": 1,
+                "outcome": "checksum-mismatch",
+                "messageIds": [
+                    "e60e41bf-6bff-42b1-a6b8-143fb62e98a0"
+                ]
+            }
+        }
+    ]
+}

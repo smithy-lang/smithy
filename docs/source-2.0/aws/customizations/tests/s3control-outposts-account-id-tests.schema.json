@@ -1,0 +1,159 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 Control Outposts account ID test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "region"
+                    ],
+                    "properties": {
+                        "region": {
+                            "type": "string",
+                            "description": "The Region the client is configured with."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 Control operation."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name."
+                        }
+                    }
+                },
+                "expected": {
+                    "$ref": "#/$defs/expected",
+                    "description": "The outcome of the call."
+                },
+                "alsoAllowed": {
+                    "$ref": "#/$defs/expected",
+                    "description": "A second outcome that a client MAY give instead of expected, because it treats AccountId as optional and lets the endpoint rule set supply x-amz-account-id."
+                }
+            }
+        },
+        "expected": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "url",
+                        "headers"
+                    ],
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "description": "The URL of the resolved endpoint."
+                        },
+                        "headers": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "description": "Every value the request has for each listed header, in order. A header sent twice has two values. Headers not listed are not checked."
+                        },
+                        "endpointParams": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "description": "Values bound to endpoint parameters, by name. null when the parameter is left unset."
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "error"
+                    ],
+                    "properties": {
+                        "error": {
+                            "type": "string",
+                            "description": "The endpoint resolution error. No request is sent."
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "missingRequired"
+                    ],
+                    "properties": {
+                        "missingRequired": {
+                            "type": "string",
+                            "description": "The member that input validation reports as required and missing. No request is sent."
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

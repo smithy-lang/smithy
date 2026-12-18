@@ -1,0 +1,1575 @@
+{
+    "$schema": "config-file-parser-tests.schema.json",
+    "suite": "config-file-parser",
+    "version": 1,
+    "documentation": "How the contents of a configuration file and a credentials file become profiles and SSO sessions, and which contents fail to parse. Specified by aws/client-customizations/config-files.",
+    "tests": [
+        {
+            "id": "empty-files-have-no-profiles",
+            "documentation": "Empty files have no profiles.",
+            "input": {
+                "configFile": ""
+            },
+            "expected": {
+                "profiles": {}
+            }
+        },
+        {
+            "id": "empty-profiles-have-no-properties",
+            "documentation": "Empty profiles have no properties.",
+            "input": {
+                "configFile": "[profile foo]\n"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "profile-definitions-must-end-with-brackets",
+            "documentation": "Profile definitions must end with brackets.",
+            "input": {
+                "configFile": "[profile foo"
+            },
+            "expected": {
+                "errorContaining": "Section definition must end with ']'"
+            }
+        },
+        {
+            "id": "profile-names-should-be-trimmed",
+            "documentation": "Profile names should be trimmed.",
+            "input": {
+                "configFile": "[profile \tfoo \t]"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "tabs-can-separate-profile-names-from-the-section",
+            "documentation": "Tabs can separate profile names from the section.",
+            "input": {
+                "configFile": "[profile\tfoo]"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "properties-must-be-defined-in-a-section",
+            "documentation": "Properties must be defined in a section.",
+            "input": {
+                "configFile": "name = value"
+            },
+            "expected": {
+                "errorContaining": "Expected a section definition"
+            }
+        },
+        {
+            "id": "profiles-can-contain-properties",
+            "documentation": "Profiles can contain properties.",
+            "input": {
+                "configFile": "[profile foo]\nname = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "windows-style-line-endings-are-supported",
+            "documentation": "Windows style line endings are supported.",
+            "input": {
+                "configFile": "[profile foo]\r\nname = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "equals-signs-are-supported-in-property-values",
+            "documentation": "Equals signs are supported in property values.",
+            "input": {
+                "configFile": "[profile foo]\nname = val=ue"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "val=ue"
+                    }
+                }
+            }
+        },
+        {
+            "id": "unicode-characters-are-supported-in-property-values",
+            "documentation": "Unicode characters are supported in property values.",
+            "input": {
+                "configFile": "[profile foo]\nname = \ud83d\ude02"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "\ud83d\ude02"
+                    }
+                }
+            }
+        },
+        {
+            "id": "profiles-can-contain-multiple-properties",
+            "documentation": "Profiles can contain multiple properties.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value",
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-keys-and-values-are-trimmed",
+            "documentation": "Property keys and values are trimmed.",
+            "input": {
+                "configFile": "[profile foo]\nname \t=  \tvalue \t"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-empty",
+            "documentation": "Property values can be empty.",
+            "input": {
+                "configFile": "[profile foo]\nname ="
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": ""
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-key-cannot-be-empty",
+            "documentation": "Property key cannot be empty.",
+            "input": {
+                "configFile": "[profile foo]\n= value"
+            },
+            "expected": {
+                "errorContaining": "Property did not have a name"
+            }
+        },
+        {
+            "id": "property-definitions-must-contain-an-equals-sign",
+            "documentation": "Property definitions must contain an equals sign.",
+            "input": {
+                "configFile": "[profile foo]\nkey : value"
+            },
+            "expected": {
+                "errorContaining": "Expected an '=' sign defining a property"
+            }
+        },
+        {
+            "id": "multiple-profiles-can-be-empty",
+            "documentation": "Multiple profiles can be empty.",
+            "input": {
+                "configFile": "[profile foo]\n[profile bar]"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "multiple-profiles-can-have-properties",
+            "documentation": "Multiple profiles can have properties.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile bar]\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    },
+                    "bar": {
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "blank-lines-are-ignored",
+            "documentation": "Blank lines are ignored.",
+            "input": {
+                "configFile": "\t \n[profile foo]\n\t\n \nname = value\n\t \n[profile bar]\n \t"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    },
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "pound-sign-comments-are-ignored",
+            "documentation": "Pound sign comments are ignored.",
+            "input": {
+                "configFile": "# Comment\n[profile foo] # Comment\nname = value # Comment with # sign"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "semicolon-sign-comments-are-ignored",
+            "documentation": "Semicolon sign comments are ignored.",
+            "input": {
+                "configFile": "; Comment\n[profile foo] ; Comment\nname = value ; Comment with ; sign"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "all-comment-types-can-be-used-together",
+            "documentation": "All comment types can be used together.",
+            "input": {
+                "configFile": "# Comment\n[profile foo] ; Comment\nname = value # Comment with ; sign"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "comments-can-be-empty",
+            "documentation": "Comments can be empty.",
+            "input": {
+                "configFile": ";\n[profile foo];\nname = value ;\n"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "comments-can-be-adjacent-to-profile-names",
+            "documentation": "Comments can be adjacent to profile names.",
+            "input": {
+                "configFile": "[profile foo]; Adjacent semicolons\n[profile bar]# Adjacent pound signs"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "comments-adjacent-to-values-are-included-in-the-value",
+            "documentation": "Comments adjacent to values are included in the value.",
+            "input": {
+                "configFile": "[profile foo]\nname = value; Adjacent semicolons\nname2 = value# Adjacent pound signs"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value; Adjacent semicolons",
+                        "name2": "value# Adjacent pound signs"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-continued-on-the-next-line",
+            "documentation": "Property values can be continued on the next line.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n -continued"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value\n-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-continued-with-multiple-lines",
+            "documentation": "Property values can be continued with multiple lines.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n -continued\n -and-continued"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value\n-continued\n-and-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuations-are-trimmed",
+            "documentation": "Continuations are trimmed.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n \t -continued \t "
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value\n-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuation-values-include-pound-comments",
+            "documentation": "Continuation values include pound comments.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n -continued # Comment"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value\n-continued # Comment"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuation-values-include-semicolon-comments",
+            "documentation": "Continuation values include semicolon comments.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n -continued ; Comment"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value\n-continued ; Comment"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuations-cannot-be-used-outside-of-a-profile",
+            "documentation": "Continuations cannot be used outside of a profile.",
+            "input": {
+                "configFile": " -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a section definition"
+            }
+        },
+        {
+            "id": "continuations-cannot-be-used-outside-of-a-property",
+            "documentation": "Continuations cannot be used outside of a property.",
+            "input": {
+                "configFile": "[profile foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition"
+            }
+        },
+        {
+            "id": "continuations-reset-with-profile-definitions",
+            "documentation": "Continuations reset with profile definitions.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition"
+            }
+        },
+        {
+            "id": "duplicate-profiles-in-the-same-file-merge-properties",
+            "documentation": "Duplicate profiles in the same file merge properties.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile foo]\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value",
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-a-profile-use-the-last-one-defined",
+            "documentation": "Duplicate properties in a profile use the last one defined.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\nname = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-duplicate-profiles-use-the-last-one-defined",
+            "documentation": "Duplicate properties in duplicate profiles use the last one defined.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile foo]\nname = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "default-profile-with-profile-prefix-overrides-default-profile-without-prefix-whe",
+            "documentation": "Default profile with profile prefix overrides default profile without prefix when profile prefix is first.",
+            "input": {
+                "configFile": "[profile default]\nname = value\n[default]\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "default": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "default-profile-with-profile-prefix-overrides-default-profile-without-prefix-whe-2",
+            "documentation": "Default profile with profile prefix overrides default profile without prefix when profile prefix is last.",
+            "input": {
+                "configFile": "[default]\nname2 = value2\n[profile default]\nname = value"
+            },
+            "expected": {
+                "profiles": {
+                    "default": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "invalid-profile-names-are-ignored",
+            "documentation": "Invalid profile names are ignored.",
+            "input": {
+                "configFile": "[profile in valid]\nname = value",
+                "credentialsFile": "[in valid 2]\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {}
+            }
+        },
+        {
+            "id": "invalid-property-names-are-ignored",
+            "documentation": "Invalid property names are ignored.",
+            "input": {
+                "configFile": "[profile foo]\nin valid = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "all-valid-identifier-characters-are-supported",
+            "documentation": "All valid identifier characters are supported.",
+            "input": {
+                "configFile": "[profile ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+]"
+            },
+            "expected": {
+                "profiles": {
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+": {}
+                }
+            }
+        },
+        {
+            "id": "all-valid-property-name-characters-are-supported",
+            "documentation": "All valid property name characters are supported.",
+            "input": {
+                "configFile": "[profile foo]\nABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+ = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "properties-can-have-sub-properties",
+            "documentation": "Properties can have sub-properties.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n name = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {
+                            "name": "value"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "invalid-sub-property-definitions-cause-an-error",
+            "documentation": "Invalid sub-property definitions cause an error.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n invalid"
+            },
+            "expected": {
+                "errorContaining": "Expected an '=' sign defining a property in sub-property"
+            }
+        },
+        {
+            "id": "sub-property-definitions-can-have-an-empty-value",
+            "documentation": "Sub-property definitions can have an empty value.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n name ="
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {
+                            "name": ""
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-have-pound-comments-applied-to-the-value",
+            "documentation": "Sub property definitions have pound comments applied to the value.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n name = value # Comment"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {
+                            "name": "value # Comment"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-have-semicolon-comments-applied-to-the-value",
+            "documentation": "Sub property definitions have semicolon comments applied to the value.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n name = value ; Comment"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {
+                            "name": "value ; Comment"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-cannot-have-an-empty-name",
+            "documentation": "Sub-property definitions cannot have an empty name.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n = value"
+            },
+            "expected": {
+                "errorContaining": "Property did not have a name in sub-property"
+            }
+        },
+        {
+            "id": "sub-property-definitions-cannot-have-an-invalid-name",
+            "documentation": "Sub-property definitions cannot have an invalid name.",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n in valid = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {}
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-properties-can-have-blank-lines-that-are-ignored",
+            "documentation": "Sub-properties can have blank lines that are ignored",
+            "input": {
+                "configFile": "[profile foo]\ns3 =\n name = value\n\t \n name2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "s3": {
+                            "name": "value",
+                            "name2": "value2"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "profiles-duplicated-in-multiple-files-are-merged",
+            "documentation": "Profiles duplicated in multiple files are merged.",
+            "input": {
+                "configFile": "[profile foo]\nname = value",
+                "credentialsFile": "[foo]\nname2 = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value",
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "default-profiles-with-mixed-prefixes-in-the-config-file-ignore-the-one-without-p",
+            "documentation": "Default profiles with mixed prefixes in the config file ignore the one without prefix when merging.",
+            "input": {
+                "configFile": "[profile default]\nname = value\n[default]\nname2 = value2\n[profile default]\nname3 = value3"
+            },
+            "expected": {
+                "profiles": {
+                    "default": {
+                        "name": "value",
+                        "name3": "value3"
+                    }
+                }
+            }
+        },
+        {
+            "id": "default-profiles-with-mixed-prefixes-merge-with-credentials",
+            "documentation": "Default profiles with mixed prefixes merge with credentials",
+            "input": {
+                "configFile": "[profile default]\nname = value\n[default]\nname2 = value2\n[profile default]\nname3 = value3",
+                "credentialsFile": "[default]\nsecret=foo"
+            },
+            "expected": {
+                "profiles": {
+                    "default": {
+                        "name": "value",
+                        "name3": "value3",
+                        "secret": "foo"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-between-files-uses-credentials-property",
+            "documentation": "Duplicate properties between files uses credentials property.",
+            "input": {
+                "configFile": "[profile foo]\nname = value",
+                "credentialsFile": "[foo]\nname = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "config-profiles-without-prefix-are-ignored",
+            "documentation": "Config profiles without prefix are ignored.",
+            "input": {
+                "configFile": "[foo]\nname = value"
+            },
+            "expected": {
+                "profiles": {}
+            }
+        },
+        {
+            "id": "credentials-profiles-with-prefix-are-ignored",
+            "documentation": "Credentials profiles with prefix are ignored.",
+            "input": {
+                "credentialsFile": "[profile foo]\nname = value"
+            },
+            "expected": {
+                "profiles": {}
+            }
+        },
+        {
+            "id": "comment-characters-adjacent-to-profile-decls",
+            "documentation": "Comment characters adjacent to profile decls",
+            "input": {
+                "configFile": "[profile foo]; semicolon\n[profile bar]# pound"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "invalid-continuation",
+            "documentation": "Invalid continuation",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition"
+            }
+        },
+        {
+            "id": "profile-name-with-no-space-after-profile-is-invalid",
+            "documentation": "profile name with no space after `profile` is invalid",
+            "input": {
+                "configFile": "[profilefoo]\nname = value\n[profile bar]"
+            },
+            "expected": {
+                "profiles": {
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "profile-name-with-extra-whitespace",
+            "documentation": "profile name with extra whitespace",
+            "input": {
+                "configFile": "[   profile foo    ]\nname = value\n[profile bar]"
+            },
+            "expected": {
+                "profiles": {
+                    "bar": {},
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "profile-name-with-extra-whitespace-in-credentials",
+            "documentation": "profile name with extra whitespace in credentials",
+            "input": {
+                "credentialsFile": "[   foo    ]\nname = value\n[profile bar]"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "properties-from-an-invalid-profile-name-are-ignored",
+            "documentation": "properties from an invalid profile name are ignored",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[profile in valid]\nx = 1\n[profile bar]\nname = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "bar": {
+                        "name": "value2"
+                    },
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-duplicate-profiles-use-the-last-one-defined-case-insensi",
+            "documentation": "Duplicate properties in duplicate profiles use the last one defined (case insensitive).",
+            "input": {
+                "configFile": "[profile foo]\nName = value\n[profile foo]\nname = value2"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "empty-files-have-no-sso-sessions",
+            "documentation": "Empty files have no sso sessions.",
+            "input": {
+                "configFile": ""
+            },
+            "expected": {
+                "ssoSessions": {}
+            }
+        },
+        {
+            "id": "empty-sso-sessions-have-no-properties",
+            "documentation": "Empty sso sessions have no properties.",
+            "input": {
+                "configFile": "[sso-session foo]\n"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "sso-sessions-without-a-name-are-ignored",
+            "documentation": "sso-sessions without a name are ignored.",
+            "input": {
+                "configFile": "[sso-session]\nname = value"
+            },
+            "expected": {
+                "ssoSessions": {}
+            }
+        },
+        {
+            "id": "sso-session-definitions-must-end-with-brackets",
+            "documentation": "sso-session definitions must end with brackets.",
+            "input": {
+                "configFile": "[sso-session foo"
+            },
+            "expected": {
+                "errorContaining": "Section definition must end with ']'"
+            }
+        },
+        {
+            "id": "sso-session-names-should-be-trimmed",
+            "documentation": "sso-session names should be trimmed.",
+            "input": {
+                "configFile": "[sso-session \tfoo \t]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "tabs-can-separate-sso-session-names-from-the-section",
+            "documentation": "Tabs can separate sso-session names from the section.",
+            "input": {
+                "configFile": "[sso-session\tfoo]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "sso-sessions-can-contain-properties",
+            "documentation": "sso-sessions can contain properties.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "windows-style-line-endings-are-supported-2",
+            "documentation": "Windows style line endings are supported.",
+            "input": {
+                "configFile": "[sso-session foo]\r\nname = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "equals-signs-are-supported-in-property-values-2",
+            "documentation": "Equals signs are supported in property values.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = val=ue"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "val=ue"
+                    }
+                }
+            }
+        },
+        {
+            "id": "unicode-characters-are-supported-in-property-values-2",
+            "documentation": "Unicode characters are supported in property values.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = \ud83d\ude02"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "\ud83d\ude02"
+                    }
+                }
+            }
+        },
+        {
+            "id": "sso-sessions-can-contain-multiple-properties",
+            "documentation": "sso-sessions can contain multiple properties.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\nname2 = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value",
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-keys-and-values-are-trimmed-2",
+            "documentation": "Property keys and values are trimmed.",
+            "input": {
+                "configFile": "[sso-session foo]\nname \t=  \tvalue \t"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-empty-2",
+            "documentation": "Property values can be empty.",
+            "input": {
+                "configFile": "[sso-session foo]\nname ="
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": ""
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-key-cannot-be-empty-2",
+            "documentation": "Property key cannot be empty.",
+            "input": {
+                "configFile": "[sso-session foo]\n= value"
+            },
+            "expected": {
+                "errorContaining": "Property did not have a name"
+            }
+        },
+        {
+            "id": "property-definitions-must-contain-an-equals-sign-2",
+            "documentation": "Property definitions must contain an equals sign.",
+            "input": {
+                "configFile": "[sso-session foo]\nkey : value"
+            },
+            "expected": {
+                "errorContaining": "Expected an '=' sign defining a property"
+            }
+        },
+        {
+            "id": "multiple-sso-sessions-can-be-empty",
+            "documentation": "Multiple sso-sessions can be empty.",
+            "input": {
+                "configFile": "[sso-session foo]\n[sso-session bar]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "multiple-sso-sessions-can-have-properties",
+            "documentation": "Multiple sso-sessions can have properties.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session bar]\nname2 = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    },
+                    "bar": {
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "blank-lines-are-ignored-2",
+            "documentation": "Blank lines are ignored.",
+            "input": {
+                "configFile": "\t \n[sso-session foo]\n\t\n \nname = value\n\t \n[sso-session bar]\n \t"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    },
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "pound-sign-comments-are-ignored-2",
+            "documentation": "Pound sign comments are ignored.",
+            "input": {
+                "configFile": "# Comment\n[sso-session foo] # Comment\nname = value # Comment with # sign"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "semicolon-sign-comments-are-ignored-2",
+            "documentation": "Semicolon sign comments are ignored.",
+            "input": {
+                "configFile": "; Comment\n[sso-session foo] ; Comment\nname = value ; Comment with ; sign"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "all-comment-types-can-be-used-together-2",
+            "documentation": "All comment types can be used together.",
+            "input": {
+                "configFile": "# Comment\n[sso-session foo] ; Comment\nname = value # Comment with ; sign"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "comments-can-be-empty-2",
+            "documentation": "Comments can be empty.",
+            "input": {
+                "configFile": ";\n[sso-session foo];\nname = value ;\n"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "comments-can-be-adjacent-to-sso-session-names",
+            "documentation": "Comments can be adjacent to sso-session names.",
+            "input": {
+                "configFile": "[sso-session foo]; Adjacent semicolons\n[sso-session bar]# Adjacent pound signs"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "comments-adjacent-to-values-are-included-in-the-value-2",
+            "documentation": "Comments adjacent to values are included in the value.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value; Adjacent semicolons\nname2 = value# Adjacent pound signs"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value; Adjacent semicolons",
+                        "name2": "value# Adjacent pound signs"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-continued-on-the-next-line-2",
+            "documentation": "Property values can be continued on the next line.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n -continued"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value\n-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "property-values-can-be-continued-with-multiple-lines-2",
+            "documentation": "Property values can be continued with multiple lines.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n -continued\n -and-continued"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value\n-continued\n-and-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuations-are-trimmed-2",
+            "documentation": "Continuations are trimmed.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n \t -continued \t "
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value\n-continued"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuation-values-include-pound-comments-2",
+            "documentation": "Continuation values include pound comments.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n -continued # Comment"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value\n-continued # Comment"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuation-values-include-semicolon-comments-2",
+            "documentation": "Continuation values include semicolon comments.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n -continued ; Comment"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value\n-continued ; Comment"
+                    }
+                }
+            }
+        },
+        {
+            "id": "continuations-cannot-be-used-outside-of-a-sso-session",
+            "documentation": "Continuations cannot be used outside of a sso-session.",
+            "input": {
+                "configFile": " -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a section definition"
+            }
+        },
+        {
+            "id": "continuations-cannot-be-used-outside-of-a-property-2",
+            "documentation": "Continuations cannot be used outside of a property.",
+            "input": {
+                "configFile": "[sso-session foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition"
+            }
+        },
+        {
+            "id": "continuations-reset-with-sso-session-definitions",
+            "documentation": "Continuations reset with sso-session definitions.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition"
+            }
+        },
+        {
+            "id": "duplicate-sso-sessions-in-the-same-file-merge-properties",
+            "documentation": "Duplicate sso-sessions in the same file merge properties.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session foo]\nname2 = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value",
+                        "name2": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-an-sso-session-use-the-last-one-defined",
+            "documentation": "Duplicate properties in an sso-session use the last one defined.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\nname = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-duplicate-sso-sessions-use-the-last-one-defined",
+            "documentation": "Duplicate properties in duplicate sso-sessions use the last one defined.",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session foo]\nname = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "invalid-sso-session-names-are-ignored",
+            "documentation": "Invalid sso-session names are ignored.",
+            "input": {
+                "configFile": "[sso-session in valid]\nname = value"
+            },
+            "expected": {
+                "ssoSessions": {}
+            }
+        },
+        {
+            "id": "invalid-property-names-are-ignored-2",
+            "documentation": "Invalid property names are ignored.",
+            "input": {
+                "configFile": "[sso-session foo]\nin valid = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {}
+                }
+            }
+        },
+        {
+            "id": "all-valid-identifier-characters-are-supported-2",
+            "documentation": "All valid identifier characters are supported.",
+            "input": {
+                "configFile": "[sso-session ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+": {}
+                }
+            }
+        },
+        {
+            "id": "all-valid-property-name-characters-are-supported-2",
+            "documentation": "All valid property name characters are supported.",
+            "input": {
+                "configFile": "[sso-session foo]\nABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+ = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123456789_-/.%@:+": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "properties-can-have-sub-properties-2",
+            "documentation": "Properties can have sub-properties.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n name = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {
+                            "name": "value"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "invalid-sub-property-definitions-cause-an-error-2",
+            "documentation": "Invalid sub-property definitions cause an error.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n invalid"
+            },
+            "expected": {
+                "errorContaining": "Expected an '=' sign defining a property in sub-property"
+            }
+        },
+        {
+            "id": "sub-property-definitions-can-have-an-empty-value-2",
+            "documentation": "Sub-property definitions can have an empty value.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n name ="
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {
+                            "name": ""
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-have-pound-comments-applied-to-the-value-2",
+            "documentation": "Sub property definitions have pound comments applied to the value.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n name = value # Comment"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {
+                            "name": "value # Comment"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-have-semicolon-comments-applied-to-the-value-2",
+            "documentation": "Sub property definitions have semicolon comments applied to the value.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n name = value ; Comment"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {
+                            "name": "value ; Comment"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-property-definitions-cannot-have-an-empty-name-2",
+            "documentation": "Sub-property definitions cannot have an empty name.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n = value"
+            },
+            "expected": {
+                "errorContaining": "Property did not have a name in sub-property"
+            }
+        },
+        {
+            "id": "sub-property-definitions-cannot-have-an-invalid-name-2",
+            "documentation": "Sub-property definitions cannot have an invalid name.",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n in valid = value"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {}
+                    }
+                }
+            }
+        },
+        {
+            "id": "sub-properties-can-have-blank-lines-that-are-ignored-2",
+            "documentation": "Sub-properties can have blank lines that are ignored",
+            "input": {
+                "configFile": "[sso-session foo]\ns3 =\n name = value\n\t \n name2 = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "s3": {
+                            "name": "value",
+                            "name2": "value2"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "config-profiles-without-prefix-are-ignored-2",
+            "documentation": "Config profiles without prefix are ignored.",
+            "input": {
+                "configFile": "[foo]\nname = value"
+            },
+            "expected": {
+                "ssoSessions": {}
+            }
+        },
+        {
+            "id": "comment-characters-adjacent-to-sso-session-decls",
+            "documentation": "Comment characters adjacent to sso-session decls",
+            "input": {
+                "configFile": "[sso-session foo]; semicolon\n[sso-session bar]# pound"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {},
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "invalid-continuation-2",
+            "documentation": "Invalid continuation",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session foo]\n -continued"
+            },
+            "expected": {
+                "errorContaining": "Expected a property definition, found continuation"
+            }
+        },
+        {
+            "id": "profile-name-with-no-space-after-sso-session-is-invalid",
+            "documentation": "profile name with no space after `sso-session` is invalid",
+            "input": {
+                "configFile": "[sso-sessionfoo]\nname = value\n[sso-session bar]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "bar": {}
+                }
+            }
+        },
+        {
+            "id": "sso-session-name-with-extra-whitespace",
+            "documentation": "sso-session name with extra whitespace",
+            "input": {
+                "configFile": "[   sso-session foo    ]\nname = value\n[sso-session bar]"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "bar": {},
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "properties-from-an-invalid-sso-session-name-are-ignored",
+            "documentation": "properties from an invalid sso-session name are ignored",
+            "input": {
+                "configFile": "[sso-session foo]\nname = value\n[sso-session in valid]\nx = 1\n[sso-session bar]\nname = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "bar": {
+                        "name": "value2"
+                    },
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        },
+        {
+            "id": "duplicate-properties-in-duplicate-sso-sessions-use-the-last-one-defined-case-ins",
+            "documentation": "Duplicate properties in duplicate sso-sessions use the last one defined (case insensitive).",
+            "input": {
+                "configFile": "[sso-session foo]\nName = value\n[sso-session foo]\nname = value2"
+            },
+            "expected": {
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value2"
+                    }
+                }
+            }
+        },
+        {
+            "id": "sso-sessions-in-the-credentials-file-are-ignored",
+            "documentation": "sso-sessions in the credentials file are ignored.",
+            "input": {
+                "credentialsFile": "[sso-session foo]\nName = value"
+            },
+            "expected": {
+                "ssoSessions": {}
+            }
+        },
+        {
+            "id": "profile-and-sso-session-can-share-names",
+            "documentation": "Profile and sso-session can share names.",
+            "input": {
+                "configFile": "[profile foo]\nname = value\n[sso-session foo]\nname = value"
+            },
+            "expected": {
+                "profiles": {
+                    "foo": {
+                        "name": "value"
+                    }
+                },
+                "ssoSessions": {
+                    "foo": {
+                        "name": "value"
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "retry-standard-tests.schema.json",
+  "suite": "retry-dynamodb",
+  "version": 1,
+  "documentation": "Retry defaults of DynamoDB clients, in the format of the retry-standard suite. Specified by aws/customizations/dynamodb-customizations.",
+  "tests": [
+    {
+      "id": "dynamodb-base-delay-and-four-attempts",
+      "documentation": "A DynamoDB client uses a base delay of 0.025 seconds and a default of 4 attempts.",
+      "given": {
+        "service": "dynamodb",
+        "exponential_base": 1
+      },
+      "responses": [
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 486,
+            "delay": 0.025
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 472,
+            "delay": 0.05
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "retry_request",
+            "retry_quota": 458,
+            "delay": 0.1
+          }
+        },
+        {
+          "response": {
+            "status_code": 500
+          },
+          "expected": {
+            "outcome": "max_attempts_exceeded",
+            "retry_quota": 458
+          }
+        }
+      ]
+    }
+  ]
+}

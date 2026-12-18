@@ -5,7 +5,11 @@ Operation requests might fail for a number of reasons that are unrelated to the
 input parameters, such as a transient network issue or excessive load on the
 service. This guide gives recommendations on how Smithy clients can
 automatically retry failed requests in those cases, and how a robust system for
-pluggable retry strategies can be implemented.
+pluggable retry strategies can be implemented. The
+[retry strategies](project:../../additional-specs/retry-strategies/index.rst)
+specification defines the standard and adaptive retry algorithms, and
+[AWS retries](project:../../aws/client-customizations/retries.rst) defines the
+AWS configuration and defaults.
 
 ## Why is a retry system recommended?
 

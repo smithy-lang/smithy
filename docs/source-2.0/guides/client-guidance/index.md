@@ -65,4 +65,7 @@ dns
 identity-auth
 plugins
 interceptors
+identity-chains
+type-registries
+schemas
 ```

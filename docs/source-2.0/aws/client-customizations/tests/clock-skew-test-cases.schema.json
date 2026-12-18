@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clock Skew Correction Test Cases",
+  "description": "Test cases for clock skew correction. Each test defines a sequence of operations on a single client.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/test"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "test": {
+      "type": "object",
+      "required": [
+        "id",
+        "documentation",
+        "operations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array",
+          "description": "Sequence of operations executed on the same client. ClientSkew carries forward between operations.",
+          "items": {
+            "$ref": "#/$defs/operation"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "initialClientSkew",
+        "attempts",
+        "expectedClientSkew",
+        "expectedOutcome"
+      ],
+      "properties": {
+        "initialClientSkew": {
+          "type": "integer",
+          "description": "Value of ClientSkew in seconds at the start of this operation."
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "description": "Maximum number of attempts allowed for this operation. If omitted, the SDK default applies.",
+          "minimum": 1
+        },
+        "attempts": {
+          "type": "array",
+          "description": "Sequence of attempts in the retry loop.",
+          "items": {
+            "$ref": "#/$defs/attempt"
+          },
+          "minItems": 1
+        },
+        "expectedClientSkew": {
+          "type": "integer",
+          "description": "Expected value of ClientSkew in seconds after all attempts complete."
+        },
+        "expectedOutcome": {
+          "type": "string",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "description": "Whether the operation is expected to succeed or fail."
+        },
+        "documentation": {
+          "type": "string",
+          "description": "Optional explanation of the operation's purpose or expected behavior."
+        }
+      },
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "required": [
+        "clientTimeAtSend",
+        "clientTimeAtReceive",
+        "expectedSigningTime",
+        "response"
+      ],
+      "properties": {
+        "clientTimeAtSend": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The client's local time when the request is sent (ISO 8601)."
+        },
+        "clientTimeAtReceive": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The client's local time when the response headers are received (ISO 8601)."
+        },
+        "expectedSigningTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The expected signing timestamp on the request (ISO 8601). Equal to clientTimeAtSend + AttemptSkew."
+        },
+        "response": {
+          "$ref": "#/$defs/response"
+        }
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "statusCode",
+        "headers"
+      ],
+      "properties": {
+        "statusCode": {
+          "type": "integer",
+          "description": "HTTP status code of the response."
+        },
+        "headers": {
+          "type": "object",
+          "description": "HTTP response headers. 'Date' is in RFC 7231 format. 'Age' is in seconds.",
+          "properties": {
+            "Date": {
+              "type": "string"
+            },
+            "Age": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "errorCode": {
+          "type": "string",
+          "description": "The AWS error code returned in the response body, if any."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

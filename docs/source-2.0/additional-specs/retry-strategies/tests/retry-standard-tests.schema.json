@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retry strategy test suite",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/test"
+      }
+    }
+  },
+  "$defs": {
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "documentation",
+        "given",
+        "responses"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Configuration of the retry strategy. Each key overrides a default.",
+          "properties": {
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The maximum number of attempts, overriding the default."
+            },
+            "initial_retry_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The starting number of tokens in the retry quota, overriding INITIAL_RETRY_TOKENS."
+            },
+            "exponential_base": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The jitter b applied to the exponential backoff, overriding the default (random)."
+            },
+            "max_backoff_time": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "MAX_BACKOFF in seconds, overriding the default."
+            },
+            "service": {
+              "type": "string",
+              "description": "The service the operation belongs to, for service-specific behavior."
+            },
+            "long_polling": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether the operation is a long-polling operation (it has the smithy.api#longPoll trait)."
+            }
+          }
+        },
+        "responses": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The responses to one client's attempts, in order, each with the expected result. A response whose outcome is not retry_request ends that operation invocation, and the next response starts a new invocation on the same client, sharing its retry quota.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "response",
+              "expected"
+            ],
+            "properties": {
+              "response": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status_code"
+                ],
+                "properties": {
+                  "status_code": {
+                    "type": "integer",
+                    "description": "The HTTP status code."
+                  },
+                  "error_code": {
+                    "type": "string",
+                    "description": "The error code of the service error."
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "HTTP response headers."
+                  },
+                  "modeled": {
+                    "type": "boolean",
+                    "description": "Whether the error is a modeled error of the operation. false if not specified."
+                  }
+                }
+              },
+              "expected": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome"
+                ],
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "success",
+                      "retry_request",
+                      "max_attempts_exceeded",
+                      "retry_quota_exceeded",
+                      "fail_request"
+                    ],
+                    "description": "The outcome of MakeSDKRequest() for this response."
+                  },
+                  "retry_quota": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The balance of the retry quota after this response."
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "For retry_request, the seconds to sleep before the next attempt. For retry_quota_exceeded, the seconds to wait before returning the response (long-polling operations). Absent means no delay."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

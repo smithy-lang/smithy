@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Schema for the login credentials provider test suite",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentation",
+          "configContents",
+          "cacheContents",
+          "outcomes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Unique kebab-case identifier of the test"
+          },
+          "documentation": {
+            "type": "string",
+            "description": "Human-readable description of what this test case validates"
+          },
+          "configContents": {
+            "type": "string",
+            "description": "AWS config file contents as a string (INI format)"
+          },
+          "cacheContents": {
+            "type": "object",
+            "description": "Mock cache file contents as JSON objects"
+          },
+          "invalidatedAccessKeyId": {
+            "type": "string",
+            "description": "Optional. Access key ID of credentials that were invalidated. The case is the refresh that follows that invalidation."
+          },
+          "mockApiCalls": {
+            "type": "array",
+            "description": "Optional array of mock API calls for refreshing via CreateOAuth2Token",
+            "items": {
+              "type": "object",
+              "required": [
+                "request"
+              ],
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "tokenInput"
+                  ],
+                  "properties": {
+                    "tokenInput": {
+                      "type": "object",
+                      "required": [
+                        "clientId",
+                        "refreshToken",
+                        "grantType"
+                      ],
+                      "properties": {
+                        "clientId": {
+                          "type": "string",
+                          "description": "OAuth2 client identifier"
+                        },
+                        "refreshToken": {
+                          "type": "string",
+                          "description": "OAuth2 refresh token"
+                        },
+                        "grantType": {
+                          "type": "string",
+                          "enum": [
+                            "refresh_token"
+                          ],
+                          "description": "OAuth2 grant type"
+                        }
+                      }
+                    }
+                  }
+                },
+                "response": {
+                  "type": "object",
+                  "required": [
+                    "tokenOutput"
+                  ],
+                  "properties": {
+                    "tokenOutput": {
+                      "type": "object",
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "expiresIn"
+                      ],
+                      "properties": {
+                        "accessToken": {
+                          "type": "object",
+                          "required": [
+                            "accessKeyId",
+                            "secretAccessKey",
+                            "sessionToken"
+                          ],
+                          "properties": {
+                            "accessKeyId": {
+                              "type": "string",
+                              "description": "AWS access key ID"
+                            },
+                            "secretAccessKey": {
+                              "type": "string",
+                              "description": "AWS secret access key"
+                            },
+                            "sessionToken": {
+                              "type": "string",
+                              "description": "AWS session token"
+                            }
+                          }
+                        },
+                        "refreshToken": {
+                          "type": "string",
+                          "description": "New OAuth2 refresh token"
+                        },
+                        "expiresIn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Token expiration time in seconds"
+                        }
+                      }
+                    }
+                  }
+                },
+                "responseCode": {
+                  "type": "integer",
+                  "description": "HTTP response code for error responses",
+                  "minimum": 100,
+                  "maximum": 599
+                }
+              }
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "description": "Expected outcomes for this test case",
+            "items": {
+              "type": "object",
+              "required": [
+                "result"
+              ],
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "credentials",
+                    "error",
+                    "cacheContents"
+                  ],
+                  "description": "Expected result type"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "result": {
+                        "const": "credentials"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "accessKeyId",
+                      "secretAccessKey",
+                      "sessionToken",
+                      "accountId"
+                    ],
+                    "properties": {
+                      "accessKeyId": {
+                        "type": "string",
+                        "description": "Expected AWS access key ID"
+                      },
+                      "secretAccessKey": {
+                        "type": "string",
+                        "description": "Expected AWS secret access key"
+                      },
+                      "sessionToken": {
+                        "type": "string",
+                        "description": "Expected AWS session token"
+                      },
+                      "accountId": {
+                        "type": "string",
+                        "description": "Expected AWS account ID (12 digits)"
+                      },
+                      "expiresAt": {
+                        "type": "string",
+                        "description": "Expected token expiration timestamp"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "result": {
+                        "const": "error"
+                      }
+                    }
+                  },
+                  "then": {
+                    "description": "Expected error outcome - validate SDK-specific exception shapes if possible"
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "result": {
+                        "const": "cacheContents"
+                      }
+                    }
+                  },
+                  "then": {
+                    "description": "Expected cache contents after operation - any JSON object structure"
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

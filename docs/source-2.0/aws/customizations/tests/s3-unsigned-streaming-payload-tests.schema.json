@@ -1,0 +1,149 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "S3 unsigned streaming payload test suite",
+    "type": "object",
+    "required": [
+        "$schema",
+        "suite",
+        "version",
+        "documentation",
+        "tests"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "suite": {
+            "type": "string"
+        },
+        "version": {
+            "const": 1
+        },
+        "documentation": {
+            "type": "string"
+        },
+        "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/test"
+            }
+        }
+    },
+    "$defs": {
+        "test": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "documentation",
+                "given",
+                "input",
+                "expected"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "documentation": {
+                    "type": "string"
+                },
+                "given": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "scheme"
+                    ],
+                    "properties": {
+                        "scheme": {
+                            "enum": [
+                                "https",
+                                "http"
+                            ],
+                            "description": "The scheme of the request: https for TLS, http for plain HTTP."
+                        },
+                        "payloadSigningEnabled": {
+                            "type": "boolean",
+                            "description": "Whether the caller has turned payload signing on for HTTPS requests. Default false."
+                        },
+                        "awsChunked": {
+                            "type": "boolean",
+                            "description": "Whether the client sends the payload with aws-chunked encoding. Default false. true whenever trailingChecksum is true."
+                        },
+                        "trailingChecksum": {
+                            "type": "boolean",
+                            "description": "Whether the client sends a request checksum as an aws-chunked trailer, as Flexible Checksums calls for. Default false."
+                        }
+                    }
+                },
+                "input": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation",
+                        "params",
+                        "payload"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "type": "string",
+                            "description": "The S3 operation."
+                        },
+                        "params": {
+                            "type": "object",
+                            "description": "The operation input, by member name, other than the payload member."
+                        },
+                        "payload": {
+                            "type": "string",
+                            "description": "The payload, as the caller provides it."
+                        }
+                    }
+                },
+                "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "contentSha256"
+                    ],
+                    "properties": {
+                        "contentSha256": {
+                            "type": "string",
+                            "description": "The payload hash of the signature, which is also the value of the x-amz-content-sha256 header."
+                        }
+                    }
+                }
+            }
+        },
+        "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "An HTTP response.",
+            "required": [
+                "statusCode"
+            ],
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "description": "The HTTP status code of the response."
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "The response headers."
+                },
+                "body": {
+                    "type": "string",
+                    "description": "The response body."
+                },
+                "bodyBase64": {
+                    "type": "string",
+                    "description": "The response body, base64-encoded, for a body that is not text."
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,360 @@
+{
+    "$schema": "s3-list-url-encoding-tests.schema.json",
+    "suite": "s3-list-url-encoding",
+    "version": 1,
+    "documentation": "When a client sends encoding-type=url on S3 list operations, and which output members it URL-decodes. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "list-objects-v2-decoded",
+            "documentation": "A client that sends encoding-type=url for ListObjectsV2 decodes Prefix, StartAfter, Delimiter, Key and CommonPrefixes.",
+            "optional": true,
+            "input": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "café/",
+                    "Delimiter": "/",
+                    "StartAfter": "café/a&b.txt"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>caf%C3%A9/</Prefix><StartAfter>caf%C3%A9/a%26b.txt</StartAfter><KeyCount>2</KeyCount><MaxKeys>1000</MaxKeys><Delimiter>/</Delimiter><EncodingType>url</EncodingType><IsTruncated>false</IsTruncated><Contents><Key>caf%C3%A9/menu%01.txt</Key><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Contents><CommonPrefixes><Prefix>caf%C3%A9/plats%26desserts/</Prefix></CommonPrefixes></ListBucketResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "café/",
+                    "StartAfter": "café/a&b.txt",
+                    "Delimiter": "/",
+                    "Contents": [
+                        {
+                            "Key": "café/menu\u0001.txt"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "café/plats&desserts/"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "list-objects-decoded",
+            "documentation": "A client that sends encoding-type=url for ListObjects decodes Marker and NextMarker as well.",
+            "optional": true,
+            "input": {
+                "operation": "ListObjects",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "Delimiter": "/",
+                    "Marker": "données/café.txt",
+                    "MaxKeys": 2
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>donn%C3%A9es/</Prefix><Marker>donn%C3%A9es/caf%C3%A9.txt</Marker><NextMarker>donn%C3%A9es/%C3%A9t%C3%A9/</NextMarker><MaxKeys>2</MaxKeys><Delimiter>/</Delimiter><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><Contents><Key>donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt</Key><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Contents><CommonPrefixes><Prefix>donn%C3%A9es/%C3%A9t%C3%A9/</Prefix></CommonPrefixes></ListBucketResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "données/",
+                    "Marker": "données/café.txt",
+                    "NextMarker": "données/été/",
+                    "Delimiter": "/",
+                    "Contents": [
+                        {
+                            "Key": "données/résumé\u0001.txt"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "données/été/"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "list-object-versions-decoded",
+            "documentation": "A client that sends encoding-type=url for ListObjectVersions decodes KeyMarker, NextKeyMarker and the keys of versions and delete markers.",
+            "optional": true,
+            "input": {
+                "operation": "ListObjectVersions",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "KeyMarker": "données/café.txt",
+                    "MaxKeys": 2
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListVersionsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>donn%C3%A9es/</Prefix><KeyMarker>donn%C3%A9es/caf%C3%A9.txt</KeyMarker><VersionIdMarker></VersionIdMarker><NextKeyMarker>donn%C3%A9es/r%C3%A9sum%C3%A9.txt</NextKeyMarker><NextVersionIdMarker>QUpfdndhfd8438MNFDN93jdnJFkdmqnh893</NextVersionIdMarker><MaxKeys>2</MaxKeys><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><DeleteMarker><Key>donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt</Key><VersionId>3HL4kqCxf3vjVBH40Nrjfkd</VersionId><IsLatest>true</IsLatest><LastModified>2026-12-16T21:00:00.000Z</LastModified></DeleteMarker><Version><Key>donn%C3%A9es/r%C3%A9sum%C3%A9.txt</Key><VersionId>QUpfdndhfd8438MNFDN93jdnJFkdmqnh893</VersionId><IsLatest>true</IsLatest><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Version></ListVersionsResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "données/",
+                    "KeyMarker": "données/café.txt",
+                    "NextKeyMarker": "données/résumé.txt",
+                    "DeleteMarkers": [
+                        {
+                            "Key": "données/résumé\u0001.txt"
+                        }
+                    ],
+                    "Versions": [
+                        {
+                            "Key": "données/résumé.txt"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "list-multipart-uploads-decoded",
+            "documentation": "A client that sends encoding-type=url for ListMultipartUploads decodes the markers, upload keys and common prefixes.",
+            "optional": true,
+            "input": {
+                "operation": "ListMultipartUploads",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "Delimiter": "/",
+                    "KeyMarker": "données/café.txt",
+                    "MaxUploads": 2
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListMultipartUploadsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Bucket>amzn-s3-demo-bucket</Bucket><KeyMarker>donn%C3%A9es/caf%C3%A9.txt</KeyMarker><UploadIdMarker></UploadIdMarker><NextKeyMarker>donn%C3%A9es/vid%C3%A9o.mp4</NextKeyMarker><NextUploadIdMarker>VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA</NextUploadIdMarker><Delimiter>/</Delimiter><Prefix>donn%C3%A9es/</Prefix><MaxUploads>2</MaxUploads><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><Upload><Key>donn%C3%A9es/vid%C3%A9o.mp4</Key><UploadId>VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA</UploadId><StorageClass>STANDARD</StorageClass><Initiated>2026-12-16T21:00:00.000Z</Initiated></Upload><CommonPrefixes><Prefix>donn%C3%A9es/photos%26/</Prefix></CommonPrefixes></ListMultipartUploadsResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "données/",
+                    "Delimiter": "/",
+                    "KeyMarker": "données/café.txt",
+                    "NextKeyMarker": "données/vidéo.mp4",
+                    "Uploads": [
+                        {
+                            "Key": "données/vidéo.mp4"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "données/photos&/"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "caller-encoding-list-objects-v2",
+            "documentation": "When the caller sets EncodingType, ListObjectsV2 output is returned without decoding.",
+            "input": {
+                "operation": "ListObjectsV2",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "café/",
+                    "Delimiter": "/",
+                    "StartAfter": "café/a&b.txt",
+                    "EncodingType": "url"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>caf%C3%A9/</Prefix><StartAfter>caf%C3%A9/a%26b.txt</StartAfter><KeyCount>2</KeyCount><MaxKeys>1000</MaxKeys><Delimiter>/</Delimiter><EncodingType>url</EncodingType><IsTruncated>false</IsTruncated><Contents><Key>caf%C3%A9/menu%01.txt</Key><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Contents><CommonPrefixes><Prefix>caf%C3%A9/plats%26desserts/</Prefix></CommonPrefixes></ListBucketResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "caf%C3%A9/",
+                    "StartAfter": "caf%C3%A9/a%26b.txt",
+                    "Delimiter": "/",
+                    "Contents": [
+                        {
+                            "Key": "caf%C3%A9/menu%01.txt"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "caf%C3%A9/plats%26desserts/"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "caller-encoding-list-objects",
+            "documentation": "When the caller sets EncodingType, ListObjects output is returned without decoding.",
+            "input": {
+                "operation": "ListObjects",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "Delimiter": "/",
+                    "Marker": "données/café.txt",
+                    "MaxKeys": 2,
+                    "EncodingType": "url"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>donn%C3%A9es/</Prefix><Marker>donn%C3%A9es/caf%C3%A9.txt</Marker><NextMarker>donn%C3%A9es/%C3%A9t%C3%A9/</NextMarker><MaxKeys>2</MaxKeys><Delimiter>/</Delimiter><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><Contents><Key>donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt</Key><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Contents><CommonPrefixes><Prefix>donn%C3%A9es/%C3%A9t%C3%A9/</Prefix></CommonPrefixes></ListBucketResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "donn%C3%A9es/",
+                    "Marker": "donn%C3%A9es/caf%C3%A9.txt",
+                    "NextMarker": "donn%C3%A9es/%C3%A9t%C3%A9/",
+                    "Delimiter": "/",
+                    "Contents": [
+                        {
+                            "Key": "donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "donn%C3%A9es/%C3%A9t%C3%A9/"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "caller-encoding-list-object-versions",
+            "documentation": "When the caller sets EncodingType, ListObjectVersions output is returned without decoding.",
+            "input": {
+                "operation": "ListObjectVersions",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "KeyMarker": "données/café.txt",
+                    "MaxKeys": 2,
+                    "EncodingType": "url"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListVersionsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Name>amzn-s3-demo-bucket</Name><Prefix>donn%C3%A9es/</Prefix><KeyMarker>donn%C3%A9es/caf%C3%A9.txt</KeyMarker><VersionIdMarker></VersionIdMarker><NextKeyMarker>donn%C3%A9es/r%C3%A9sum%C3%A9.txt</NextKeyMarker><NextVersionIdMarker>QUpfdndhfd8438MNFDN93jdnJFkdmqnh893</NextVersionIdMarker><MaxKeys>2</MaxKeys><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><DeleteMarker><Key>donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt</Key><VersionId>3HL4kqCxf3vjVBH40Nrjfkd</VersionId><IsLatest>true</IsLatest><LastModified>2026-12-16T21:00:00.000Z</LastModified></DeleteMarker><Version><Key>donn%C3%A9es/r%C3%A9sum%C3%A9.txt</Key><VersionId>QUpfdndhfd8438MNFDN93jdnJFkdmqnh893</VersionId><IsLatest>true</IsLatest><LastModified>2026-12-16T21:00:00.000Z</LastModified><ETag>&quot;6f5902ac237024bdd0c176cb93063dc4&quot;</ETag><Size>12</Size><StorageClass>STANDARD</StorageClass></Version></ListVersionsResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "donn%C3%A9es/",
+                    "KeyMarker": "donn%C3%A9es/caf%C3%A9.txt",
+                    "NextKeyMarker": "donn%C3%A9es/r%C3%A9sum%C3%A9.txt",
+                    "DeleteMarkers": [
+                        {
+                            "Key": "donn%C3%A9es/r%C3%A9sum%C3%A9%01.txt"
+                        }
+                    ],
+                    "Versions": [
+                        {
+                            "Key": "donn%C3%A9es/r%C3%A9sum%C3%A9.txt"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "caller-encoding-list-multipart-uploads",
+            "documentation": "When the caller sets EncodingType, ListMultipartUploads output is returned without decoding.",
+            "input": {
+                "operation": "ListMultipartUploads",
+                "params": {
+                    "Bucket": "amzn-s3-demo-bucket",
+                    "Prefix": "données/",
+                    "Delimiter": "/",
+                    "KeyMarker": "données/café.txt",
+                    "MaxUploads": 2,
+                    "EncodingType": "url"
+                },
+                "response": {
+                    "statusCode": 200,
+                    "headers": {
+                        "Content-Type": "application/xml"
+                    },
+                    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListMultipartUploadsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Bucket>amzn-s3-demo-bucket</Bucket><KeyMarker>donn%C3%A9es/caf%C3%A9.txt</KeyMarker><UploadIdMarker></UploadIdMarker><NextKeyMarker>donn%C3%A9es/vid%C3%A9o.mp4</NextKeyMarker><NextUploadIdMarker>VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA</NextUploadIdMarker><Delimiter>/</Delimiter><Prefix>donn%C3%A9es/</Prefix><MaxUploads>2</MaxUploads><IsTruncated>true</IsTruncated><EncodingType>url</EncodingType><Upload><Key>donn%C3%A9es/vid%C3%A9o.mp4</Key><UploadId>VXBsb2FkIElEIGZvciA2aWWpbmcncyBteS1tb3ZpZS5tMnRzIHVwbG9hZA</UploadId><StorageClass>STANDARD</StorageClass><Initiated>2026-12-16T21:00:00.000Z</Initiated></Upload><CommonPrefixes><Prefix>donn%C3%A9es/photos%26/</Prefix></CommonPrefixes></ListMultipartUploadsResult>"
+                }
+            },
+            "expected": {
+                "request": {
+                    "query": {
+                        "encoding-type": "url"
+                    }
+                },
+                "output": {
+                    "Prefix": "donn%C3%A9es/",
+                    "Delimiter": "/",
+                    "KeyMarker": "donn%C3%A9es/caf%C3%A9.txt",
+                    "NextKeyMarker": "donn%C3%A9es/vid%C3%A9o.mp4",
+                    "Uploads": [
+                        {
+                            "Key": "donn%C3%A9es/vid%C3%A9o.mp4"
+                        }
+                    ],
+                    "CommonPrefixes": [
+                        {
+                            "Prefix": "donn%C3%A9es/photos%26/"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

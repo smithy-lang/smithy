@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Test cases for how the SSO token provider treats a profile. Each test gives a shared configuration and a profile name, and says whether the provider attempts to load a token, skips the profile, or raises an error.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "suite",
+    "version",
+    "documentation",
+    "tests"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentation",
+          "given",
+          "input",
+          "expected"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "documentation": {
+            "type": "string"
+          },
+          "given": {
+            "type": "object",
+            "required": [
+              "config"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "config": {
+                "type": "object",
+                "description": "A JSON representation of the shared configuration file.",
+                "required": [
+                  "profiles"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "profiles": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The profile sections, by profile name."
+                  },
+                  "sso_sessions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The sso-session sections, by session name."
+                  }
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "required": [
+              "profile"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "profile": {
+                "type": "string",
+                "description": "The name of the profile the client uses."
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": [
+              "resolves"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "resolves": {
+                "type": "boolean",
+                "description": "true if the SSO token provider attempts to load a token. false if it does not, and the next token provider in the chain is used."
+              },
+              "error": {
+                "enum": [
+                  "InvalidConfiguration"
+                ],
+                "description": "The error the SSO token provider raises for the profile."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

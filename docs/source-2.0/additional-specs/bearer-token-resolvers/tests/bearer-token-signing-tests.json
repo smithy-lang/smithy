@@ -1,0 +1,60 @@
+{
+  "$schema": "bearer-token-signing-tests.schema.json",
+  "suite": "bearer-token-signing",
+  "version": 1,
+  "documentation": "The Authorization header that a client sets when it applies bearer token authorization to a request. Specified by `additional-specs/bearer-token-resolvers/token-identities`.",
+  "tests": [
+    {
+      "id": "minimal-bearer-auth",
+      "documentation": "A token produces an Authorization header with the Bearer scheme.",
+      "input": {
+        "headers": {},
+        "token": "mF_9.B5f-4.1JqM"
+      },
+      "expected": {
+        "headers": {
+          "Authorization": "Bearer mF_9.B5f-4.1JqM"
+        }
+      }
+    },
+    {
+      "id": "longer-token",
+      "documentation": "A longer token is placed in the header unchanged.",
+      "input": {
+        "headers": {},
+        "token": "eW91J3JlIG5vdCBzdXBwb3NlZCB0byBkZWNvZGUgdGhpcyE="
+      },
+      "expected": {
+        "headers": {
+          "Authorization": "Bearer eW91J3JlIG5vdCBzdXBwb3NlZCB0byBkZWNvZGUgdGhpcyE="
+        }
+      }
+    },
+    {
+      "id": "signer-overrides-existing-header",
+      "documentation": "The signer replaces an existing Authorization header.",
+      "input": {
+        "headers": {
+          "Authorization": "Bearer foo"
+        },
+        "token": "mF_9.B5f-4.1JqM"
+      },
+      "expected": {
+        "headers": {
+          "Authorization": "Bearer mF_9.B5f-4.1JqM"
+        }
+      }
+    },
+    {
+      "id": "signer-requires-a-token",
+      "documentation": "Signing without a token raises NoTokenError.",
+      "input": {
+        "headers": {},
+        "token": null
+      },
+      "expected": {
+        "error": "NoTokenError"
+      }
+    }
+  ]
+}

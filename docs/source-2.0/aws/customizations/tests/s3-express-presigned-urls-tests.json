@@ -1,0 +1,46 @@
+{
+    "$schema": "s3-express-presigned-urls-tests.schema.json",
+    "suite": "s3-express-presigned-urls",
+    "version": 1,
+    "documentation": "The endpoint and the query parameters of presigned URLs for S3 Express buckets. Specified by aws/customizations/s3-customizations.",
+    "tests": [
+        {
+            "id": "presigned-session-auth",
+            "documentation": "X-Amz-Security-Token is not in the URL, regardless of which credentials were used to obtain the S3 Express credentials.",
+            "given": {
+                "bucket": "test-presigned-url--use1-az2--x-s3",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": false,
+                "credentialsHaveSessionToken": true
+            },
+            "expected": {
+                "host": "test-presigned-url--use1-az2--x-s3.s3express-use1-az2.us-east-1.amazonaws.com",
+                "queryParametersPresent": [
+                    "X-Amz-S3session-Token"
+                ],
+                "queryParametersAbsent": [
+                    "X-Amz-Security-Token"
+                ]
+            }
+        },
+        {
+            "id": "presigned-session-auth-disabled",
+            "documentation": "With session auth disabled, X-Amz-Security-Token is in the URL when STS credentials are used.",
+            "given": {
+                "bucket": "test-presigned-url--use1-az2--x-s3",
+                "region": "us-east-1",
+                "disableS3ExpressSessionAuth": true,
+                "credentialsHaveSessionToken": true
+            },
+            "expected": {
+                "host": "test-presigned-url--use1-az2--x-s3.s3express-use1-az2.us-east-1.amazonaws.com",
+                "queryParametersPresent": [
+                    "X-Amz-Security-Token"
+                ],
+                "queryParametersAbsent": [
+                    "X-Amz-S3session-Token"
+                ]
+            }
+        }
+    ]
+}
