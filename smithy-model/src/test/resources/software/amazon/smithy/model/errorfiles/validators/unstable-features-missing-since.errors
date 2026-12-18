@@ -1,0 +1,1 @@
+[ERROR] smithy.example#MyService: Error creating trait `unstableFeatures`: Missing expected member `since`. | Model

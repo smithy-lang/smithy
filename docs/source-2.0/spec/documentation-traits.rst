@@ -568,8 +568,8 @@ following members:
         preview.
     * - since
       - ``string``
-      - The date the feature became unstable, in ``YYYY-MM-DD`` format.
-        Once set, the value cannot be changed.
+      - **Required**. The date the feature became unstable, in
+        ``YYYY-MM-DD`` format. Once set, the value cannot be updated.
 
 A shape becomes part of a preview feature by applying the :ref:`unstable trait
 <unstable-trait>` with a ``featureId`` that matches a key in the enclosing
