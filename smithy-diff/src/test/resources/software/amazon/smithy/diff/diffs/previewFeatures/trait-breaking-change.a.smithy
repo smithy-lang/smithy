@@ -8,7 +8,7 @@ namespace smithy.example
 // GuardRemoveOp drops its featureId (-> bare @unstable); both are trait-level guards that stay blocking.
 // GuardBareOp gains a bare @unstable (allowed) and GuardNewOp is brand new (allowed).
 @unstableFeatures(
-    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW" }
+    EXAMPLE_PREVIEW: { message: "preview", reason: "PREVIEW", since: "2026-01-01" }
 )
 service Example {
     version: "2020-01-01"

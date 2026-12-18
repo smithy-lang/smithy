@@ -22,7 +22,7 @@ public class UnstableFeaturesTraitTest {
     public void loadsTrait() {
         Node node = Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": "
                 + "{\"message\": \"This is my preview operation and is subject to change!\", "
-                + "\"reason\": \"PREVIEW\"}}");
+                + "\"reason\": \"PREVIEW\", \"since\": \"2026-10-08\"}}");
         UnstableFeaturesTrait trait = new UnstableFeaturesTrait.Provider()
                 .createTrait(ShapeId.from("ns.qux#MyService"), node);
 
@@ -37,7 +37,7 @@ public class UnstableFeaturesTraitTest {
 
     @Test
     public void loadsEntryWithoutMessage() {
-        Node node = Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": {\"reason\": \"PREVIEW\"}}");
+        Node node = Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": {\"reason\": \"PREVIEW\", \"since\": \"2026-10-08\"}}");
         UnstableFeaturesTrait trait = new UnstableFeaturesTrait.Provider()
                 .createTrait(ShapeId.from("ns.qux#MyService"), node);
 
@@ -54,9 +54,18 @@ public class UnstableFeaturesTraitTest {
                 .createTrait(ShapeId.from("ns.qux#MyService"), node);
 
         UnstableFeatureInfo info = trait.getFeature("MYSERVICE_FIRST_PREVIEW").get();
-        assertThat(info.getSince().get(), equalTo("2026-10-08"));
+        assertThat(info.getSince(), equalTo("2026-10-08"));
         assertThat(trait.toNode(), equalTo(node));
         assertThat(trait.toBuilder().build(), equalTo(trait));
+    }
+
+    @Test
+    public void expectsSince() {
+        Assertions.assertThrows(SourceException.class, () -> {
+            new UnstableFeaturesTrait.Provider().createTrait(
+                    ShapeId.from("ns.qux#MyService"),
+                    Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": {\"reason\": \"PREVIEW\"}}"));
+        });
     }
 
     @Test
@@ -64,7 +73,7 @@ public class UnstableFeaturesTraitTest {
         Assertions.assertThrows(SourceException.class, () -> {
             new UnstableFeaturesTrait.Provider().createTrait(
                     ShapeId.from("ns.qux#MyService"),
-                    Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": {\"reason\": \"GARBAGE\"}}"));
+                    Node.parse("{\"MYSERVICE_FIRST_PREVIEW\": {\"reason\": \"GARBAGE\", \"since\": \"2026-10-08\"}}"));
         });
     }
 

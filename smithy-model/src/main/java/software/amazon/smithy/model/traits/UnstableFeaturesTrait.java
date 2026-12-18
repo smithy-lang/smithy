@@ -103,23 +103,15 @@ public final class UnstableFeaturesTrait extends AbstractTrait implements ToSmit
         private UnstableFeatureInfo(String message, UnstableReason reason, String since) {
             this.message = message;
             this.reason = reason;
-            this.since = since;
+            this.since = Objects.requireNonNull(since, "since");
         }
 
         public static UnstableFeatureInfo fromNode(Node node) {
             ObjectNode obj = node.expectObjectNode();
             String message = obj.getStringMember("message").map(StringNode::getValue).orElse(null);
             UnstableReason reason = obj.getMember("reason").map(UnstableReason::fromNode).orElse(null);
-            String since = obj.getStringMember("since").map(StringNode::getValue).orElse(null);
+            String since = obj.expectStringMember("since").getValue();
             return new UnstableFeatureInfo(message, reason, since);
-        }
-
-        /**
-         * @deprecated The {@code since} member is required. Use {@link #of(String, UnstableReason, String)}.
-         */
-        @Deprecated
-        public static UnstableFeatureInfo of(String message, UnstableReason reason) {
-            return of(message, reason, null);
         }
 
         public static UnstableFeatureInfo of(String message, UnstableReason reason, String since) {
@@ -134,8 +126,8 @@ public final class UnstableFeaturesTrait extends AbstractTrait implements ToSmit
             return Optional.ofNullable(reason);
         }
 
-        public Optional<String> getSince() {
-            return Optional.ofNullable(since);
+        public String getSince() {
+            return since;
         }
 
         @Override
@@ -143,7 +135,7 @@ public final class UnstableFeaturesTrait extends AbstractTrait implements ToSmit
             return Node.objectNodeBuilder()
                     .withOptionalMember("message", getMessage().map(Node::from))
                     .withOptionalMember("reason", getReason().map(UnstableReason::toNode))
-                    .withOptionalMember("since", getSince().map(Node::from))
+                    .withMember("since", since)
                     .build();
         }
 
