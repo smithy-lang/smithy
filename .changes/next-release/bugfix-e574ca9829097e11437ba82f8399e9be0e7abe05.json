@@ -1,0 +1,5 @@
+{
+  "type": "bugfix",
+  "description": "Added an error when a resource lifecycle trait such as `@putsResources` has more than one binding for the same resource.",
+  "pull_requests": []
+}
