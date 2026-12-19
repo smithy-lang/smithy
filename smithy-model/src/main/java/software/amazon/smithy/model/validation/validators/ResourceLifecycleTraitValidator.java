@@ -7,6 +7,7 @@ package software.amazon.smithy.model.validation.validators;
 import static java.lang.String.format;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -54,6 +55,8 @@ public final class ResourceLifecycleTraitValidator extends AbstractValidator {
         for (LifecycleTraitDescriptor descriptor : LifecycleTraitDescriptor.ALL) {
             for (OperationShape operation : model.getOperationShapesWithTrait(descriptor.traitClass)) {
                 AbstractResourceLifecycleTrait<?> trait = operation.expectTrait(descriptor.traitClass);
+                Set<ShapeId> boundResources = new HashSet<>();
+                Set<ShapeId> repeatedResources = new LinkedHashSet<>();
                 for (ResourceBinding binding : trait.getBindings()) {
                     ResourceShape resource = model.getShape(binding.getResource())
                             .flatMap(Shape::asResourceShape)
@@ -64,7 +67,18 @@ public final class ResourceLifecycleTraitValidator extends AbstractValidator {
                     if (resource != null) {
                         Context context = new Context(model, operation, trait, descriptor, resource, events);
                         validateBinding(context, binding);
+                        if (!boundResources.add(resource.getId())) {
+                            repeatedResources.add(resource.getId());
+                        }
                     }
+                }
+                for (ShapeId resource : repeatedResources) {
+                    events.add(error(operation,
+                            trait,
+                            format("Resource `%s` is bound more than once in `@%s`. A lifecycle trait can have only "
+                                    + "one binding for each resource.",
+                                    resource,
+                                    descriptor.name)));
                 }
             }
         }

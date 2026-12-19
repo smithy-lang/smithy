@@ -490,6 +490,12 @@ Each trait is a ``list`` of bindings. A binding names a resource and,
 optionally, declares where the resource's identifiers and properties are
 located in the operation's input or output.
 
+A trait MUST NOT contain more than one binding for the same resource. To affect
+several instances of a resource, use a single binding that locates them with a
+:ref:`projection <supported-jmespath>`, such as ``items[].itemId``. An operation
+can bind the same resource in different lifecycle traits, for example to both
+read and delete it.
+
 Identifiers, properties, and sides
 ----------------------------------
 

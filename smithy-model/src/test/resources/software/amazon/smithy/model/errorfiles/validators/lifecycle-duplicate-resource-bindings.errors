@@ -1,0 +1,2 @@
+[ERROR] com.example#CreateTable: Resource `com.example#Table` is bound more than once in `@putsResources`. A lifecycle trait can have only one binding for each resource. | ResourceLifecycleTrait
+[ERROR] com.example#DeleteTables: Resource `com.example#Table` is bound more than once in `@deletesResources`. A lifecycle trait can have only one binding for each resource. | ResourceLifecycleTrait
