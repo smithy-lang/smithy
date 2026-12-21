@@ -231,7 +231,14 @@ public class PatternMatchDfaTest {
         // With UNICODE_CHARACTER_CLASS, every JDK uses the word characters of \w with that flag.
         assertFindsLikeJava("(?U)\\b", strings("é-", 2));
         assertFindsLikeJava("(?U)a\\B", strings("aé-", 2));
-        assertFindsLikeJava("(?U:\\b)é|a\\b", strings("aé-", 2));
+        // Outside of the group, \b uses the ASCII word characters, which only Java 21 and later also use (see
+        // wordBoundariesUseAsciiWordCharacters).
+        int feature =
+                Integer.parseInt(System.getProperty("java.specification.version").replace("1.", "").split("\\.")[0]);
+        if (feature >= 21) {
+            assertFindsLikeJava("(?U:\\b)é|a\\b", strings("aé-", 2));
+        }
+        assertThat(dfa("(?U:\\b)é|a\\b").accepts("aé"), is(true));
         assertThat(PatternRewriter.removeLookarounds("^(?U)(?!x)\\bé").getPattern(), equalTo("^\\xe9"));
     }
 
