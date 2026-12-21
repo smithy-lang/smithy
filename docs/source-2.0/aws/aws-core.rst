@@ -1716,6 +1716,95 @@ before the stream content encoding.
     blob StreamingBlob
 
 
+.. smithy-trait:: aws.api#awsChunkedTrailer
+    :package: smithy-aws-traits
+.. _aws.api#awsChunkedTrailer-trait:
+
+-----------------------------------
+``aws.api#awsChunkedTrailer`` trait
+-----------------------------------
+
+Summary
+    Binds a :ref:`trailer <trailer-trait>` member to a field in the trailer
+    section of an aws-chunked encoded payload.
+Trait selector
+    .. code-block:: none
+
+        structure :test(> member > [trait|aws.api#awsChunked])
+        > member[trait|trailer]
+
+    *A trailer member of a structure that also has a member targeting an
+    aws-chunked blob*
+
+    The trailer trait can't currently be applied to members of operation
+    input, so this trait can't either. This may be relaxed in the future.
+Value type
+    ``structure``
+
+.. warning::
+    This trait is unstable and MAY change in the future.
+
+The :ref:`trailer-trait` says when a member's value can be resolved, but not
+where it is sent. This trait sends the value as a field in the trailer section
+of the sibling :ref:`aws-chunked <aws.api#awsChunked-trait>` payload, after
+the final chunk. The field name is also listed in the ``x-amz-trailer``
+header so the recipient knows which trailer fields to expect.
+
+Field names are case-insensitive, so no two members of a structure can use
+the same field name, regardless of case.
+
+The ``aws.api#awsChunkedTrailer`` trait is a structure that supports the
+following members:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 10 10 80
+
+    * - Property
+      - Type
+      - Description
+    * - name
+      - ``string``
+      - The name of the trailer field. Defaults to the member name. MUST be a
+        valid HTTP field name, as defined in :rfc:`9110#section-5.6.2`.
+
+The following example sends two checksums of a downloaded file as trailer
+fields: ``checksum``, which uses the member name, and
+``x-amz-checksum-crc32``, which is set explicitly.
+
+.. code-block:: smithy
+
+    $version: "2"
+    namespace smithy.example
+
+    use aws.api#awsChunked
+    use aws.api#awsChunkedTrailer
+
+    @readonly
+    operation DownloadFile {
+        input := {
+            @required
+            fileId: String
+        }
+        output := {
+            @required
+            content: ChunkedBlob
+
+            @trailer
+            @awsChunkedTrailer
+            checksum: String
+
+            @trailer
+            @awsChunkedTrailer(name: "x-amz-checksum-crc32")
+            checksumCrc32: String
+        }
+    }
+
+    @streaming
+    @awsChunked
+    blob ChunkedBlob
+
+
 --------
 Appendix
 --------

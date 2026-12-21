@@ -1,0 +1,10 @@
+[ERROR] smithy.example#ConflictingNames: `aws.api#awsChunkedTrailer` field name conflicts found for the `checksum` trailer field in the following structure members: `checksum`, `otherChecksum` | AwsChunkedTrailerTrait
+[ERROR] smithy.example#ConflictingNames: `aws.api#awsChunkedTrailer` field name conflicts found for the `x-amz-checksum-crc32` trailer field in the following structure members: `crc32`, `otherCrc32` | AwsChunkedTrailerTrait
+[WARNING] smithy.example#ConflictingNames$checksum: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#ConflictingNames$checksum: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
+[WARNING] smithy.example#ConflictingNames$otherChecksum: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#ConflictingNames$otherChecksum: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
+[WARNING] smithy.example#ConflictingNames$crc32: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#ConflictingNames$crc32: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
+[WARNING] smithy.example#ConflictingNames$otherCrc32: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#ConflictingNames$otherCrc32: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer

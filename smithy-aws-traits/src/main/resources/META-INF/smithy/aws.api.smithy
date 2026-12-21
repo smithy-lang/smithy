@@ -83,6 +83,30 @@ structure arnReference {
 )
 structure awsChunked {}
 
+/// Binds a `trailer` member to a field in the trailer section of an
+/// aws-chunked encoded payload.
+///
+/// Field names must be unique within a structure, ignoring case. Like
+/// `trailer`, this trait can't currently be applied to members of operation
+/// input.
+@trait(
+    selector: """
+        structure :test(> member > [trait|aws.api#awsChunked])
+        > member[trait|trailer]"""
+    breakingChanges: [
+        {
+            change: "any"
+        }
+    ]
+)
+@unstable
+structure awsChunkedTrailer {
+    /// The name of the trailer field. Defaults to the member name. Must be a
+    /// valid HTTP field name (RFC 9110, section 5.6.2).
+    @pattern("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+    name: String
+}
+
 /// Indicates that the target operation should use the client's endpoint
 /// discovery logic.
 @trait(selector: "operation")

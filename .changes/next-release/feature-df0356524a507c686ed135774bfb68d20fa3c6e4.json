@@ -1,0 +1,5 @@
+{
+  "type": "feature",
+  "description": "Added the unstable `@aws.api#awsChunkedTrailer` trait, which binds a `@trailer` member to a field in the trailer section of an aws-chunked encoded payload. The field name defaults to the member name.",
+  "pull_requests": []
+}
