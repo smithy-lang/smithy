@@ -65,7 +65,9 @@ final class PatternTestUtils {
         List<Jdk8Entry> result = new ArrayList<>();
         try (InputStream in = PatternTestUtils.class.getResourceAsStream("jdk8-patterns.txt")) {
             String text = new String(readAll(in), StandardCharsets.UTF_8);
-            for (String line : text.split("\n")) {
+            // Git can check the file out with \r\n on Windows, and a pattern that ends with a backslash would then
+            // escape the \r.
+            for (String line : text.split("\r?\n")) {
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
                 }
