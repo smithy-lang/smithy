@@ -10,6 +10,7 @@ Guides
     gradle-plugin/index
     using-code-generation/index
     model-linters
+    pattern-validators
     model-validation-examples
     evolving-models
     wire-protocol-selection

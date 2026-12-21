@@ -621,6 +621,111 @@ This allows a default value to get injected when missing.
         }
     }
 
+.. _removePatternLookarounds:
+
+removePatternLookarounds
+------------------------
+
+Rewrites the :ref:`pattern traits <pattern-trait>` that use lookaheads or
+lookbehinds into equivalent patterns without them, so servers that use regular
+expression engines that do not backtrack, like RE2 or the ``regex`` crate of
+Rust, can use them. See :doc:`pattern-validators` for the validators that report
+such patterns.
+
+A new pattern is satisfied by the same strings as the original. It uses ``$`` as
+the end of the input, like ECMA 262 and those engines do. Java's ``$`` also
+matches before a final line terminator, so the transform is meant for engines
+where it does not: the rewrite of ``^[0-9]+(?![\s\S])`` is ``^[0-9]+$``, which
+Java matches on ``"12\n"``. Classes of characters are written as ranges, and
+with the Unicode general categories, like ``\p{L}``, that the original pattern
+uses. A new pattern can be much longer than the original, so this transform is
+meant for code generation. Patterns without lookarounds are not changed. A
+pattern that cannot be rewritten, for example because it uses a backreference
+or would be too long, is not changed and a warning is logged.
+
+A lookahead at the start that only limits the length of the string, like
+``^(?=.{1,64}$)``, is moved to the :ref:`length trait <length-trait>` of the
+shape, since a pattern can only keep such a limit with a copy of its parts for
+each length, which is too long to be useful. If a length trait already applies
+to the shape (its own, or for a member without one, the one of its target), the
+new trait keeps the larger of the minimums and the smaller of the maximums.
+Members that target the shape and have a length trait of their own get the
+limit too, since their length trait replaces the target's. Members that have a
+pattern trait of their own and no length trait get the length trait that
+applied to them before (their target's, or ``@length(min: 0)``), since their
+pattern replaces the target's. If the limit and the length trait of the shape,
+or of a member with a length trait of its own, do not allow any length, the
+pattern of the shape is not changed and a warning is logged.
+
+.. note::
+
+    This transform is in the ``software.amazon.smithy:smithy-pattern`` package,
+    which must be added to the ``smithyBuild`` dependencies of the project.
+
+.. code-block:: json
+
+    {
+        "version": "1.0",
+        "projections": {
+            "exampleProjection": {
+                "transforms": [
+                    {
+                        "name": "removePatternLookarounds"
+                    }
+                ]
+            }
+        }
+    }
+
+For example, ``^(?!-)[a-zA-Z0-9-]{2,32}$`` is rewritten to
+``^[0-9A-Za-z][\-0-9A-Za-z]{1,31}$``, and ``^(?=.{1,255}$)[a-z][a-z-]*$`` is
+rewritten to ``^[a-z][\-a-z]*$`` with ``@length(min: 1, max: 255)``.
+
+.. _removePatternAmbiguity:
+
+removePatternAmbiguity
+----------------------
+
+Rewrites the :ref:`pattern traits <pattern-trait>` that can take a polynomial
+or exponential time to match, like ``^a+.*a+$`` or ``^(a+)+$``, into equivalent
+patterns that cannot, so engines that backtrack, like Java's, are not slow with
+inputs that are made to be slow. For example, ``^(a+)+$`` becomes ``^a+$``.
+This only matters for Java servers: the ``regex`` crate of Rust servers and
+RE2 of TypeScript servers do not backtrack, so these patterns are not slow
+there.
+
+A new pattern is satisfied by the same strings as the original, is written like
+the one of :ref:`removePatternLookarounds`, and takes ``$`` as the end of the
+input, so in Java the results can differ for inputs that end with a line
+terminator.
+It is often longer and harder to read than the original, so a pattern is only
+replaced if the new one has at most 1,024 characters and is at most eight times
+as long as the original (or 128 characters, if that is more). Patterns that are
+not ambiguous are not changed. A pattern that cannot be rewritten, because it
+has a backreference or the new pattern would be too long, is not changed and a
+warning is logged. A small change to the pattern, like ``[^/]+`` instead of
+``.+`` where that is what it means, is usually better than this transform.
+
+.. note::
+
+    This transform is in the ``software.amazon.smithy:smithy-pattern`` package,
+    which must be added to the ``smithyBuild`` dependencies of the project.
+
+.. code-block:: json
+
+    {
+        "version": "1.0",
+        "projections": {
+            "exampleProjection": {
+                "transforms": [
+                    {
+                        "name": "removePatternAmbiguity"
+                    }
+                ]
+            }
+        }
+    }
+
 .. _changeTypes:
 
 changeTypes
