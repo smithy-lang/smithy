@@ -1,5 +1,5 @@
 {
   "type": "feature",
   "description": "Added the `smithy-pattern` package, with a parser and analysis for the regular expressions of `@pattern` traits, the `PatternRedos` and `PatternPortability` validators, and the `removePatternLookarounds` and `removePatternAmbiguity` transforms.",
-  "pull_requests": []
+    "pull_requests": ["[#3432](https://github.com/smithy-lang/smithy/pull/3432)"]
 }
