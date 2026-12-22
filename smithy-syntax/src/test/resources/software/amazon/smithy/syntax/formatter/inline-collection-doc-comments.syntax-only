@@ -1,0 +1,1 @@
+The model loader rejects documentation comments in inline collections, so the unformatted model cannot be assembled.

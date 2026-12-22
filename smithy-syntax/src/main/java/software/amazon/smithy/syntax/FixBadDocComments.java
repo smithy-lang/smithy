@@ -51,6 +51,11 @@ final class FixBadDocComments implements Function<TokenTree, TokenTree> {
             updateNestedChildren(cursor);
         }
 
+        // Doc comments are never allowed in inline collections.
+        for (TreeCursor cursor : shapeSection.findChildrenByType(TreeType.MEMBER_TARGET)) {
+            updateNestedChildren(cursor);
+        }
+
         // Doc comments are never allowed in TRAIT values.
         for (TreeCursor cursor : shapeSection.findChildrenByType(TreeType.TRAIT)) {
             updateNestedChildren(cursor);
