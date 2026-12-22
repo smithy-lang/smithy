@@ -121,7 +121,14 @@ final class LifecycleTraitJmespath {
 
         @Override
         public List<String> visitMultiSelectHash(MultiSelectHashExpression expression) {
-            return ListUtils.of("multiselect hash");
+            // Multi-select hash is allowed: it enables property-to-property reshaping, e.g.
+            // `sseRegions[].{RegionName: @}` to map List<String> to List<{RegionName: String}>.
+            // Recurse into the value expressions to validate they are themselves supported.
+            List<String> unsupported = new ArrayList<>();
+            for (JmespathExpression value : expression.getExpressions().values()) {
+                unsupported.addAll(value.accept(this));
+            }
+            return Collections.unmodifiableList(unsupported);
         }
 
         @Override
