@@ -1,0 +1,5 @@
+{
+  "type": "bugfix",
+  "description": "Fix the formatter removing comments from inline collections such as `[String]` and `{String: String}`.",
+  "pull_requests": []
+}

@@ -215,19 +215,11 @@ final class FormatVisitor {
             }
 
             case INLINE_LIST_TARGET: {
-                return Doc.text("[")
-                        .append(visit(cursor.getFirstChild(TreeType.MEMBER_TARGET)))
-                        .append(Doc.text("]"));
+                return formatInlineCollection(cursor, Formatter.LBRACKET, Formatter.RBRACKET);
             }
 
             case INLINE_MAP_TARGET: {
-                TreeCursor first = cursor.getFirstChild(TreeType.MEMBER_TARGET);
-                TreeCursor second = cursor.getLastChild(TreeType.MEMBER_TARGET);
-                return Doc.text("{")
-                        .append(visit(first))
-                        .append(Doc.text(": "))
-                        .append(visit(second))
-                        .append(Doc.text("}"));
+                return formatInlineCollection(cursor, Formatter.LBRACE, Formatter.RBRACE);
             }
 
             case ENTITY_SHAPE: {
@@ -632,6 +624,27 @@ final class FormatVisitor {
         docs.add(visit(cursor.getFirstChild(TreeType.MIXINS)));
         Doc result = Doc.intersperse(Formatter.SPACE, docs);
         return members != null ? result.append(Doc.group(members)) : result;
+    }
+
+    // Renders an inline list or map on a single line, or on multiple lines if it contains comments.
+    private Doc formatInlineCollection(TreeCursor cursor, Doc open, Doc close) {
+        List<TreeCursor> targets = cursor.getChildrenByType(TreeType.MEMBER_TARGET);
+        Doc entry = Doc.intersperse(Doc.text(": "), targets.stream().map(this::visit));
+        if (cursor.findChildrenByType(TreeType.COMMENT).isEmpty()) {
+            return open.append(entry).append(close);
+        }
+
+        // Hoist comments between the key and value of a map *before* the key so that the entry isn't split.
+        TokenTree lastTarget = targets.get(targets.size() - 1).getTree();
+        List<Doc> lines = new ArrayList<>();
+        for (TreeCursor child : cursor.getChildren()) {
+            if (child.getTree() == lastTarget) {
+                lines.add(entry);
+            } else if (hasComment(child)) {
+                lines.add(visit(child));
+            }
+        }
+        return renderBlock(open, close, Doc.intersperse(Doc.line(), lines));
     }
 
     private static final class EmptyIgnoringList extends ArrayList<Doc> {
