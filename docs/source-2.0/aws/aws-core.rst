@@ -1745,10 +1745,13 @@ Value type
     This trait is unstable and MAY change in the future.
 
 The :ref:`trailer-trait` says when a member's value can be resolved, but not
-where it is sent. This trait sends the value as a field in the trailer section
-of the sibling :ref:`aws-chunked <aws.api#awsChunked-trait>` payload, after
-the final chunk. The field name is also listed in the ``x-amz-trailer``
-header so the recipient knows which trailer fields to expect.
+where it is sent. The value of a member with this trait MUST be sent as a
+field in the trailer section of the sibling
+:ref:`aws-chunked <aws.api#awsChunked-trait>` payload, after the final chunk.
+The field name MUST be listed in the ``x-amz-trailer`` header, even if the
+value might not be supplied. If no value is supplied, the field MUST be
+omitted from the trailer section, and the recipient MUST treat the value as
+not delivered.
 
 Field names are case-insensitive, so no two members of a structure can use
 the same field name, regardless of case.
@@ -1766,7 +1769,7 @@ following members:
     * - name
       - ``string``
       - The name of the trailer field. Defaults to the member name. MUST be a
-        valid HTTP field name, as defined in :rfc:`9110#section-5.6.2`.
+        valid HTTP field name, as defined in :rfc:`9110#section-5.1`.
 
 The following example sends two checksums of a downloaded file as trailer
 fields: ``checksum``, which uses the member name, and

@@ -102,7 +102,7 @@ structure awsChunked {}
 @unstable
 structure awsChunkedTrailer {
     /// The name of the trailer field. Defaults to the member name. Must be a
-    /// valid HTTP field name (RFC 9110, section 5.6.2).
+    /// valid HTTP field name (RFC 9110, section 5.1).
     @pattern("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
     name: String
 }
