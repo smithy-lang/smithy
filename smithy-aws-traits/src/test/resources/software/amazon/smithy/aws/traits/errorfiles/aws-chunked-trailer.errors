@@ -1,0 +1,6 @@
+[WARNING] smithy.example#DownloadFileOutput$checksum: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#DownloadFileOutput$checksum: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
+[WARNING] smithy.example#DownloadFileOutput$checksumCrc32: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#DownloadFileOutput$checksumCrc32: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
+[WARNING] smithy.example#Standalone$checksum: This shape applies a trait that is unstable: smithy.api#trailer | UnstableTrait.smithy.api#trailer
+[WARNING] smithy.example#Standalone$checksum: This shape applies a trait that is unstable: aws.api#awsChunkedTrailer | UnstableTrait.aws.api#awsChunkedTrailer
